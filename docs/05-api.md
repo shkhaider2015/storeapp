@@ -1,0 +1,273 @@
+# 05 · API modules and endpoints
+
+Base: `/api/v1`. Conventions (envelope, errors, pagination, idempotency, versioning) are in
+[01 §4](01-architecture.md#4-api-conventions). Every endpoint is documented in Swagger with
+DTOs, auth scheme and error responses.
+
+Auth column: **public**, **guest/cust** (guest cookie or customer token), **cust**
+(customer token), **staff:`perm`** (staff token + permission), **SA** (SUPER_ADMIN),
+**sig** (verified webhook signature).
+
+## NestJS modules
+
+| Module | Responsibility |
+|---|---|
+| `core` | Config, DB, Redis, logging, request context (cls), Sentry, exception filter, response interceptor, idempotency, rate limiting |
+| `audit` | Subscriber + interceptor, audit query/export |
+| `settings` | Store settings, theme tokens, templates |
+| `auth` | Customer + staff login, OTP, tokens, password reset, email verification |
+| `staff` | Staff users, roles, permissions |
+| `customers` | Profiles, addresses, account deletion |
+| `catalog` | Categories, attributes, products, variants, specs, publish rules |
+| `media` | Uploads, image records, processing jobs, signed URLs |
+| `inventory` | Movements, adjustments, low stock, ledger check |
+| `search` | Storefront search, facets, sorting |
+| `cart` | Guest (Redis) + customer carts, merge |
+| `pricing` | Totals engine, coupons evaluation, shipping fee calculation |
+| `coupons` | Coupon CRUD, redemptions |
+| `shipping` | Zones, cities, fees |
+| `checkout` | Quote, phone OTP (all orders), place order, reservations |
+| `orders` | Order queries, confirmation, editing, cancellation, status machine, timeline |
+| `payments` | `PaymentProvider` strategy, attempts, webhooks, verify job, refunds via gateway |
+| `cod` | COD status, settlements, reconciliation, risk profiles |
+| `fulfillment` | Tasks, queues, claims, issues, manifests |
+| `couriers` | `CourierProvider` strategy, coverage sync, booking, labels, tracking, status mapping |
+| `shipments` | Shipment machine, delivery attempts, re-delivery, RTO |
+| `returns` | Return requests, inspection, exchanges |
+| `refunds` | Refund records, manual and gateway refunds |
+| `messaging` | `MessagingProvider` (SMS/WhatsApp), templates rendering, logs, callbacks |
+| `email` | `EmailProvider`, templates, logs |
+| `documents` | Invoice, packing slip, manifest PDFs (en/ur) |
+| `content` | Pages, banners |
+| `analytics` | Server-side purchase events (optional CAPI / Measurement Protocol) |
+| `imports` | CSV import/export jobs |
+| `dashboard` | KPIs, stuck orders, reports |
+| `health` | Liveness/readiness |
+
+## Storefront — public (`/store`)
+
+| Method | Path | Auth | Notes |
+|---|---|---|---|
+| GET | `/store/settings` | public | Public subset: brand, theme tokens, contact, currency, COD enabled, analytics IDs |
+| GET | `/store/categories` | public | Tree (published) |
+| GET | `/store/categories/:slug` | public | With breadcrumbs, effective filters definition |
+| GET | `/store/products` | public | `category`, `q`, `filters[attrCode]=val1,val2`, `price_min/max`, `in_stock`, `sort` (`newest`, `price_asc`, `price_desc`, `best_selling`), `page`. Returns items + **facets** with counts |
+| GET | `/store/products/:slug` | public | Product, variants (price, availability flag, images), specs, variant matrix |
+| GET | `/store/search/suggest` | public | Autocomplete (en/ur) |
+| GET | `/store/banners` | public | By placement, active window |
+| GET | `/store/pages/:slug` | public | Content page |
+| GET | `/store/cities` | public | For address forms (with COD availability hint) |
+| GET | `/store/cart` | guest/cust | Cart with live prices and stock warnings |
+| POST | `/store/cart/items` | guest/cust | Add `{variantId, quantity}` |
+| PATCH | `/store/cart/items/:variantId` | guest/cust | Change qty |
+| DELETE | `/store/cart/items/:variantId` | guest/cust | |
+| PUT | `/store/cart/coupon` / DELETE | guest/cust | Apply/remove coupon (validated, not final) |
+| POST | `/store/checkout/quote` | guest/cust | Server totals, warnings, available payment methods |
+| POST | `/store/checkout/otp` | guest/cust | Send checkout OTP, ONLINE and COD (rate-limited per phone+IP) |
+| POST | `/store/checkout/otp/verify` | guest/cust | Returns `phoneVerificationToken` |
+| POST | `/store/checkout/orders` | guest/cust | Place order. `Idempotency-Key` + `phoneVerificationToken` required. Returns order + `payment.redirectUrl` for ONLINE |
+| GET | `/store/orders/:orderNumber` | owner / order-access cookie | Post-checkout order page |
+| POST | `/store/orders/:orderNumber/payments` | owner | Retry online payment (within window) |
+| POST | `/store/orders/:orderNumber/switch-to-cod` | owner | No new OTP (phone verified at checkout); COD rules re-checked |
+| POST | `/store/orders/:orderNumber/cancel` | owner | Only PENDING_PAYMENT / PENDING_CONFIRMATION |
+| GET | `/store/payments/return` | public | Browser return from gateway: shows "verifying…", never trusts query params; polls order status |
+| GET | `/store/track/:token` | public | Masked tracking view |
+| POST | `/store/track/lookup` | public | `{orderNumber, phone}` → token redirect; rate-limited |
+| POST | `/store/guest-returns/otp` + `/verify` | public | Order number + phone OTP → short-lived return session |
+
+## Customer auth and account (`/auth`, `/account`)
+
+| Method | Path | Auth | Notes |
+|---|---|---|---|
+| POST | `/auth/customer/register/email` | public | Email + password → verification email |
+| POST | `/auth/customer/verify-email` | public | Token from link |
+| POST | `/auth/customer/otp/request` | public | Phone login/register OTP |
+| POST | `/auth/customer/otp/verify` | public | Creates account if new; sets cookies |
+| POST | `/auth/customer/login` | public | Email/phone + password; lockout after N failures |
+| POST | `/auth/customer/password/forgot` | public | Email link or phone OTP |
+| POST | `/auth/customer/password/reset` | public | |
+| POST | `/auth/refresh` | refresh cookie | Rotation; reuse detection |
+| POST | `/auth/logout` | any | Revokes refresh family |
+| GET/PATCH | `/account/profile` | cust | Name, preferred language |
+| POST | `/account/email` / `/account/phone` | cust | Add/change identifier (verification required) |
+| CRUD | `/account/addresses` | cust | |
+| GET | `/account/orders`, `/account/orders/:orderNumber` | cust | History, detail, timeline |
+| GET | `/account/orders/:orderNumber/invoice` | cust | PDF (en/ur) |
+| POST | `/account/returns` | cust | Create return request (items, reasons, resolution, method) |
+| POST | `/account/returns/:id/attachments` | cust | Photo upload (private) |
+| GET | `/account/returns`, `/account/returns/:id` | cust | |
+| POST | `/account/returns/:id/cancel` | cust | Before pickup |
+| PUT | `/account/returns/:id/payee` | cust | COD refund payee details |
+| DELETE | `/account` | cust | Account deletion (re-auth required) |
+
+## Staff auth (`/auth/staff`)
+
+| Method | Path | Auth | Notes |
+|---|---|---|---|
+| POST | `/auth/staff/login` | public | Email + password; lockout; audited (success/failure) |
+| POST | `/auth/staff/password/forgot` / `reset` | public | Email link |
+| POST | `/auth/staff/accept-invite` | public | Set password from invite link |
+| GET | `/auth/staff/me` | staff | Profile + effective permissions |
+
+## Admin (`/admin`)
+
+### Dashboard, reports, system
+| Method | Path | Auth |
+|---|---|---|
+| GET | `/admin/dashboard` (orders by status, revenue today/7d/30d in Karachi time, low stock, stuck orders, failed deliveries, pending returns) | staff:`dashboard.view` |
+| GET | `/admin/reports/sales`, `/reports/cod`, `/reports/returns` (+ `?format=csv`) | staff:`reports.view` |
+| GET | `/admin/system/queues`, POST `/admin/system/queues/:queue/jobs/:id/retry` | SA |
+
+### Staff, roles, audit, settings
+| Method | Path | Auth |
+|---|---|---|
+| GET/POST | `/admin/staff` | SA |
+| PATCH | `/admin/staff/:id` (profile, roles) | SA |
+| POST | `/admin/staff/:id/deactivate` / `reactivate` / `reset-password` | SA |
+| GET/POST/PATCH/DELETE | `/admin/roles` | SA |
+| GET | `/admin/permissions` | SA |
+| GET | `/admin/audit-logs` (filters: actor, entity, action, date range; cursor) | SA |
+| GET | `/admin/audit-logs/:id` (diff) | SA |
+| GET | `/admin/audit-logs/export` (CSV stream) | SA |
+| GET | `/admin/settings` | staff (fields filtered by permission) |
+| PATCH | `/admin/settings/operational` | staff:`cod.rules` / `shipping.manage` |
+| PATCH | `/admin/settings/store` (brand, theme, analytics, order number, timers) | SA |
+| GET/PUT | `/admin/message-templates`, `/admin/message-templates/:id` + POST `/preview` | SA |
+| GET | `/admin/integrations/status` | SA |
+
+### Catalog
+| Method | Path | Auth |
+|---|---|---|
+| CRUD | `/admin/categories` (+ PATCH `/:id/move`, `/reorder`) | `catalog.manage` (GET: `catalog.view`) |
+| GET/PUT | `/admin/categories/:id/attributes` (assign with role VARIANT/SPEC, required, filterable) | `catalog.manage` |
+| CRUD | `/admin/attributes`, `/admin/attributes/:id/values` | `catalog.manage` |
+| GET | `/admin/products` (filters: status, category, `missingUrdu`, stock, q) | `catalog.view` |
+| POST/GET/PATCH/DELETE | `/admin/products`, `/admin/products/:id` | `catalog.manage` |
+| PUT | `/admin/products/:id/specifications` | `catalog.manage` |
+| PUT | `/admin/products/:id/axes` (variant attributes used) | `catalog.manage` |
+| POST | `/admin/products/:id/variants/generate` (selected values → cartesian preview → create) | `catalog.manage` |
+| PATCH | `/admin/products/:id/variants/:variantId` / POST `bulk` (price, compare-at, weight, status) | `catalog.manage` |
+| PUT | `/admin/products/:id/images`, `/admin/products/:id/variants/:variantId/images` | `catalog.manage` |
+| POST | `/admin/products/:id/publish` / `unpublish` / `archive` (publish validates Urdu + required specs + ≥1 active variant with price) | `catalog.manage` |
+| POST | `/admin/uploads/images` (multipart; returns image record, processing async) | `catalog.manage` / `content.manage` |
+| GET | `/admin/images/:id` (status, renditions) | staff |
+| POST | `/admin/imports/products` (upload CSV) → GET `/admin/imports/:id` (preview with per-row errors) → POST `/admin/imports/:id/apply` | `catalog.import_export` |
+| GET | `/admin/exports/products` (CSV) | `catalog.import_export` |
+
+### Inventory
+| Method | Path | Auth |
+|---|---|---|
+| GET | `/admin/inventory` (variants with stock, committed, on-hand, low-stock flag) | `inventory.view` |
+| GET | `/admin/inventory/:variantId/movements` | `inventory.view` |
+| POST | `/admin/inventory/adjustments` (`{variantId, delta, type, reason}`) | `inventory.adjust` |
+
+### Orders
+| Method | Path | Auth |
+|---|---|---|
+| GET | `/admin/orders` (filters: status, payment status, method, courier, city, date range, flagged, q) | `orders.view` |
+| GET | `/admin/orders/:id` (full detail) and `/admin/orders/:id/timeline` | `orders.view` |
+| GET | `/admin/orders/:id/courier-options` (serviceability per courier for the ship city) | `orders.confirm` |
+| POST | `/admin/orders/:id/confirm` (`{courierId, note}`) | `orders.confirm` (+ `confirm_flagged` if flagged) |
+| PATCH | `/admin/orders/:id` (edit; `version` required; returns balance action needed) | `orders.edit` (+ `edit_discount`) |
+| POST | `/admin/orders/:id/edit-preview` (dry-run recalculation) | `orders.edit` |
+| POST | `/admin/orders/:id/cancel` (`{reasonCode, note}`) | `orders.cancel` |
+| POST | `/admin/orders/:id/hold` / `release-hold` | `orders.hold` |
+| POST | `/admin/orders/:id/issues/:issueId/resolve` | `orders.hold` |
+| POST | `/admin/orders/:id/notes` (internal notes, call log) | `orders.view` |
+| POST | `/admin/orders/:id/resend-tracking` | `orders.edit` |
+| GET | `/admin/orders/:id/documents/invoice`, `/packing-slip` (PDF, `?lang=en|ur`) | `orders.view` / `fulfillment.pack` |
+
+### Fulfillment
+| Method | Path | Auth |
+|---|---|---|
+| GET | `/admin/fulfillment/queues/:stage` (`pick`, `verify`, `pack`; waiting + mine) | `fulfillment.{stage}` |
+| POST | `/admin/fulfillment/tasks/:id/claim` / `release` | `fulfillment.{stage}` |
+| POST | `/admin/fulfillment/tasks/:id/assign` (`{staffUserId}`) | `orders.assign_tasks` |
+| GET | `/admin/fulfillment/tasks/:id` (items checklist, no customer PII for PICK/VERIFY) | `fulfillment.{stage}` |
+| PATCH | `/admin/fulfillment/tasks/:id/items/:itemId` (`checked qty`, `scannedValue`, `issue`) | `fulfillment.{stage}` |
+| POST | `/admin/fulfillment/tasks/:id/complete` (PICK → PICKED; VERIFY → VERIFIED) | `fulfillment.pick` / `verify` |
+| POST | `/admin/fulfillment/tasks/:id/mismatch` (`{reason, items}`) | `fulfillment.verify` |
+| POST | `/admin/fulfillment/tasks/:id/packages` (package details → booking job) | `fulfillment.pack` |
+| GET | `/admin/fulfillment/tasks/:id/booking` (poll booking result, label link) | `fulfillment.pack` |
+| POST | `/admin/fulfillment/tasks/:id/ready` (READY_FOR_COURIER) | `fulfillment.pack` |
+| GET/POST | `/admin/manifests` (create per courier) | `fulfillment.handover` |
+| POST | `/admin/manifests/:id/items` (`{trackingNumber}` scan or `{shipmentIds}`) / DELETE item | `fulfillment.handover` |
+| POST | `/admin/manifests/:id/handover` (`{riderName, riderPhone}`) → HANDED_TO_COURIER | `fulfillment.handover` |
+| GET | `/admin/manifests/:id/pdf` | `fulfillment.handover` |
+
+### Shipments and couriers
+| Method | Path | Auth |
+|---|---|---|
+| GET | `/admin/shipments` (filters incl. `bookingFailed`, `deliveryFailed`) | `shipments.view` |
+| GET | `/admin/shipments/:id` (events, attempts, label) | `shipments.view` |
+| POST | `/admin/shipments/:id/retry-booking` (`{courierId?}`) | `shipments.manage` |
+| POST | `/admin/shipments/:id/cancel` | `shipments.manage` |
+| POST | `/admin/shipments/:id/refresh-tracking` | `shipments.view` |
+| POST | `/admin/shipments/:id/delivery-decision` (`{decision: REATTEMPT|RTO, address?, phone?, note}`) | `shipments.delivery_decisions` |
+| POST | `/admin/orders/:id/redispatch` (after RETURNED) | `shipments.delivery_decisions` |
+| GET | `/admin/couriers` / PATCH `/admin/couriers/:id` | view: `shipments.view`; edit: SA |
+| GET | `/admin/couriers/:id/coverage` (filter by city, override state) | `couriers.coverage` |
+| PUT | `/admin/couriers/:id/coverage/:cityId` (`{override: ALLOW|BLOCK|null, reason}`) | `couriers.coverage` |
+| POST | `/admin/couriers/:id/coverage/sync` | `couriers.coverage` |
+| GET/PUT | `/admin/couriers/:id/status-mappings`, GET `/admin/couriers/unmapped-statuses` | SA |
+
+### Shipping, coupons, content, customers, risk
+| Method | Path | Auth |
+|---|---|---|
+| CRUD | `/admin/shipping/zones`; PATCH `/admin/cities/:id` (zone), CRUD `/admin/cities` | `shipping.manage` |
+| CRUD | `/admin/coupons`; GET `/admin/coupons/:id/redemptions` | `coupons.manage` |
+| CRUD | `/admin/pages`, `/admin/banners` (+ publish) | `content.manage` |
+| GET | `/admin/customers`, `/admin/customers/:id` | `customers.view` |
+| POST | `/admin/customers/:id/suspend` / `reactivate` | `customers.manage` |
+| GET | `/admin/risk/phones` (filters: status, refusal ratio) | `risk.manage` |
+| PUT | `/admin/risk/phones/:phone` (`{status: NORMAL|FLAGGED|BLOCKED, reason}`) | `risk.manage` |
+
+### Payments, COD, returns, refunds
+| Method | Path | Auth |
+|---|---|---|
+| GET | `/admin/orders/:id/payments` (attempts + redacted transactions) | `payments.view` |
+| POST | `/admin/orders/:id/payments/verify` (manual re-check with gateway) | `payments.view` |
+| POST | `/admin/orders/:id/cod-status` (`{status, reference, note}`) | `payments.cod_override` |
+| GET/POST | `/admin/cod/settlements` (manual entry or CSV upload) | `cod.reconcile` |
+| GET | `/admin/cod/reconciliation` (+ CSV) | `cod.reconcile` |
+| GET | `/admin/returns` / `/admin/returns/:id` | `returns.view` |
+| POST | `/admin/returns` (on behalf of customer, or LOST) | `returns.manage` |
+| POST | `/admin/returns/:id/approve` / `reject` | `returns.manage` |
+| POST | `/admin/returns/:id/pickup` (book reverse pickup) / `drop-off` | `returns.manage` |
+| POST | `/admin/returns/:id/receive` / `inspect` (per-item restock / write-off / reject) | `returns.receive` |
+| POST | `/admin/returns/:id/exchange` (create replacement order) | `returns.manage` |
+| GET | `/admin/refunds` (filter: pending manual) | `refunds.manage` |
+| POST | `/admin/refunds` (`{orderId, returnId?, items, shipping, codFee, method}`) | `refunds.manage` |
+| POST | `/admin/refunds/:id/complete` (`{reference}`) / `fail` / `retry-gateway` | `refunds.manage` |
+
+## Webhooks (`/webhooks`) — no auth cookies; signature or shared-secret verification
+
+| Method | Path | Notes |
+|---|---|---|
+| POST | `/webhooks/payments/:provider` | Verify signature (per gateway docs), insert `webhook_events` (dedupe), enqueue processing, respond 200 fast |
+| POST | `/webhooks/couriers/:courier` | If the courier supports webhooks; same pattern |
+| POST | `/webhooks/twilio/status` | Message delivery status (Twilio signature validation) |
+| POST | `/webhooks/email/:provider` | Bounces/deliveries if provider supports |
+
+## Health
+
+| Method | Path |
+|---|---|
+| GET | `/health/live`, `/health/ready` |
+
+## Background queues (BullMQ)
+
+| Queue | Jobs | Schedule |
+|---|---|---|
+| `messaging` | send SMS → WhatsApp fallback | on demand, retries 3× exponential |
+| `email` | send email | on demand |
+| `images` | process upload, delete renditions | on demand |
+| `courier-booking` | book shipment, fetch label, cancel | on demand, retries 2× then BOOKING_FAILED |
+| `courier-tracking` | poll active shipments (bulk where possible) | every 30 min **[ASSUMPTION]**, per-courier rate limiter |
+| `courier-city-sync` | sync serviceable cities | daily 03:00 PKT |
+| `payments` | verify pending payments, process webhook events, gateway refunds | every 5 min for PENDING_PAYMENT older than 10 min |
+| `reservations` | expire reservations, COD auto-cancel | delayed jobs + 5-min sweeper |
+| `revalidate` | call web revalidation | on demand |
+| `maintenance` | ledger check, best-sellers, audit partitions, SLA alerts | nightly / hourly |
+| `imports` | validate/apply CSV | on demand |
+| `documents` | render PDFs | on demand |

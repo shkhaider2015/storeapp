@@ -1,0 +1,193 @@
+# 08 · Phased implementation plan
+
+Each phase is small enough to build, review and test on its own, ends with something
+runnable, and adds tests for what it builds. **Done** means: lint + type-check + unit +
+API e2e green in CI, migrations apply on an empty DB, Swagger documents the new endpoints,
+new reusable components have Storybook stories (light/dark × LTR/RTL), new UI strings exist
+in `en.json` and `ur.json`.
+
+Real integrations that wait on vendor docs (Rapid Gateway, PostEx, TCS) are separate
+phases **L1–L3** at the end; everything before them runs on mock providers.
+
+## Milestone A — Foundations
+
+### Phase 0 · Repo and tooling
+- pnpm + Turborepo, `apps/api`, `apps/web`, `packages/shared`, `packages/config`.
+- Docker Compose: Postgres, Redis, MinIO, Mailpit. DB roles `app_owner` / `app_rw`.
+- ESLint/Prettier/stylelint, Husky + lint-staged, commit conventions.
+- GitHub Actions: install, lint, type-check, unit test, build.
+- **Done when**: `pnpm dev` starts both apps; CI green on an empty skeleton.
+
+### Phase 1 · API core
+- Config validation, TypeORM data source + migration scripts (`synchronize: false`),
+  pino logging with request IDs (cls), response envelope, global exception filter, error
+  code enum, Swagger setup, Helmet, throttler (Redis), health endpoints, Sentry with
+  scrubbing, idempotency middleware, `StateMachineService` + shared transition tables.
+- Worker entry point with BullMQ wiring and Bull Board (dev only).
+- **Done when**: health/ready checks pass; a test error appears in Sentry scrubbed;
+  migration check job in CI.
+
+### Phase 2 · Audit log and settings
+- `audit_logs` partitioned table, trigger + privileges (append-only), TypeORM
+  subscriber, `@Audit()` interceptor, redaction.
+- `store_settings` singleton, theme schema + defaults (palette from doc 10), Redis cache.
+- **Done when**: changing settings writes an audit entry with a diff; UPDATE/DELETE on
+  `audit_logs` fails at DB level (test).
+
+### Phase 3 · Staff auth and RBAC
+- Staff login, refresh rotation in Redis, logout, lockout, password reset/invite emails
+  (Mailpit), permissions seed, roles CRUD, staff CRUD, deactivate → tokens revoked,
+  `perms_version`, permission guard, SUPER_ADMIN seed.
+- Audit viewer API (filter, diff, CSV export).
+- **Done when**: API e2e proves deactivation kills access immediately and permission
+  guards reject; audit entries for login/failed login/logout.
+
+### Phase 4 · Web foundations
+- Next.js App Router, `next-intl` (`/en`, `/ur`), AntD registry SSR, theme cookie,
+  CSS vars from settings, SCSS partials, fonts (Poppins, Nunito, Urdu), RTL.
+- Redux Toolkit per-request store + RTK Query base API (CSRF header, refresh handling),
+  Sentry web.
+- Clay component kit (`ClayCard`, `ClayButton`, `ClayInput`, `ClayChip`) + Storybook with
+  theme × direction × locale decorators.
+- Admin shell: login, permission-aware layout/menu, staff & roles screens, settings
+  screens (operational vs store/theme), audit log viewer.
+- **Done when**: no style flicker on SSR in light/dark/RTL (Playwright screenshot test);
+  admin can log in and manage staff.
+
+## Milestone B — Catalog
+
+### Phase 5 · Categories and attributes
+- Categories tree (ltree), attributes + values, category attribute assignment
+  (VARIANT/SPEC, inheritance rules), bilingual fields, publish rules.
+- Admin screens with side-by-side EN/UR fields.
+- **Done when**: clothing and perfume attribute sets can be modelled from the UI.
+
+### Phase 6 · Media pipeline
+- Upload endpoint (magic bytes, limits), private originals, `images` processing job
+  (sharp renditions + blur), storage service, delete job, `next/image` custom loader.
+- **Done when**: uploading a JPEG with EXIF rotation produces correct, metadata-free
+  renditions; unit tests for size selection; no upscaling.
+
+### Phase 7 · Products and variants
+- Products CRUD, specs, variant axes, cartesian variant generation with preview, edit/
+  disable combinations, variant images, publish validation (Urdu complete, required
+  specs, ≥ 1 active priced variant), "missing Urdu" filter.
+- Inventory ledger (`InventoryService`, movements, manual adjustments with reason,
+  nightly ledger check), low-stock thresholds.
+- Seed script: clothing + perfume demo data (en/ur).
+- **Done when**: seeded store has both demo catalogs; concurrent stock decrement test
+  never goes below zero.
+
+### Phase 8 · Storefront catalog
+- Home (banners placeholder), category listing with **dynamic filters + facet counts**,
+  product page (variant picker, gallery, specs), search (FTS en/ur + trigram), sorting,
+  ISR + on-demand revalidation, SEO meta, JSON-LD, hreflang, sitemap, robots.
+- **Done when**: Lighthouse SEO ≥ 95 on product page; filters for perfume and clothing
+  categories come only from attributes.
+
+## Milestone C — Selling
+
+### Phase 9 · Customer auth and messaging/email infrastructure
+- `MessagingProvider` (mock + Twilio SMS + Twilio WhatsApp fallback), templates (en/ur),
+  `message_logs`, status callbacks; `EmailProvider` (SMTP/mock + chosen provider).
+- Customer register/login by email+password and phone OTP, verification links, password
+  reset, rate limiting/lockout, account profile + addresses, guest-order linking.
+- **Done when**: OTP + email flows covered by API e2e with mock providers; fallback to
+  WhatsApp tested with a simulated SMS failure.
+
+### Phase 10 · Cart, shipping fees, coupons
+- Guest cart (Redis) and customer cart (PG), merge on login.
+- Cities, shipping zones, default fee, free-shipping threshold.
+- Coupon engine (all rules from the brief) + `pricing` totals engine with allocation.
+- **Done when**: pricing engine has table-driven unit tests for every coupon rule and
+  rounding; cart merge tests.
+
+### Phase 11 · Checkout, orders, COD and mock online payment
+- Quote endpoint, checkout phone OTP token (ONLINE and COD), place order (idempotent, transactional stock decrement,
+  order number counter, bilingual snapshots), reservations (Redis + delayed jobs +
+  sweeper), `PaymentProvider` + mock provider, payment attempts, webhooks with dedupe,
+  pending-payment verify job, retry payment / switch to COD, customer cancel.
+- COD rules (fee, max value), phone risk profiles, block/flag, risk signals and scoring.
+- Order confirmation messages + public tracking page (masked) + lookup by order no. + phone.
+- **Done when**: Playwright: ONLINE success (with OTP), ONLINE failure → retry → success,
+  ONLINE failure → switch to COD, COD with OTP; expiry job cancels and restocks.
+
+## Milestone D — Operations
+
+### Phase 12 · Order administration
+- Admin order list/detail/timeline, confirm with courier serviceability (mock courier
+  coverage), courier city overrides + sync job, editing rules per stage with dry-run
+  preview and balance handling, cancellation, holds, internal notes.
+- **Done when**: API e2e for every edit-rule row in doc 11 §6.
+
+### Phase 13 · Fulfillment and booking
+- Fulfillment tasks, queues, claim/release/assign, separation of duties, pick/verify
+  checklists (scan-ready), mismatch → re-pick, issues → ON_HOLD resolutions.
+- `CourierProvider` + mock courier: booking on pack, failed bookings list, labels.
+- Documents: invoice, packing slip (en/ur PDFs).
+- **Done when**: Playwright full fulfillment flow incl. mismatch path and a booking
+  failure + retry.
+
+### Phase 14 · Handover, tracking and notifications
+- Pickup manifests (scan/select, PDF), handover → HANDED_TO_COURIER, tracking polling
+  job, status mapping table + unmapped status log, webhook endpoint shape, customer
+  notifications for each stage, tracking page timeline.
+- **Done when**: simulated courier events drive order status end-to-end to DELIVERED.
+
+### Phase 15 · Failed delivery, re-delivery and RTO
+- Delivery attempts, ADMIN decisions, max attempts, re-dispatch after RETURNED, RTO
+  return auto-creation.
+- **Done when**: Playwright re-delivery and RTO flows.
+
+### Phase 16 · Returns, exchanges and refunds
+- Customer and guest return requests (photos), approval, reverse pickup (mock) /
+  drop-off, receive & inspect (restock / write-off), refunds (gateway mock + manual
+  methods with encrypted payee details), exchanges (replacement orders), lost in transit,
+  coupon and COD effects.
+- **Done when**: Playwright returns flow (refund + exchange); refund maths unit tests.
+
+### Phase 17 · COD reconciliation
+- COD collected/settled transitions, ADMIN override, settlements (manual + CSV upload),
+  reconciliation report with ageing.
+- **Done when**: report totals verified against seeded scenario.
+
+## Milestone E — Admin completeness and growth
+
+### Phase 18 · Dashboard and reports
+- KPIs in Karachi time, stuck orders by stage SLA, failed deliveries, pending returns,
+  low stock; sales/COD/returns reports with CSV.
+
+### Phase 19 · Content, banners, customers
+- Content pages (en/ur, publish rule), banners with schedule, customer admin screens.
+- Return policy page lists non-returnable categories automatically.
+
+### Phase 20 · CSV import/export
+- Products/variants/prices/stock (en/ur), validation preview with per-row errors, apply
+  job, export.
+
+### Phase 21 · Analytics
+- GA4 + Meta Pixel client events, purchase dedupe; optional server-side CAPI/MP.
+
+### Phase 22 · Privacy, hardening and launch readiness
+- Account deletion/anonymization, security review (headers, CSP, rate limits), load test
+  at 2× assumed scale, accessibility pass (axe in Playwright), backups + **tested
+  restore**, Dockerfiles, deployment pipeline, runbooks.
+- Then: write `CLAUDE.md` + `docs/conventions/*` (can also be done right after docs
+  approval — see item 9 in the brief).
+
+## Later phases (blocked on vendor documentation)
+
+| Phase | Scope | Blocked on |
+|---|---|---|
+| **L1 · Rapid Gateway** | Implement `RapidPaymentProvider` (create, verify, webhook signature, refunds), sandbox tests, go-live checklist | Answers to the payment questions in [07 §1](07-integrations.md#1-payment-gateway-rapid-gateway--placeholder) |
+| **L2 · PostEx** | `PostExProvider`: auth, cities sync, booking, label, tracking, cancel, re-attempt/RTO/reverse pickup if supported, COD settlement, status mappings | PostEx API docs + UAT credentials |
+| **L3 · TCS** | `TcsProvider`: same scope | TCS developer portal access + UAT |
+| L4 · Local SMS gateway (optional) | Drop-in `MessagingProvider` | Choice of aggregator |
+
+## Suggested order of review checkpoints
+
+1. After Phase 4: look-and-feel review (clay storefront kit, admin shell, RTL).
+2. After Phase 8: catalog demo with both clothing and perfume.
+3. After Phase 11: end-to-end checkout demo.
+4. After Phase 15: operations walkthrough with the warehouse team.
+5. After Phase 22: launch readiness review.

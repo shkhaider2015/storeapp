@@ -1,0 +1,270 @@
+# 11 · Business workflows
+
+Rules that sit on top of the state machines in [03](03-state-machines.md). Proposed
+defaults are marked **[ASSUMPTION]** and repeated in [09](09-risks-and-decisions.md).
+
+## 1. Checkout
+
+1. Cart page → checkout page (SSR shell). Customer enters contact, address (city from our
+   `cities` list), payment method, optional coupon.
+2. `POST /store/checkout/quote` (no side effects) returns server-calculated lines,
+   discount, shipping fee, COD fee, total, and warnings (out of stock, coupon invalid,
+   no courier serves this city, COD not allowed: over max value / phone blocked).
+   Called on every relevant change; the UI only displays these numbers.
+3. **Phone OTP for every order, ONLINE and COD** (decided): `POST /store/checkout/otp` →
+   SMS (WhatsApp fallback) → customer enters code → `POST /store/checkout/otp/verify`
+   returns a short-lived `phoneVerificationToken` bound to the phone. Skipped when the
+   logged-in customer's verified phone equals the order phone. Placing an order without a
+   valid token for the order phone is rejected by the API.
+4. `POST /store/checkout/orders` with `Idempotency-Key`. In **one transaction** the server:
+   recalculates everything (never trusts client prices/discounts), validates coupon,
+   serviceability and COD rules, allocates the order number, inserts order + items
+   (bilingual snapshots), decrements stock with conditional updates (`SALE` movements),
+   records the coupon redemption, computes risk signals.
+   After commit: Redis reservation key + delayed expiry job; cart cleared.
+5. ONLINE → response contains the gateway redirect (hosted page). COD → order page.
+
+Totals: `subtotal − discount + shipping_fee + cod_fee (+ tax_total, 0 now) = total`.
+Rounding: percentage discounts round down to whole minor units; allocation across lines
+uses largest-remainder so line discounts sum exactly to the order discount.
+
+## 2. Stock reservation
+
+| Topic | Design |
+|---|---|
+| When | At **place order** (step 4). Carts never reserve stock **[ASSUMPTION]** — reserving at cart level lets idle carts lock inventory. |
+| Source of truth | PostgreSQL `product_variants.stock`, changed only via conditional update + movement. Overselling is impossible because the update fails when stock would go negative. |
+| Redis | `resv:order:{orderId}` with TTL = payment window; holds `{variantId: qty}` and expiry. Used for fast checks and the order page countdown. |
+| Expiry | BullMQ delayed job at `reservation_expires_at` + sweeper every 5 min over PG (`status = PENDING_PAYMENT AND reservation_expires_at < now()`) as a safety net (Redis key expiry events are not reliable). Before cancelling, the job calls the gateway verify API once, so a just-paid order is not cancelled. |
+| Release | Cancellation/expiry → `CANCELLATION_RELEASE` movements in the same transaction as the status change. |
+| Proposed timers | **Online payment window: 30 min** from placing the order (gateway sessions are typically 15–30 min; leaves time for one retry or a switch to COD). **COD unconfirmed auto-cancel: 72 h** (ADMIN usually confirms within a working day; protects stock from orders nobody confirms). Both in settings. |
+| Retry / switch | While `reservation_expires_at` is in the future the order page offers "Retry payment" (new attempt, previous PENDING attempt cancelled) and "Pay with COD instead" (no second OTP: the phone was verified at checkout; COD rules re-checked, COD fee added, total recalculated). A retry does **not** extend the window **[ASSUMPTION]**. |
+
+## 3. COD fraud control
+
+- OTP required for all orders (see checkout step 3). OTP: 6 digits, 5 min TTL, max 5 verify attempts,
+  stored hashed in Redis. Request limits: 1 per 60 s, 5 per hour per phone, 20 per hour
+  per IP (shared constants).
+- `phone_risk_profiles` updated from order events (delivered, refused, RTO, cancelled).
+- ADMIN can set a phone to **BLOCKED** (COD hidden at checkout; ONLINE still allowed) or
+  **FLAGGED** (order placed with `requires_manual_review = true`).
+- **Additional risk signals proposed** (each adds to `risk_score`; above a threshold the
+  order is flagged, never auto-rejected):
+  - Refusal/RTO ratio for the phone ≥ 30 % with ≥ 2 COD orders.
+  - First order from a new phone **and** total above a configurable value.
+  - ≥ 3 orders from the same phone or IP within 24 h.
+  - Several different names/addresses used with one phone in 30 days.
+  - Very short or low-quality address (few characters, no house/street number).
+  - Ship city where COD refusals are high (city-level stats from our own data).
+  - Disposable email domain.
+  - Phone OTP verified, but the customer could not be reached on the confirmation call
+    (ADMIN marks "unreachable"; counts toward the profile).
+  - Later: device fingerprint, courier-shared blacklist if a courier offers one.
+
+## 4. Order confirmation (ADMIN)
+
+Confirm screen shows: items, totals, risk signals and phone history, and **per-courier
+serviceability for the ship city** (served / blocked by override / not served / COD not
+available). Blocked or non-serving couriers are disabled; the API rejects them too.
+Confirming creates the PICK task.
+
+### Booking at confirmation vs. at packing (you asked for the trade-offs)
+
+| | Book at **packing** (current default) | Book at **confirmation** |
+|---|---|---|
+| Weight/dimensions | Actual, measured | Estimated from variant weights; courier may re-weigh and charge differences |
+| Edits after confirmation | Free until packing | Every address/item/COD-amount edit needs a courier update or cancel + rebook |
+| Cancellations before packing | Nothing to cancel at courier | Must cancel booking; some couriers charge or make it manual |
+| Label printing | At pack bench, right when needed | Can be pre-printed in batches (faster picking/packing) |
+| Courier pickup scheduling | Booked during the day as parcels finish | Courier knows the day's volume earlier |
+| Failure visibility | Booking failures surface at the pack bench (order waits in PACKING) | Surface earlier, before any physical work |
+
+Recommendation: keep **booking at packing** for accuracy and fewer cancellations, with an
+option to switch per deployment if a courier needs earlier notice.
+
+## 5. Fulfillment
+
+- **Picking**: per-item checklist with image, SKU, variant attributes, qty. Picker ticks
+  each line (quantity stepper for qty > 1). All ticked → PICKED.
+- **Verification**: different staff member; per-item check (`quantity_checked`, future
+  `scanned_value`). Mismatch → reason required (`WRONG_ITEM`, `QTY`, `MISSING`, `DAMAGED`)
+  → VERIFY task REJECTED → order to PICKING with a round-2 pick task (original picker).
+- **Packing**: package count, weight, dimensions per package (limits from shared constants)
+  → booking job → label + invoice + packing slip PDFs → "Mark ready".
+  Booking failure → shipment `BOOKING_FAILED`, order stays PACKING, appears in ADMIN's
+  "Failed bookings" with the courier error; ADMIN retries, edits, or changes courier.
+
+### Item out of stock or damaged at picking (proposal)
+
+Picker reports the issue on the line (type, quantity, note) → task BLOCKED → order ON_HOLD
+→ ADMIN gets it in "On hold". ADMIN chooses:
+
+| Resolution | Effect |
+|---|---|
+| **Found** (miscount) | Task resumes with the same picker |
+| **Substitute** with another variant (customer agreed by phone) | Order edit: line swapped, `ORDER_EDIT` movements; price difference handled like any edit (§6) |
+| **Cancel the line(s)** | Partial cancel: `CANCELLATION_RELEASE` is **not** posted for missing stock; instead a `MANUAL_ADJUSTMENT` (reason "count discrepancy") fixes the system stock; totals recalculated; ONLINE paid → partial refund; COD → courier amount reduced; customer notified |
+| **Wait for restock** | Stays ON_HOLD with a note/ETA; appears in SLA alerts |
+| **Cancel the order** | Normal cancellation flow |
+
+Damaged unit: `DAMAGED_WRITE_OFF` movement for the damaged unit. If another sellable unit
+exists the picker continues (the write-off consumed stock that was free); else as above.
+Whenever a physical count disagrees with the system, ADMIN is prompted to post an
+inventory adjustment so the ledger stays true.
+
+## 6. Order editing rules (ADMIN)
+
+Every edit goes through `OrderEditService`: recalculates on the server, posts
+`ORDER_EDIT` movements for quantity deltas (fails if stock insufficient), writes
+`order_edits`, `status_history` (if status changes) and audit log, and re-sends the
+tracking link if the contact phone changed.
+
+| Stage | Contact/name/phone | Address / city | Items / quantities | Shipping fee / discount |
+|---|---|---|---|---|
+| PENDING_PAYMENT | ✗ (customer may cancel; ADMIN may cancel) | ✗ | ✗ | ✗ |
+| PENDING_CONFIRMATION, CONFIRMED, ON_HOLD | ✓ | ✓ (re-check courier serviceability; may require re-selecting courier) | ✓ | ✓ |
+| PICKING → VERIFIED | ✓ | ✓ | ✓ but order returns to **CONFIRMED** (open tasks cancelled, re-pick) | ✓ |
+| PACKING (booked), READY_FOR_COURIER | ✓ if courier supports update, else **cancel + rebook** | **Cancel + rebook** | Cancel booking → back to CONFIRMED | Changes COD amount → courier update or cancel + rebook |
+| HANDED_TO_COURIER and later | Only through re-attempt (address/phone correction sent to courier) | Same | ✗ | ✗ |
+
+Coupon on edit: the original coupon is kept and recalculated on the new lines (its expiry
+is not re-checked). If the new subtotal falls below the coupon minimum, ADMIN must
+choose "keep discount" (requires note) or "remove". Manual discounts need
+`orders.edit_discount`.
+
+### Paid ONLINE order total changes
+
+| Change | Handling |
+|---|---|
+| Total goes **down** | Refund the difference: gateway partial refund if supported, else a manual refund record (bank/wallet). Booking can proceed immediately. |
+| Total goes **up** | ADMIN chooses: **(a) collect difference on delivery** (shipment `cod_amount = balance`, order gets a mixed payment, customer informed by SMS) — default **[ASSUMPTION]**; or **(b) send a payment link** for the balance, if the gateway supports it (new payment attempt for the balance). The order cannot be booked until a choice is made. |
+| COD order | Courier COD amount = new total (before booking); after booking requires courier update/rebook. |
+
+## 7. Delivery failure and re-delivery
+
+1. Courier status maps to DELIVERY_FAILED → `delivery_attempts` row with mapped reason →
+   order DELIVERY_FAILED → customer message → ADMIN "Failed deliveries" list (with attempt
+   count, reason, customer contact, call-log notes).
+2. ADMIN decides (call the customer first):
+   - **Re-attempt**: same booking via courier re-attempt API where supported (optionally
+     with corrected address/phone); shipment REATTEMPT_REQUESTED, order IN_TRANSIT.
+     If the courier cannot re-attempt via API: ADMIN records that it was requested on the
+     courier portal (manual action, still logged).
+   - **Return to origin**: courier RTO request; order RETURNING; RTO return auto-created.
+   - **After RETURNED**, ADMIN may **re-dispatch** (new booking from PACKING, new tracking
+     number, attempt counter continues) or close it (ONLINE refund per policy; COD voided).
+3. **Max attempts: 3** (configurable). When reached, only RTO is offered. Many couriers
+   auto-RTO after their own limit — we follow the courier's status if it arrives first.
+
+## 8. Returns
+
+### Types
+
+| Type | Trigger | Physical return | Typical resolution |
+|---|---|---|---|
+| CUSTOMER_RETURN (change of mind, size) | Customer, within return window after DELIVERED | Reverse pickup or drop-off | Refund or exchange |
+| DAMAGED_ITEM | Customer, within window; photos required | Usually yes; ADMIN may waive ("keep item") for low value | Refund or replacement, shipping refunded |
+| WRONG_ITEM | Customer; photos required | Yes | Replacement (or refund), shipping refunded |
+| RTO | System, when courier starts RTO | Courier returns parcel | Inspection → restock; ONLINE refund per policy; COD void |
+| LOST_IN_TRANSIT | System (courier says lost) or ADMIN | None | Reship (replacement order) or refund; courier claim tracked in note |
+
+### Eligibility (decided)
+- Return window from settings (default **7 days** after `delivered_at`), editable by ADMIN.
+- **ADMIN decides which categories cannot be returned**: a "Returnable" switch on each
+  category in the admin category form (inherited by subcategories unless they set their
+  own), with an optional per-product override. A "Non-returnable categories" list is
+  generated automatically on the Return policy page and a "Final sale – not returnable"
+  note is shown on those product pages and in the cart. Non-returnable items can still be
+  reported as DAMAGED_ITEM (arrived damaged) or WRONG_ITEM.
+- **Items broken or damaged by the customer cannot be returned.** The request form asks
+  the customer to confirm the item is unused, undamaged and in original packaging; at
+  inspection, items found broken/used are **rejected** (no refund, no restock), the
+  customer is notified with the inspection photos, and the item is sent back or held for
+  collection per the return policy.
+- Per item and per quantity; one item can be in only one open return at a time;
+  returned quantity ≤ delivered − already returned.
+- Guests can start a return from the order page using order number + phone OTP.
+
+### Flow
+1. **Request**: items, quantities, reason, photos (up to 5, private bucket),
+   desired resolution (refund / exchange with chosen variant), method (pickup / drop-off).
+2. **ADMIN review**: approve (optionally change method or resolution) or reject with a
+   reason (customer notified). Exchange approval **reserves** the replacement variant
+   right away (replacement order created in `PENDING_CONFIRMATION`-like hold, `SALE`
+   movement) so it does not sell out.
+3. **Pickup**: reverse pickup booking via courier where supported (`shipments`,
+   direction REVERSE), or drop-off instructions.
+4. **Receive & inspect** (warehouse screen): per item — quantity received, restock
+   (→ `RETURN_RESTOCK`), write off (→ `DAMAGED_WRITE_OFF`, for items that arrived damaged
+   from our side or were damaged by the courier), or **reject** (broken/used by the
+   customer, or not as described: no refund, photos required, customer notified).
+5. **Resolve**:
+   - Refund → `refunds` row(s). ONLINE: gateway refund where supported, else manual.
+     COD: manual (bank transfer / JazzCash / Easypaisa), payee details collected from the
+     customer (encrypted), ADMIN completes with the transaction reference.
+   - Exchange → replacement order released to fulfillment (CONFIRMED). Price difference:
+     higher → collect on delivery or payment link; lower → refund the difference.
+     For DAMAGED/WRONG the replacement may ship **before** the original is received
+     (ADMIN choice).
+6. **Complete** when all refunds are completed and any replacement order exists.
+
+### Refund amounts (proposal, configurable later)
+- Item refund = `(unit_price × qty) − allocated discount share` (so a returned item
+  never refunds the discount it did not "pay").
+- **Shipping fee**: refunded for our-fault cases (DAMAGED, WRONG, LOST) and full
+  cancellations before dispatch; **not** refunded for change-of-mind returns or RTO
+  caused by the customer (refused/unavailable). **[ASSUMPTION]**
+- **COD fee**: never refunded once delivered, except our-fault cases. **[ASSUMPTION]**
+- Free-shipping threshold: a partial return that drops the order below the threshold
+  does **not** claw back shipping **[ASSUMPTION]** (simpler, customer-friendly).
+- **Courier costs for reverse pickups and RTO (refused/undeliverable parcels) are paid by
+  the store** (decided). They are never deducted from a customer's refund; they are
+  recorded on the shipment (`courier_charges`) for reporting.
+- Store credit: not built. `refunds.method` reserves `STORE_CREDIT` so a wallet can be
+  added later without changing refunds.
+
+### Effects on coupons
+- Order cancelled or RTO **before delivery** → redemption `REVERSED`, usage count restored.
+- Returns after delivery → usage **not** restored **[ASSUMPTION]**; the discount share is
+  excluded from the refund instead.
+
+### Effects on COD reconciliation
+- RTO and cancelled COD orders → payment `VOIDED`, excluded from "expected collections".
+- Return after delivery → the COD amount was collected and will be settled normally;
+  the refund is a separate outgoing manual refund. The reconciliation report shows
+  collected, settled, refunded and net per period.
+
+### Screens
+- Customer: "Return items" on a delivered order; return status page with timeline;
+  upload photos; payee details form for COD refunds.
+- ADMIN: returns list (filters: type, status, age), return detail (approve/reject,
+  book pickup, timeline, photos), receive & inspect screen (usable on a tablet),
+  refunds queue (pending manual refunds to pay), exchanges.
+
+## 9. COD reconciliation
+
+- **Expected**: COD orders DELIVERED in a period with `cod_amount`.
+- **Collected**: payment `COLLECTED_BY_COURIER` (from tracking, courier payment-status API
+  where available, or ADMIN override).
+- **Settled**: linked to a `courier_settlements` row (from courier settlement API, or
+  entered/uploaded by ADMIN from the courier's statement CSV), with courier charges.
+- Report: per courier and date range — delivered vs collected vs settled, outstanding
+  ageing (0–7, 8–14, 15+ days), mismatches (settled amount ≠ COD amount), voided.
+
+## 10. Customer accounts, linking and privacy
+
+- A customer can sign up with email+password, phone+OTP, or both; each identifier is
+  verified independently. Login works with either.
+- **Adding an identifier**: verifying an email/phone that already belongs to **another**
+  account is refused ("already in use"); merging accounts is a support action for a later
+  phase **[ASSUMPTION]**.
+- **Guest orders**: when a customer verifies a phone (or email), guest orders with the same
+  `contact_phone_e164` (or `contact_email`) and `customer_id IS NULL` are attached
+  automatically and shown in their history (ownership is proven by verification).
+- **Account deletion**: refused while orders are active or returns/refunds open.
+  Otherwise: customer row anonymized (name → "Deleted customer", email/phone/password
+  cleared, addresses deleted), orders keep financial data but contact/shipping fields are
+  replaced with anonymized values except city, carts and sessions deleted. Phone risk
+  profile is re-keyed to a salted hash so fraud protection still works without storing
+  the number. Audit logs never store raw customer PII in diffs (masked at write time),
+  so append-only logs do not need to be changed.

@@ -1,0 +1,266 @@
+# 07 · Integrations
+
+Every external system sits behind an interface (strategy pattern) with a **mock
+implementation** used in development and e2e tests. Real providers are selected by env
+var. No endpoint details are invented for providers whose docs we don't have.
+
+| Integration | Interface | Implementations now | Real integration |
+|---|---|---|---|
+| Online payments | `PaymentProvider` | `MockPaymentProvider`, `RapidPaymentProvider` (stub throwing `NOT_CONFIGURED`) | Later phase, needs Rapid docs |
+| Couriers | `CourierProvider` | `MockCourierProvider`, `PostExProvider` stub, `TcsProvider` stub | Later phases, need docs |
+| SMS / WhatsApp | `MessagingProvider` | `MockMessagingProvider`, Twilio SMS, Twilio WhatsApp | In main plan (public docs) |
+| Email | `EmailProvider` | `SmtpEmailProvider` (Mailpit in dev), `MockEmailProvider` | In main plan |
+| Storage | `StorageService` | S3-compatible client (MinIO in dev) | In main plan |
+| Analytics | client scripts + optional server events | GA4, Meta Pixel | In main plan |
+| Errors | Sentry SDKs | — | In main plan |
+
+---
+
+## 1. Payment gateway (Rapid Gateway — placeholder)
+
+### Interface (design-level)
+
+| Operation | Purpose |
+|---|---|
+| `createPayment(order, attempt, returnUrls)` | Returns either a `redirectUrl` (hosted page) or client config for embedded fields, plus `providerPaymentId` |
+| `verifyPayment(providerPaymentId)` | Server-to-server status check → `SUCCEEDED / PENDING / FAILED / EXPIRED` with amount and currency |
+| `parseWebhook(headers, rawBody)` | Verify signature, return normalized event `{eventId, providerPaymentId, status, amount}` |
+| `refund(providerPaymentId, amount, reason)` | Full/partial refund, if supported |
+| `getRefundStatus(refundRef)` | If refunds are asynchronous |
+| `capabilities` | `{ hostedPage, embeddedFields, webhooks, partialRefunds, paymentLinks }` |
+
+### Flow (independent of gateway specifics)
+
+```mermaid
+sequenceDiagram
+  participant C as Customer browser
+  participant W as Web
+  participant A as API
+  participant G as Gateway
+  C->>W: Place order (ONLINE)
+  W->>A: POST /store/checkout/orders
+  A->>A: create order, reserve stock, payment attempt CREATED
+  A->>G: createPayment
+  G-->>A: redirectUrl, providerPaymentId (logged)
+  A-->>C: redirect to hosted page
+  C->>G: pays (card data only at gateway)
+  G-->>A: webhook (signed) → webhook_events dedupe → queue
+  A->>G: verifyPayment (if docs recommend)
+  A->>A: attempt SUCCEEDED, order PENDING_CONFIRMATION
+  G-->>C: redirect to /store/payments/return
+  C->>W: "Verifying payment…" page polls order status
+```
+
+- **Card data never touches our servers**: hosted page or gateway-hosted fields only.
+- Credentials (merchant ID, keys, webhook secret) only in env; sandbox and production sets.
+- Every request/response logged in `payment_transactions` with redaction.
+- Idempotent webhook handling: insert into `webhook_events (source, event_id)` first;
+  duplicate → 200 and stop. Processing is idempotent too (transition guard: already
+  SUCCEEDED → no-op).
+- Missed webhooks: job every 5 min verifies attempts PENDING for > 10 min; one final
+  verify before expiry cancels an order.
+
+### Questions to answer from the Rapid Gateway docs
+1. Hosted payment page, embedded/iframe fields, or both? Which methods: cards, wallets
+   (JazzCash/Easypaisa), bank accounts, Raast?
+2. How is the result confirmed: webhook/IPN, browser callback, verification API? Which is
+   authoritative? Is the browser callback signed?
+3. Webhook signature scheme (HMAC algorithm, header name, timestamp tolerance, IP
+   allowlist?) and retry policy (how often, for how long).
+4. Unique event ID in webhooks (for dedupe)? Are events ordered?
+5. Payment session lifetime / expiry; can we set it?
+6. Amount format (minor units?), currency, max length of order reference; can we pass our
+   order number and get it back?
+7. Idempotency support on create/refund requests.
+8. Sandbox base URL, credentials, test cards (success, decline, 3-D Secure challenge,
+   timeout) and how to simulate webhooks.
+9. Refunds: supported? Full and partial? Multiple partials? Synchronous or async? Time
+   limits after capture? Refund webhooks?
+10. Authorization vs capture (do we need a separate capture call)?
+11. Payment links / pay-by-link for collecting a balance after an order edit?
+12. Settlement reports API and fees; chargeback notifications.
+13. Rate limits, timeouts, required TLS/IP allowlisting for our servers.
+14. PCI scope statement for the hosted option (SAQ A eligibility).
+
+---
+
+## 2. Couriers (PostEx, TCS — placeholders)
+
+### Interface (design-level)
+
+| Operation | Notes |
+|---|---|
+| `listServiceableCities()` | For coverage sync (COD availability per city if provided) |
+| `checkServiceable(city)` | Live check when the list API doesn't exist |
+| `bookShipment(order, packages, codAmount)` | Returns tracking number, courier reference, raw response |
+| `getLabel(trackingNumber)` | PDF/ZPL/URL — format unknown |
+| `track(trackingNumbers[])` | Bulk if supported, else one by one with rate limiting |
+| `cancelShipment(trackingNumber)` | Before pickup |
+| `requestReattempt(trackingNumber, changes?)` | If supported |
+| `requestReturnToOrigin(trackingNumber)` | If supported |
+| `bookReversePickup(returnRequest)` | If supported |
+| `getCodStatus(trackingNumbers[])` / `getSettlements(dateRange)` | If supported |
+| `parseWebhook(headers, body)` | If the courier pushes updates |
+| `capabilities` | Drives UI (e.g. hide "re-attempt via API" if unsupported → manual instructions) |
+
+### What we believe (unverified)
+- **PostEx**: Merchant Order Integration API, token header auth; endpoints include
+  create-order, track-order, get-unbooked-orders, operational cities, merchant pickup
+  addresses.
+- **TCS**: developer portal developer.tcscourier.com (UAT uat.tcscourier.com) with COD
+  booking, tracking and cancellation APIs.
+
+### Tracking strategy
+- Webhook if available; otherwise BullMQ polling every 30 min for shipments in active
+  statuses (`HANDED_OVER` … `OUT_FOR_DELIVERY`, `RTO_IN_TRANSIT`), using bulk tracking when
+  available and a per-courier rate limiter. `next_poll_at` backs off for shipments
+  without changes (e.g. 30 min → 2 h for parcels idle > 2 days).
+- `READY_FOR_COURIER` shipments are polled too (every 2 h) so the courier's first scan can
+  move them to HANDED_TO_COURIER if staff missed the manifest.
+- Status mapping via `courier_status_mappings`; unknown codes logged in
+  `courier_unmapped_statuses`, never break the flow.
+
+### Questions to answer from each courier's docs (PostEx and TCS)
+1. Authentication (token lifetime/refresh), sandbox/UAT credentials, base URLs.
+2. Booking request fields: required address format, city codes vs names, weight unit,
+   dimensions, multiple packages per booking, declared value, COD amount limits,
+   product description length, pickup address/branch codes.
+3. Label: format (PDF/ZPL/URL), size (A4/A6/thermal 4×6), bulk label printing.
+4. Can a booking be **updated** (address, phone, COD amount) or only cancelled? Until which
+   status? Charges for cancellations?
+5. Tracking: webhooks? payload, signature, retry. Bulk tracking endpoint and batch size.
+6. Full list of status codes and failure reason codes (for the mapping table).
+7. Rate limits and recommended polling frequency.
+8. Re-attempt delivery via API? With changed address/phone? Max attempts before auto-RTO?
+9. Return to origin: request via API? Status codes for RTO? RTO charges?
+10. Reverse pickup (customer returns) support and how it's billed.
+11. COD: payment/remittance status per shipment API? Settlement report API, frequency,
+    format; how courier charges are deducted.
+12. Serviceable cities API (with COD availability), city master codes, update frequency.
+13. Pickup scheduling / load sheet (manifest) API, or do they generate their own?
+14. Lost/damaged claims process and API.
+
+---
+
+## 3. SMS and WhatsApp
+
+- `MessagingProvider.send({channel, to, templateEvent, locale, variables})` →
+  `{providerMessageId, status}`; `parseStatusCallback()`.
+- **Primary: Twilio SMS. Fallback: WhatsApp** — recommended **Twilio WhatsApp** first (same
+  account, same callbacks, one integration), with the WhatsApp Business Cloud API as a
+  cheaper later option behind the same interface.
+- Fallback rule: SMS `FAILED`/`UNDELIVERED` callback, or no `DELIVERED` within 2 min for
+  OTP (10 min for others) → send the WhatsApp template; `fallback_of_id` links the rows.
+  OTP fallback only if the customer has not already requested a new code.
+- WhatsApp business-initiated messages require **pre-approved templates** per language;
+  `message_templates.provider_template_ref` stores the approved template name.
+- All sends go through the `messaging` queue (3 retries, exponential backoff for
+  provider/network errors; no retry for invalid numbers). Logged in `message_logs`.
+- Phone normalization: E.164 `+92…`; reject non-mobile numbers for SMS.
+- Transactional and one-way only; no features rely on replies.
+- Language: customer's `preferred_locale` (order `locale` for guests). Urdu SMS uses
+  Unicode encoding → **70 characters per segment** instead of 160, so Urdu messages cost
+  ~2–3× more; templates show a segment counter in admin.
+
+### Risks: Twilio SMS in Pakistan (verify before launch)
+- **Sender ID**: alphanumeric sender IDs to Pakistani networks may require
+  pre-registration and may be overwritten or filtered; check Twilio's current Pakistan
+  guidelines and the PTA rules. Without registration, messages may arrive from random
+  numbers or be blocked.
+- **Delivery rate and latency** vary by operator (Jazz, Zong, Telenor, Ufone); OTPs can be
+  delayed or filtered as spam.
+- **Delivery receipts** may be missing or inaccurate for some networks → our fallback
+  timeout handles this.
+- **Cost**: international A2P rates are usually much higher than local aggregators; Urdu
+  doubles segment counts.
+- **Mitigation**: WhatsApp fallback; keep the interface ready for a local SMS gateway
+  (e.g. a PTA-registered local aggregator) as a drop-in provider; monitor delivery rate
+  per operator in the message log report.
+
+---
+
+## 4. Email
+
+- `EmailProvider.send({to, templateEvent, locale, variables, attachments?})`.
+- Options: **Amazon SES** (cheapest at volume, needs domain verification + production
+  access request), **Resend** or **Postmark** (best developer experience/deliverability,
+  higher price). Recommendation: **Amazon SES** if hosting on AWS, otherwise Postmark.
+  **[DECISION NEEDED]**
+- Dev: SMTP to Mailpit. SPF, DKIM, DMARC set up for the sending domain.
+- Uses: email verification, password reset, order/return notifications, staff invites.
+- Queue + logs like messaging (`message_logs.channel = EMAIL`). Templates in en/ur;
+  Urdu emails use `dir="rtl"` and a web-safe Urdu font stack.
+
+---
+
+## 5. Images
+
+| Rendition | Max width | WebP quality | JPEG fallback quality | Use |
+|---|---|---|---|---|
+| thumb | 160 px | 70 | 72 | cart, order items, admin tables |
+| small | 480 px | 75 | 78 | product cards, listings |
+| medium | 960 px | 80 | 80 | product page |
+| large | 1600 px | 82 | 82 | zoom / lightbox |
+| blur | 20 px | 30 | — | base64 placeholder |
+
+- Width-bound, aspect ratio kept, **never upscale** (if the original is 700 px wide,
+  `medium` and `large` are not generated; the loader falls back to the largest available).
+- Upload validation: JPEG/PNG/WebP by **magic bytes** (`file-type`), max 10 MB, max
+  6000 × 6000 px, min 600 px on the long side for catalog images **[ASSUMPTION]**.
+- Processing job (sharp): `rotate()` (EXIF orientation) → strip metadata → resize →
+  encode WebP + progressive JPEG (mozjpeg) → upload with
+  `Cache-Control: public, max-age=31536000, immutable` and content-hashed keys
+  (`img/{imageId}/{rendition}-{hash}.webp`). Record sizes in `images.renditions`.
+- Delete: removes all renditions + original from storage (job), then the row.
+- Frontend: `next/image` with a **custom loader** that maps the requested width to the
+  nearest pre-generated rendition (no Next.js optimization), `sizes` per component (e.g.
+  product card `(max-width: 768px) 50vw, 25vw`), `placeholder="blur"` with
+  `blurDataURL`, lazy below the fold, `priority` for the main product image.
+- CDN in front of the bucket (Cloudflare or CloudFront).
+
+---
+
+## 6. Analytics (GA4 + Meta Pixel)
+
+- IDs from store settings; scripts not loaded when empty; never loaded on `/admin`.
+- Events: `page_view`, `view_item_list`, `view_item`, `search`, `add_to_cart`,
+  `remove_from_cart`, `begin_checkout`, `add_payment_info`, `purchase`; Meta:
+  `PageView`, `ViewContent`, `Search`, `AddToCart`, `InitiateCheckout`, `AddPaymentInfo`,
+  `Purchase`.
+- One `analytics` client module maps our events to both providers (items use SKU as
+  `item_id`, price in major units, currency from settings).
+- **Purchase once**: fired from the order page only when the API says
+  `purchaseTrackable = true`, then acknowledged (`POST …/purchase-tracked`) which sets
+  `purchase_event_sent_at`; `transaction_id`/`eventID` = order number so GA4/Meta also
+  dedupe. For ONLINE it fires after payment success; for COD after order placement.
+- **Server-side (recommendation: yes, phase 2 of analytics)**: Meta Conversions API +
+  GA4 Measurement Protocol for `purchase` only, sent from the worker with the same event
+  ID for deduplication. Worth it because ad blockers and iOS lose a large share of
+  browser events, and COD purchases happen without a payment redirect. Requires capturing
+  `_ga` client ID and `_fbp`/`_fbc` cookies at checkout (consent wording in Privacy page).
+- Consent: no cookie banner legally mandated for Pakistan today, but keep a
+  `analyticsConsent` switch in settings for markets that need it **[ASSUMPTION]**.
+
+---
+
+## 7. Sentry
+
+- `@sentry/nestjs` (api + worker, BullMQ job failures captured with job name/id) and
+  `@sentry/nextjs` (server + client).
+- Release = git SHA; source maps uploaded in CI and deleted from the public build.
+- `beforeSend`/`beforeBreadcrumb` scrub: request bodies on auth/checkout/payment routes,
+  headers (`authorization`, `cookie`, `x-csrf-token`), query params (`token`, `otp`),
+  fields matching the shared redaction list, phone/email patterns.
+- `environment`: development / staging / production; sample rate for tracing 10 %
+  **[ASSUMPTION]**.
+- Alerts: new issue in production, failed jobs spike, payment amount mismatch, ledger
+  mismatch, unmapped courier status.
+
+---
+
+## 8. Storage
+
+- S3-compatible (`@aws-sdk/client-s3`), buckets: `public-media` (CDN, immutable images),
+  `private` (originals, return photos, labels, PDFs, CSV imports/exports; signed URLs,
+  10-minute expiry).
+- Lifecycle: CSV imports/exports deleted after 30 days.
