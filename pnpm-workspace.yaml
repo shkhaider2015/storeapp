@@ -3,3 +3,5 @@ packages:
   - packages/*
 allowBuilds:
   '@parcel/watcher': false
+  '@scarf/scarf': false
+  msgpackr-extract: false

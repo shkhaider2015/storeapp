@@ -1,0 +1,32 @@
+/**
+ * Every API error carries one of these codes (docs/01-architecture.md §4).
+ * The web translates them under `errors.<CODE>`. Domain modules add their own
+ * codes here as they are built; never reuse a code for a different meaning.
+ */
+export const ErrorCode = {
+  // Generic request errors
+  VALIDATION_FAILED: 'VALIDATION_FAILED',
+  BAD_REQUEST: 'BAD_REQUEST',
+  UNAUTHENTICATED: 'UNAUTHENTICATED',
+  FORBIDDEN: 'FORBIDDEN',
+  NOT_FOUND: 'NOT_FOUND',
+  CONFLICT: 'CONFLICT',
+  VERSION_CONFLICT: 'VERSION_CONFLICT',
+  PAYLOAD_TOO_LARGE: 'PAYLOAD_TOO_LARGE',
+  RATE_LIMITED: 'RATE_LIMITED',
+  // Idempotency (Idempotency-Key header)
+  IDEMPOTENCY_KEY_REQUIRED: 'IDEMPOTENCY_KEY_REQUIRED',
+  IDEMPOTENCY_KEY_INVALID: 'IDEMPOTENCY_KEY_INVALID',
+  IDEMPOTENCY_KEY_REUSED: 'IDEMPOTENCY_KEY_REUSED',
+  IDEMPOTENCY_REQUEST_IN_PROGRESS: 'IDEMPOTENCY_REQUEST_IN_PROGRESS',
+  // State machines
+  INVALID_STATUS_TRANSITION: 'INVALID_STATUS_TRANSITION',
+  STATUS_ACTOR_NOT_ALLOWED: 'STATUS_ACTOR_NOT_ALLOWED',
+  STATUS_CHANGED_CONCURRENTLY: 'STATUS_CHANGED_CONCURRENTLY',
+  // Infrastructure
+  NOT_CONFIGURED: 'NOT_CONFIGURED',
+  SERVICE_UNAVAILABLE: 'SERVICE_UNAVAILABLE',
+  INTERNAL_ERROR: 'INTERNAL_ERROR',
+} as const;
+
+export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];

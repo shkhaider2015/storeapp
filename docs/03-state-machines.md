@@ -18,6 +18,19 @@ validates the transition, runs guards, updates the row with an optimistic `versi
 writes `status_history` and emits a domain event — in one transaction. No code sets a
 status column directly. The admin UI reads the same table to decide which buttons to show.
 
+**Built in Phase 1** (`packages/shared/src/state-machines`). The tables are the source of
+truth; where they refine the diagrams below:
+- ADMIN can cancel from every status before `HANDED_TO_COURIER`, including the claimed
+  `PICKING`/`VERIFYING`/`PACKING` (open tasks are cancelled), as the brief requires.
+- `DELIVERY_FAILED → RETURNING` can also come from the courier (auto-RTO), matching the
+  shipment machine.
+- Forward and reverse shipments are two machines (`shipment`, `reverse-shipment`) over
+  the same `ShipmentStatus` values.
+- Payment attempts: `CREATED → FAILED` when the gateway session can't be created.
+- Each transition lists the actor types allowed (`STAFF`, `CUSTOMER`, `SYSTEM`,
+  `WEBHOOK`, `JOB`); courier-driven transitions also allow `STAFF` for ADMIN's manual
+  override.
+
 ---
 
 ## 1. Order status

@@ -37,6 +37,15 @@ Swagger documents the new endpoints; new reusable components have Storybook stor
 - Do not weaken, skip or delete a failing test to get green CI. Fix the code or explain
   why the test is wrong.
 
+## API e2e harness (apps/api/test)
+
+- `pnpm test:e2e` builds the API, then `test/support/global-setup.js` migrates the test
+  database and flushes the test Redis DB. It refuses to run unless the database name ends
+  in `_test`.
+- `createTestApp()` boots the real `AppModule` with `configureApp()`, plus test-only
+  routes in `test/support/e2e-test.controller.ts`.
+- External services are never called. Sentry tests use a capturing transport.
+
 ## Fixtures and data
 
 - Use the seed scripts plus small factories for test data; no shared mutable fixtures.

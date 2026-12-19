@@ -1,0 +1,26 @@
+import { BullMQAdapter } from '@bull-board/api/bullMQAdapter';
+import { ExpressAdapter } from '@bull-board/express';
+import { BullBoardModule } from '@bull-board/nestjs';
+import { type DynamicModule, Module } from '@nestjs/common';
+import { SentryModule } from '@sentry/nestjs/setup';
+import { CoreModule } from './core/core.module';
+import { ALL_QUEUES } from './core/queues/queue-names';
+import { HealthModule } from './modules/health/health.module';
+
+/** Queue dashboard, development only (it has no authentication). */
+function bullBoard(): DynamicModule[] {
+  if (process.env.NODE_ENV !== 'development') return [];
+  return [
+    BullBoardModule.forRoot({ route: '/queues', adapter: ExpressAdapter }),
+    ...ALL_QUEUES.map((name) => BullBoardModule.forFeature({ name, adapter: BullMQAdapter })),
+  ];
+}
+
+/**
+ * Root module of the worker process: BullMQ processors and repeatable jobs, plus a
+ * small HTTP server for health checks (and Bull Board in development).
+ */
+@Module({
+  imports: [SentryModule.forRoot(), CoreModule.forRoot('worker'), HealthModule, ...bullBoard()],
+})
+export class WorkerModule {}

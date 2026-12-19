@@ -47,12 +47,18 @@ events/           domain event classes
 - DTO limits and regexes import from `packages/shared` (`limits.ts`, `regex.ts`).
 - Every controller has `@ApiTags`; every DTO property has `@ApiProperty`; each endpoint
   declares its auth scheme and error responses through the shared decorator.
-- Responses go through the envelope interceptor: `{ data, meta? }`. Lists use
-  `page`/`pageSize`; large append-only tables (audit, movements) use cursor pagination.
+- Responses go through the envelope interceptor: `{ data, meta? }`. Return a
+  `Paginated` for lists. Lists use `page`/`pageSize`; large append-only tables (audit,
+  movements) use cursor pagination.
+- Document with `@ApiEnvelopeResponse(Dto)` and `@ApiErrorResponses(400, 404, …)` from
+  `core/swagger`.
+- Routes that create things a double-click must not duplicate use `@Idempotent()`.
+- The default rate limit applies to every route; stricter routes use `@Throttle()`;
+  health checks use `@SkipThrottle()`.
 
 ## Errors
 
-- Throw domain errors carrying an `ErrorCode` from `packages/shared`. The global
+- Throw `DomainError` (from `core/http`) carrying an `ErrorCode` from `packages/shared`. The global
   exception filter maps them to `{ error: { code, message, details, requestId } }`.
 - Unique violations map to 409, stale `version` to `409 VERSION_CONFLICT`, unknown errors
   to 500 and Sentry.
@@ -60,11 +66,14 @@ events/           domain event classes
 
 ## State changes
 
-- Status changes go only through `StateMachineService.transition()`: it checks the
-  transition table, runs guards, updates with the optimistic `version`, writes
-  `status_history` and emits the domain event, all in one transaction.
-- Side effects that call external systems (messages, courier calls) run after commit,
-  from the emitted event or a queued job.
+- Status changes go only through `StateMachineService.transition(tx, …)`: it checks the
+  transition table and allowed actor, updates the row only if its status (and optional
+  `expectedVersion`) are unchanged, writes `status_history`, and queues a
+  `StatusChangedEvent` (`status.changed.<machine>`). Check business guards (permissions,
+  serviceability, separation of duties) in the calling service first.
+- Wrap the work in `TransactionService.run(async (tx) => …)`. Events queued with
+  `tx.publishAfterCommit()` are emitted only after the commit; a rollback publishes
+  nothing. Listeners that call external systems enqueue a BullMQ job.
 
 ## Transactions and concurrency
 

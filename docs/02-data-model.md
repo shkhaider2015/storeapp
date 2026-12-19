@@ -454,12 +454,15 @@ line), `total_before`, `total_after`, `balance_action` (`NONE`, `REFUND_DUE`,
 | entity_id | uuid |
 | order_id | denormalized for the order timeline |
 | field | `status`, `payment_status` |
-| from_status, to_status | |
+| from_status, to_status | `from_status` null when a record is created in its initial status |
+| event | transition event name from the machine table, e.g. `CONFIRM`, `COURIER_DELIVERED` |
 | actor_type, actor_id | STAFF / CUSTOMER / SYSTEM / WEBHOOK / JOB |
 | reason_code, note | |
 | metadata jsonb | e.g. courier code, task id |
 | created_at | |
-Index `(order_id, created_at)`, `(entity_type, entity_id, created_at)`. Append-only.
+Index `(order_id, created_at)`, `(entity_type, entity_id, created_at)`. Append-only
+(revoked UPDATE/DELETE/TRUNCATE for the app role + `forbid_modification()` trigger; built
+in Phase 1).
 
 ---
 
