@@ -185,7 +185,7 @@ sequenceDiagram
 - Options: **Amazon SES** (cheapest at volume, needs domain verification + production
   access request), **Resend** or **Postmark** (best developer experience/deliverability,
   higher price). Recommendation: **Amazon SES** if hosting on AWS, otherwise Postmark.
-  **[DECISION NEEDED]**
+  **Decided: Amazon SES.**
 - Dev: SMTP to Mailpit. SPF, DKIM, DMARC set up for the sending domain.
 - Uses: email verification, password reset, order/return notifications, staff invites.
 - Queue + logs like messaging (`message_logs.channel = EMAIL`). Templates in en/ur;

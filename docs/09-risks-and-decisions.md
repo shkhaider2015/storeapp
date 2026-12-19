@@ -1,44 +1,49 @@
 # 09 · Risks, open questions and decisions
 
-How to use this file: answer the questions in §1, confirm or change each default in §2
-and assumption in §3, and pick an option for each decision in §4. Anything left
-unanswered goes ahead with the recommended option.
+> **Status: approved on 2026-12-19.** Every open question, default, assumption and
+> decision below was accepted with its recommended option. To change one later, edit the
+> row here and the design doc it points to, and note the change in the commit message.
+
+How this file was used: questions in §1, defaults in §2, assumptions in §3 and decisions
+in §4 were each answered or accepted with the recommended option.
 
 ## 1. Clarifying questions (answers could change the design)
 
-| # | Question | Why it matters | Current assumption |
+| # | Question | Why it matters | Answer |
 |---|---|---|---|
-| Q1 | Do you want Light/Dark only, or also "follow system"? | "System" needs a client-side guess before paint (small flicker risk). | Light/Dark only, default Light |
+| Q1 | Do you want Light/Dark only, or also "follow system"? | "System" needs a client-side guess before paint (small flicker risk). | ✅ **Accepted (default)**: Light/Dark only, default Light |
 | Q2 | Should ONLINE orders also require phone OTP? | Fraud vs friction. | ✅ **Decided: yes**, OTP for every order (logged-in verified phone skips it) |
 | Q3 | Return window and non-returnable categories (e.g. opened perfumes, innerwear)? | Eligibility rules. | ✅ **Decided**: items broken/used by the customer can't be returned (rejected at inspection); ADMIN marks non-returnable categories in the category form (product override). Window 7 days, editable |
-| Q4 | Who pays for reverse pickup and for RTO shipping? | Refund maths. | ✅ **Decided: the store pays** courier costs for reverse pickups and RTO; never deducted from refunds. Open: is the customer's original shipping fee refunded on change-of-mind returns? (current: no) |
-| Q5 | Is the COD fee refundable in any case? | Refund maths. | Only for our-fault cases |
-| Q6 | Do you need the physical "on-shelf" stock separately from sellable stock in admin? | Inventory screens. | Yes: sellable stock + committed (computed) |
-| Q7 | Should customers be able to cancel after confirmation? | Order rules. | Only before confirmation |
-| Q8 | Price display in Urdu: `1,250 روپے`, `روپے 1,250` or `Rs 1,250`? Western or Urdu digits? | Formatting helper. | ✅ **Decided: Western digits.** Open: currency word order (current: en `Rs 1,250`, ur `1,250 روپے`) |
-| Q9 | Will you sell to customers outside Pakistan? | Phone validation, couriers, currency. | Pakistan only, PKR only |
-| Q10 | Do you need product-level SEO slugs in Urdu? | URL strategy. | One ASCII slug for both languages |
-| Q11 | Is there a requirement to keep data in Pakistan or a specific region? | Hosting region. | No; propose AWS UAE or Mumbai |
-| Q12 | Expected launch traffic peaks (sales events)? | Caching, scaling. | 5–10× normal for short peaks |
-| Q13 | Should a refund above a certain amount need a second person to approve? | Separation of duties. | Off |
-| Q14 | Will warehouse staff use phones/tablets or desktops for queues? | Queue UI layout, scanning later. | Tablet-first responsive admin queues |
-| Q15 | Audit log retention period? | Partition/archive policy. | 24 months online, then archived |
-| Q16 | Which email provider (or existing account)? | Integration phase. | Amazon SES if on AWS, else Postmark |
+| Q4 | Who pays for reverse pickup and for RTO shipping? | Refund maths. | ✅ **Decided: the store pays** courier costs for reverse pickups and RTO; never deducted from refunds. Original shipping fee is **not** refunded on change-of-mind returns (accepted default) |
+| Q5 | Is the COD fee refundable in any case? | Refund maths. | ✅ **Accepted (default)**: Only for our-fault cases |
+| Q6 | Do you need the physical "on-shelf" stock separately from sellable stock in admin? | Inventory screens. | ✅ **Accepted (default)**: Yes: sellable stock + committed (computed) |
+| Q7 | Should customers be able to cancel after confirmation? | Order rules. | ✅ **Accepted (default)**: Only before confirmation |
+| Q8 | Price display in Urdu: `1,250 روپے`, `روپے 1,250` or `Rs 1,250`? Western or Urdu digits? | Formatting helper. | ✅ **Decided: Western digits.** Currency format accepted: en `Rs 1,250`, ur `1,250 روپے` |
+| Q9 | Will you sell to customers outside Pakistan? | Phone validation, couriers, currency. | ✅ **Accepted (default)**: Pakistan only, PKR only |
+| Q10 | Do you need product-level SEO slugs in Urdu? | URL strategy. | ✅ **Accepted (default)**: One ASCII slug for both languages |
+| Q11 | Is there a requirement to keep data in Pakistan or a specific region? | Hosting region. | ✅ **Accepted (default)**: No residency requirement; host in AWS `me-central-1` (UAE) |
+| Q12 | Expected launch traffic peaks (sales events)? | Caching, scaling. | ✅ **Accepted (default)**: 5–10× normal for short peaks |
+| Q13 | Should a refund above a certain amount need a second person to approve? | Separation of duties. | ✅ **Accepted (default)**: Off |
+| Q14 | Will warehouse staff use phones/tablets or desktops for queues? | Queue UI layout, scanning later. | ✅ **Accepted (default)**: Tablet-first responsive admin queues |
+| Q15 | Audit log retention period? | Partition/archive policy. | ✅ **Accepted (default)**: 24 months online, then archived |
+| Q16 | Which email provider (or existing account)? | Integration phase. | ✅ **Accepted (default)**: Amazon SES (hosting on AWS) |
 
 ## 2. Defaults to confirm (items marked "default, can change" in the brief)
 
-| # | Default | Where designed | Please confirm or change |
+| # | Default | Where designed | Status |
 |---|---|---|---|
-| D1 | Shipping fees and COD rules editable by ADMIN; brand, theme, templates, analytics IDs and integrations SUPER_ADMIN only | [04](04-permissions.md) | ☐ confirm ☐ change |
-| D2 | Packer's package submission **books the shipment** with the courier ADMIN selected | [11 §5](11-workflows.md#5-fulfillment) | ☐ |
-| D3 | Manifest handover moves parcels to HANDED_TO_COURIER (courier's first scan also can) | [03](03-state-machines.md), [11](11-workflows.md) | ☐ |
-| D4 | Logged-in customers with a verified phone skip the checkout OTP (now ONLINE and COD) unless the order uses a different phone | [11 §1](11-workflows.md#1-checkout) | ☐ |
-| D5 | Shipping fee by city/zone, default fee for other cities, optional free-shipping threshold | [02 §7](02-data-model.md#7-geography-shipping-and-couriers) | ☐ |
-| D6 | Booking at packing rather than at confirmation (trade-offs table in [11 §4](11-workflows.md#4-order-confirmation-admin)) — recommendation: keep at packing | [11 §4](11-workflows.md#4-order-confirmation-admin) | ☐ |
-| D7 | Order number format `ORD-2026-000123`, sequential per year, resets each January (Karachi time) | [02 §9](02-data-model.md#9-orders) | ☐ |
-| D8 | Scale: up to ~5,000 variants and ~500 orders/day | [01](01-architecture.md) | ☐ |
+| D1 | Shipping fees and COD rules editable by ADMIN; brand, theme, templates, analytics IDs and integrations SUPER_ADMIN only | [04](04-permissions.md) | ✅ Accepted |
+| D2 | Packer's package submission **books the shipment** with the courier ADMIN selected | [11 §5](11-workflows.md#5-fulfillment) | ✅ Accepted |
+| D3 | Manifest handover moves parcels to HANDED_TO_COURIER (courier's first scan also can) | [03](03-state-machines.md), [11](11-workflows.md) | ✅ Accepted |
+| D4 | Logged-in customers with a verified phone skip the checkout OTP (now ONLINE and COD) unless the order uses a different phone | [11 §1](11-workflows.md#1-checkout) | ✅ Accepted |
+| D5 | Shipping fee by city/zone, default fee for other cities, optional free-shipping threshold | [02 §7](02-data-model.md#7-geography-shipping-and-couriers) | ✅ Accepted |
+| D6 | Booking at packing rather than at confirmation (trade-offs table in [11 §4](11-workflows.md#4-order-confirmation-admin)) — recommendation: keep at packing | [11 §4](11-workflows.md#4-order-confirmation-admin) | ✅ Accepted |
+| D7 | Order number format `ORD-2026-000123`, sequential per year, resets each January (Karachi time) | [02 §9](02-data-model.md#9-orders) | ✅ Accepted |
+| D8 | Scale: up to ~5,000 variants and ~500 orders/day | [01](01-architecture.md) | ✅ Accepted |
 
 ## 3. Assumptions I made (marked [ASSUMPTION] in the docs)
+
+All assumptions A1–A23 are ✅ **accepted**.
 
 | # | Assumption | Doc |
 |---|---|---|
@@ -78,11 +83,11 @@ unanswered goes ahead with the recommended option.
 | Formik | Client components only (fine) | Same |
 | Risk | Newer patterns; some libraries need `"use client"` wrappers | Maintenance mode in the long run |
 
-**Recommendation: App Router.**
+**Recommendation: App Router.** ✅ **Accepted.**
 
 ### R2. Search engine
 Postgres FTS + trigram now, behind a `SearchService` interface; Meilisearch later only if
-needed ([01 §8](01-architecture.md#8-search)). ☐ agree
+needed ([01 §8](01-architecture.md#8-search)). ✅ **Accepted.**
 
 ### R3. Urdu font — ✅ decided
 **Noto Nastaliq Urdu everywhere** (storefront, admin, emails, PDFs), with the layout
@@ -91,24 +96,25 @@ adjustments in [10 §3](10-theme-i18n-ui.md#3-typography). Naskh is not used.
 
 ### R4. CTA colour fix
 A) `#D9363C` background + white label (recommended) · B) `#FF5A5F` + navy label
-([10 §2](10-theme-i18n-ui.md#2-palette-and-wcag-aa-check)).
+([10 §2](10-theme-i18n-ui.md#2-palette-and-wcag-aa-check)). ✅ **Accepted: A.**
 
 ### R5. Primary and accent
-Sky Blue + Coral (seeded) vs Sunshine Yellow / Tangerine (presets available).
+Sky Blue + Coral (seeded) vs Sunshine Yellow / Tangerine (presets available). ✅ **Accepted: Sky Blue + Coral.**
 
 ### R6. WhatsApp provider
 Twilio WhatsApp first (recommended, one vendor) vs WhatsApp Business Cloud API (cheaper,
-second integration).
+second integration). ✅ **Accepted: Twilio WhatsApp.**
 
 ### R7. Server-side analytics
-Add Meta Conversions API + GA4 Measurement Protocol for `purchase` (recommended, Phase 21).
+Add Meta Conversions API + GA4 Measurement Protocol for `purchase` (recommended, Phase 21). ✅ **Accepted.**
 
 ### R8. Hosting
 VM(s) + Docker Compose + managed Postgres/Redis (recommended for this scale) vs managed
 containers (ECS/App Platform). Region: AWS `me-central-1` (UAE) or `ap-south-1` (Mumbai).
+✅ **Accepted: VMs + Docker Compose + managed Postgres/Redis on AWS `me-central-1` (UAE).**
 
 ### R9. Email provider
-Amazon SES (on AWS) vs Postmark/Resend.
+Amazon SES (on AWS) vs Postmark/Resend. ✅ **Accepted: Amazon SES.**
 
 ## 5. Open questions for vendors
 

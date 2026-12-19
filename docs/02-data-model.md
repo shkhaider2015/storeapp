@@ -699,8 +699,7 @@ Index `(provider, provider_message_id)`, `(order_id)`, `(recipient, created_at)`
   `(action, created_at)`, BRIN on `created_at`.
 - Growth: ~500 orders/day × ~40 audited events ≈ 20k rows/day ≈ 7–8M rows/year: fine.
   A monthly job creates next month's partition; retention 24 months online, older
-  partitions detached and exported to cold storage (Parquet/CSV gzip) **[DECISION NEEDED:
-  retention period]**.
+  partitions detached and exported to cold storage (Parquet/CSV gzip). Retention of 24 months **decided** (Q15).
 
 ---
 

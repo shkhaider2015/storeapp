@@ -172,8 +172,8 @@ phases **L1–L3** at the end; everything before them runs on mock providers.
 - Account deletion/anonymization, security review (headers, CSP, rate limits), load test
   at 2× assumed scale, accessibility pass (axe in Playwright), backups + **tested
   restore**, Dockerfiles, deployment pipeline, runbooks.
-- Then: write `CLAUDE.md` + `docs/conventions/*` (can also be done right after docs
-  approval — see item 9 in the brief).
+- Review `CLAUDE.md` and `docs/conventions/*` (written on docs approval, 2026-12-19) and
+  bring them up to date with what was actually built.
 
 ## Later phases (blocked on vendor documentation)
 

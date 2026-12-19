@@ -1,0 +1,56 @@
+# Testing conventions
+
+Design background: [08-implementation-plan.md](../08-implementation-plan.md) ("Done when"
+criteria per phase).
+
+## What "done" means for every phase
+
+Lint, type-check, unit tests and API e2e pass in CI; migrations apply on an empty DB;
+Swagger documents the new endpoints; new reusable components have Storybook stories
+(light/dark × LTR/RTL); new UI strings exist in both `en.json` and `ur.json`.
+
+## Test layers
+
+| Layer | Tool | Where | Covers |
+|---|---|---|---|
+| Unit | Jest | `*.spec.ts` next to the service; `packages/shared` | Services, pricing/coupon/refund maths, state-machine tables, helpers |
+| API e2e | Jest + supertest | `apps/api/test/` | Endpoints against real Postgres and Redis (Docker), mock providers |
+| Component | Storybook | `*.stories.tsx` next to the component | Visual states; light/dark × LTR/RTL × en/ur |
+| Browser e2e | Playwright | `e2e/` | Checkout (ONLINE with mock gateway, COD with OTP), fulfillment, re-delivery, returns |
+
+## Rules
+
+- Every new service method gets unit tests; every new endpoint gets at least one API e2e
+  test for success, validation failure and permission/ownership failure.
+- Money logic (pricing, coupons, allocation, refunds) uses **table-driven tests** covering
+  rounding and edge cases.
+- Each state-machine transition table has tests for allowed and rejected transitions.
+- Concurrency-sensitive code (stock decrement, claims, order numbers) has a test that runs
+  parallel requests and checks the invariant (stock never below zero, one claim wins).
+- Separation of duties and immediate access revocation are tested at the API level.
+- Audit: tests assert that audited actions write an entry and that UPDATE/DELETE on
+  append-only tables fail at the DB level.
+- Time-dependent logic fakes the clock and asserts Asia/Karachi behaviour (day
+  boundaries near midnight Karachi time).
+- Tests use mock providers only; never call a real external service.
+- Tests never depend on each other or on run order; each API e2e suite resets its data.
+- Do not weaken, skip or delete a failing test to get green CI. Fix the code or explain
+  why the test is wrong.
+
+## Fixtures and data
+
+- Use the seed scripts plus small factories for test data; no shared mutable fixtures.
+- Playwright uses per-role staff logins from `e2e/fixtures/` and the test-only mock
+  endpoints (last OTP, gateway result, courier events).
+
+## UI checks
+
+- Playwright screenshot tests for SSR without style flicker in light/dark and RTL.
+- axe accessibility checks on key storefront pages.
+- "Nastaliq stress" stories for text-heavy components.
+
+## CI
+
+Pipeline order: lint → type-check → unit → build → migration check (empty DB and previous
+release schema) → API e2e → Playwright e2e. Also checks that generated API types are not
+stale and that `en.json` / `ur.json` keys match.

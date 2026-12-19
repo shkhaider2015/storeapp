@@ -23,7 +23,7 @@
 |---|---|
 | The same user cannot pick and verify the same order | Claiming a VERIFY task fails with `SOD_PICKER_CANNOT_VERIFY` if the user completed any PICK task (any round) for the order. ADMIN assignment is checked the same way. |
 | A user cannot change their own roles or deactivate themselves | `staff.manage` endpoints reject self-targeted role changes |
-| A refund cannot be completed by the same user who created it **when above a threshold** **[DECISION NEEDED]** | Optional, off by default |
+| A refund cannot be completed by the same user who created it **when above a threshold** | Optional, **off** (decided Q13) |
 
 ## Permission catalogue and default matrix
 

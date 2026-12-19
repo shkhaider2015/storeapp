@@ -1,6 +1,6 @@
 # 01 · Architecture
 
-> Status: **draft for review**. Items marked **[ASSUMPTION]** are my choices where the
+> Status: **approved 2026-12-19**. Items marked **[ASSUMPTION]** are my choices where the
 > brief was silent; items marked **[DECISION NEEDED]** are collected in
 > [09-risks-and-decisions.md](09-risks-and-decisions.md).
 
@@ -225,7 +225,7 @@ Rendering:
 | Database | Managed PostgreSQL (AWS RDS / DO Managed PG) with daily automated backups + PITR |
 | Redis | Managed Redis (ElastiCache / DO Managed Redis) with persistence (AOF) because carts and reservations live there |
 | Object storage | S3 / Cloudflare R2 / DO Spaces behind a CDN (Cloudflare) |
-| Region | Closest to Pakistan with managed services: AWS `me-central-1` (UAE) or `ap-south-1` (Mumbai). **[DECISION NEEDED]** — also check any data-residency expectations. |
+| Region | Closest to Pakistan with managed services: AWS `me-central-1` (UAE) or `ap-south-1` (Mumbai). **Decided: `me-central-1` (UAE)**; no data-residency requirement. |
 | CI/CD | GitHub Actions: lint → type-check → unit tests → build → migration check (apply all migrations to an empty DB and to the previous release's schema) → API e2e → Playwright e2e → build/push images → deploy |
 | Backups | Managed daily snapshots + nightly `pg_dump` to a separate bucket/account (30-day retention). **Monthly automated restore test** into a throwaway DB with a smoke query. |
 

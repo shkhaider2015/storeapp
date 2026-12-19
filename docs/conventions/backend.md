@@ -1,0 +1,102 @@
+# Backend conventions (apps/api)
+
+Design background: [01-architecture.md](../01-architecture.md), [05-api.md](../05-api.md),
+[03-state-machines.md](../03-state-machines.md), [04-permissions.md](../04-permissions.md).
+
+## Processes
+
+- `main.ts` starts the HTTP API; `worker.ts` starts BullMQ processors and repeatable
+  jobs. Both come from the same image.
+- The HTTP process never does slow or external work inline (images, PDFs, SMS, email,
+  courier polling). It enqueues a job and returns.
+
+## Module layout
+
+Each domain module under `src/modules/<domain>/` has:
+
+```
+<domain>.module.ts
+controllers/      store-*.controller.ts | account-*.controller.ts | admin-*.controller.ts
+services/         business logic; *.spec.ts next to each service
+entities/
+dto/              request/response DTOs (class-validator + @nestjs/swagger)
+processors/       BullMQ processors
+events/           domain event classes
+```
+
+- Cross-cutting code (config, database, redis, logger, cls, sentry, filters,
+  interceptors, guards, decorators, idempotency, rate limiting, pagination, state machine)
+  lives in `src/core/`.
+- Modules talk through exported services and domain events (`EventEmitter2` in-process;
+  BullMQ when the work must survive a restart). Never reach into another module's
+  repositories.
+
+## Routes and auth
+
+- Base path `/api/v1`. Groups: `/store/*` (public), `/account/*` (customer token),
+  `/admin/*` (staff token), `/webhooks/*`, `/health`.
+- Staff and customer tokens have different audiences; a guard rejects the wrong one.
+- Every admin handler has `@RequirePermissions('<code>')` with codes from
+  `packages/shared/permissions`. Customer handlers check ownership in the service.
+- Tokens travel in httpOnly cookies. Mutating requests require the `X-CSRF-Token` header.
+
+## Controllers and DTOs
+
+- Controllers are thin: parse, call one service method, return. No business logic.
+- Global `ValidationPipe` with `whitelist`, `forbidNonWhitelisted`, `transform`.
+- DTO limits and regexes import from `packages/shared` (`limits.ts`, `regex.ts`).
+- Every controller has `@ApiTags`; every DTO property has `@ApiProperty`; each endpoint
+  declares its auth scheme and error responses through the shared decorator.
+- Responses go through the envelope interceptor: `{ data, meta? }`. Lists use
+  `page`/`pageSize`; large append-only tables (audit, movements) use cursor pagination.
+
+## Errors
+
+- Throw domain errors carrying an `ErrorCode` from `packages/shared`. The global
+  exception filter maps them to `{ error: { code, message, details, requestId } }`.
+- Unique violations map to 409, stale `version` to `409 VERSION_CONFLICT`, unknown errors
+  to 500 and Sentry.
+- Never put PII or secrets in error messages.
+
+## State changes
+
+- Status changes go only through `StateMachineService.transition()`: it checks the
+  transition table, runs guards, updates with the optimistic `version`, writes
+  `status_history` and emits the domain event, all in one transaction.
+- Side effects that call external systems (messages, courier calls) run after commit,
+  from the emitted event or a queued job.
+
+## Transactions and concurrency
+
+- Multi-row business operations (place order, edit order, cancel, restock) run in one
+  transaction using a `QueryRunner`/`EntityManager` passed down explicitly.
+- Mutable aggregates carry `version`; admin edits send it and get 409 when stale.
+- Stock changes only through `InventoryService` (conditional update + movement row).
+
+## Auditing
+
+- Entity changes are audited by the TypeORM subscriber automatically. Important actions
+  that are not plain entity changes (login, booking, refund, export) use `@Audit()` on the
+  handler. Never write to `audit_logs` directly.
+- The redaction key list lives in `packages/shared/audit`; add new sensitive field names
+  there.
+
+## Queues and jobs
+
+- One queue per concern (messaging, email, images, courier-tracking, courier-city-sync,
+  payment-check, reservation-expiry, revalidate, reports).
+- Jobs are idempotent (safe to run twice) and carry IDs, not full payloads.
+- Retries with exponential backoff; failed jobs alert through Sentry.
+- Repeatable jobs set `tz: 'Asia/Karachi'`.
+
+## Configuration
+
+- Env vars are validated at boot; the app refuses to start on invalid config.
+- Every new variable goes into `apps/api/.env.example` with a comment.
+- Store-level business settings are read from the cached `store_settings` via
+  `SettingsService`, never from env vars.
+
+## Logging
+
+- `nestjs-pino` JSON logs with request ID (from `nestjs-cls`) and user ID, never PII.
+- Do not `console.log`.

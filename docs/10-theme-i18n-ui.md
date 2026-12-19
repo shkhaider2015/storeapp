@@ -202,7 +202,7 @@ heights, button shadow none) so AntD's own styles don't fight the clay ones.
   quantities, phone numbers, order numbers, dates and SMS/email/PDF content. Intl
   formatters use the `latn` numbering system for Urdu (`ur-PK-u-nu-latn`) so the browser
   never switches to Urdu digits. Price format: en `Rs 1,250`, ur `1,250 روپے`
-  (proposed; confirm). All formatting goes through one `formatMoney()` / `formatNumber()`
+  (decided). All formatting goes through one `formatMoney()` / `formatNumber()`
   helper in `packages/shared`.
 - **Dates**: Gregorian, Asia/Karachi, dayjs `ur` locale month names on Urdu pages.
 - **Admin**: UI strings in both languages (staff preference, default English). Bilingual

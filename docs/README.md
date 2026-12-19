@@ -5,9 +5,10 @@ product type configured from the admin panel, with ONLINE and Cash-on-Delivery p
 English + Urdu (RTL), a warehouse fulfillment workflow, courier integrations and full
 returns.
 
-> **Status: draft for review. No code has been written.** Please answer the questions
-> and confirm the defaults in [09-risks-and-decisions.md](09-risks-and-decisions.md)
-> before implementation starts.
+> **Status: approved on 2026-12-19.** All questions, defaults and decisions in
+> [09-risks-and-decisions.md](09-risks-and-decisions.md) were accepted with the
+> recommended options. Working rules for implementation are in the repo-root
+> [CLAUDE.md](../CLAUDE.md) and [docs/conventions/](conventions/).
 
 ## Documents
 
@@ -49,5 +50,5 @@ returns.
 ## Conventions used in these docs
 
 - **[ASSUMPTION]** — my choice where the brief was silent (listed in 09 §3).
-- **[DECISION NEEDED]** — options for you to choose (09 §4).
+- **[DECISION NEEDED]** — options that were open during review; all are now resolved in 09.
 - "(default, can change)" items from the brief are listed in 09 §2.

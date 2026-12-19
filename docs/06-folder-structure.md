@@ -13,9 +13,9 @@ storeapp/
 │  ├─ docker-compose.yml           postgres, redis, minio, mailpit (dev)
 │  └─ postgres/init/               roles: app_owner (migrations), app_rw (runtime)
 ├─ e2e/                            Playwright (checkout, fulfillment, re-delivery, returns)
-├─ docs/                           Design docs (this folder) + docs/conventions/ later
+├─ docs/                           Design docs (this folder) + docs/conventions/
 ├─ .github/workflows/              ci.yml, deploy.yml, restore-test.yml
-├─ CLAUDE.md                       Created after the docs are approved
+├─ CLAUDE.md                       Project rules for Claude Code (links to docs/conventions/)
 ├─ turbo.json
 ├─ pnpm-workspace.yaml
 └─ package.json
