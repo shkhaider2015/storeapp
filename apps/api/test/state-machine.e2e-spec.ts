@@ -101,6 +101,18 @@ describe('StateMachineService (e2e, real Postgres)', () => {
       order_id: id,
     });
     expect(published.map((e) => [e.entityId, e.from, e.to])).toEqual([[id, 'NEW', 'OPEN']]);
+
+    // The raw status UPDATE bypasses the entity subscriber, so the service audits it.
+    const audit = await db.query('SELECT * FROM audit_logs WHERE entity_id = $1', [id]);
+    expect(audit).toHaveLength(1);
+    expect(audit[0]).toMatchObject({
+      action: 'order.status_change',
+      entity_type: 'order',
+      actor_type: 'STAFF',
+      actor_id: STAFF.id,
+      diff: { status: { before: 'NEW', after: 'OPEN' } },
+      metadata: { event: 'OPEN', orderId: id },
+    });
   });
 
   it('rejects transitions the table does not allow', async () => {
@@ -170,6 +182,7 @@ describe('StateMachineService (e2e, real Postgres)', () => {
     ).rejects.toThrow('later step failed');
     const [row] = await db.query('SELECT status FROM e2e_machine_records WHERE id = $1', [id]);
     expect(row.status).toBe('NEW');
+    expect(await db.query('SELECT 1 FROM audit_logs WHERE entity_id = $1', [id])).toHaveLength(0);
     expect(await db.query('SELECT 1 FROM status_history WHERE entity_id = $1', [id])).toHaveLength(
       0,
     );

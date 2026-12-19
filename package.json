@@ -17,7 +17,8 @@
     "services:up": "docker compose -f docker/docker-compose.yml --env-file .env up -d",
     "services:down": "docker compose -f docker/docker-compose.yml --env-file .env down",
     "prepare": "husky",
-    "db:migrate": "pnpm --filter @storeapp/api db:migrate"
+    "db:migrate": "pnpm --filter @storeapp/api db:migrate",
+    "db:seed": "pnpm --filter @storeapp/api db:seed"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",

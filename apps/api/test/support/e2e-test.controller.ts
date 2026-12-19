@@ -1,6 +1,7 @@
-import { Body, Controller, Get, HttpCode, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, Post } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { IsEmail, IsInt, IsString, Min } from 'class-validator';
+import { Audit } from '../../src/core/audit/audit.decorator';
 import { Idempotent } from '../../src/core/idempotency/idempotent.decorator';
 
 export class EchoDto {
@@ -39,6 +40,19 @@ export class E2eTestController {
   createOrder(@Body() body: OrderDto) {
     ordersCreated += 1;
     return { id: `order-${ordersCreated}`, item: body.item };
+  }
+
+  @Post('exports/:id')
+  @HttpCode(200)
+  @Audit('e2e.export', { entityType: 'e2e_report', entityIdParam: 'id' })
+  exportReport(@Param('id') id: string) {
+    return { id };
+  }
+
+  @Post('exports-fail/:id')
+  @Audit('e2e.export_failed', { entityType: 'e2e_report', entityIdParam: 'id' })
+  exportFails(): never {
+    throw new Error('export failed');
   }
 
   @Get('limited')

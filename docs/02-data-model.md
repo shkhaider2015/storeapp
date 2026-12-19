@@ -100,6 +100,16 @@ erDiagram
 The API splits updates into two endpoints (`PATCH /admin/settings/operational`,
 `PATCH /admin/settings/store`) guarded by different permissions.
 
+**Built in Phase 2** (`modules/settings`): the image columns have no foreign key until the
+`images` table exists (Phase 6), nor `updated_by` until `staff_users` (Phase 3). `theme`
+holds `{ primaryChoice, accentChoice, light, dark }` (`themeSchema` in
+`packages/shared/theme`); clay radii stay fixed CSS tokens (doc 10 §3), so `radius`/`clay`
+are not stored. Money columns are read as JS numbers through a safe-integer transformer.
+Reads go through `SettingsService` (Redis `settings:v1`, 10-minute TTL, refreshed after
+every update with a version guard so a stale copy never replaces a newer one); updates
+require the expected `version` and return contrast warnings. The storefront reads
+`GET /api/v1/store/settings` (public fields only).
+
 ### `message_templates`
 `id`, `event` (enum: `OTP`, `ORDER_CONFIRMED`, `HANDED_TO_COURIER`, `OUT_FOR_DELIVERY`,
 `DELIVERED`, `DELIVERY_FAILED`, `ORDER_CANCELLED`, `RETURN_APPROVED`, `RETURN_REJECTED`,
@@ -700,6 +710,15 @@ Index `(provider, provider_message_id)`, `(order_id)`, `(recipient, created_at)`
   DELETE` trigger raises as a second guard. Migrations run as a separate `app_owner` role.
 - Indexes per partition: `(entity_type, entity_id, created_at)`, `(actor_id, created_at)`,
   `(action, created_at)`, BRIN on `created_at`.
+- **Built in Phase 2**: `entity_id` is `text` (uuid for most entities, `1` for
+  store_settings); `entity_type`/`entity_id` are null for actions without an entity.
+  Partitions are UTC months named `audit_logs_yYYYYmMM`, plus `audit_logs_default` for rows
+  whose month has no partition yet. `ensure_audit_log_partitions(n)` (SECURITY DEFINER,
+  owned by `app_owner`, executable by `app_rw`) creates this and the next *n* months, adds
+  the TRUNCATE trigger and revokes UPDATE/DELETE/TRUNCATE on each new partition; the
+  worker's daily `maintenance` job (03:30 Asia/Karachi) keeps 3 months ready. A month whose
+  rows already sit in the default partition is skipped and reported to Sentry. Detaching
+  and exporting partitions older than 24 months is still to be built (Phase 22).
 - Growth: ~500 orders/day × ~40 audited events ≈ 20k rows/day ≈ 7–8M rows/year: fine.
   A monthly job creates next month's partition; retention 24 months online, older
   partitions detached and exported to cold storage (Parquet/CSV gzip). Retention of 24 months **decided** (Q15).
