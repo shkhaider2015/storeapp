@@ -1,0 +1,7 @@
+pnpm-lock.yaml
+docs/
+prompt.md
+CLAUDE.md
+.next/
+dist/
+coverage/

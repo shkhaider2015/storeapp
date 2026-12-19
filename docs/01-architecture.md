@@ -65,7 +65,7 @@ pnpm workspaces + Turborepo. Full tree in [06-folder-structure.md](06-folder-str
 | `packages/api-client` | Types generated from the API's OpenAPI document (`openapi-typescript`), used by web. CI fails if the generated file is stale. **[ASSUMPTION]** |
 | `packages/config` | Shared ESLint, Prettier, TS configs |
 
-Docker Compose (dev): `postgres:16`, `redis:7`, `minio` (S3-compatible), `mailpit` (catches
+Docker Compose (dev): `postgres:16`, `redis:7`, `seaweedfs` (S3-compatible; MinIO no longer publishes images), `mailpit` (catches
 email), and optionally Bull Board for queue inspection.
 
 ## 3. Key technical choices

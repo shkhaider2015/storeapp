@@ -19,7 +19,7 @@ when the design changes.
 - **Monorepo**: pnpm workspaces + Turborepo.
 - **Quality**: Swagger/OpenAPI for every endpoint, Storybook for every reusable
   component, Jest unit tests, supertest API e2e, Playwright e2e, Sentry on api and web.
-- **Dev services** (Docker Compose): Postgres, Redis, MinIO (S3), Mailpit (email).
+- **Dev services** (Docker Compose): Postgres, Redis, SeaweedFS (S3-compatible storage), Mailpit (email).
 
 ## Folder structure
 
@@ -119,8 +119,16 @@ Read the matching file before working in that area:
 
 ## Commands
 
-The repo skeleton is created in Phase 0. Fill in the real commands here once they exist
-(`pnpm dev`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, migration generate/run, seeds, e2e).
+Node 24.15+ and pnpm (via `corepack enable pnpm`). Run from the repo root:
+
+- `cp .env.example .env` then `pnpm services:up` / `pnpm services:down`: Postgres, Redis,
+  SeaweedFS (S3), Mailpit. Change ports in `.env` if they clash with local services.
+- `pnpm install`, then `pnpm dev`: web on http://localhost:3000, API on http://localhost:3001/api/v1.
+- `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm format` (all via Turborepo).
+- One package only: `pnpm --filter @storeapp/api test` (or `@storeapp/web`, `@storeapp/shared`).
+- New dependency build scripts must be approved in `pnpm-workspace.yaml` (`allowBuilds`).
+
+Migrations, seeds and e2e commands are added in later phases; list them here when they exist.
 
 ## Workflow
 

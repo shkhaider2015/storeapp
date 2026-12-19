@@ -1,0 +1,31 @@
+{
+  "name": "@storeapp/web",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "build": "next build",
+    "dev": "next dev --port 3000",
+    "start": "next start --port 3000",
+    "lint": "eslint . && stylelint \"src/**/*.scss\" --allow-empty-input",
+    "typecheck": "tsc --noEmit",
+    "test": "jest"
+  },
+  "dependencies": {
+    "@storeapp/shared": "workspace:*",
+    "next": "16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@storeapp/config": "workspace:*",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "jest": "^30.5.2",
+    "stylelint": "^18.2.0",
+    "ts-jest": "^29.4.15",
+    "typescript": "~6.0.3"
+  }
+}

@@ -13,7 +13,7 @@ phases **L1–L3** at the end; everything before them runs on mock providers.
 
 ### Phase 0 · Repo and tooling
 - pnpm + Turborepo, `apps/api`, `apps/web`, `packages/shared`, `packages/config`.
-- Docker Compose: Postgres, Redis, MinIO, Mailpit. DB roles `app_owner` / `app_rw`.
+- Docker Compose: Postgres, Redis, SeaweedFS (S3-compatible; MinIO images are no longer published), Mailpit. DB roles `app_owner` / `app_rw`.
 - ESLint/Prettier/stylelint, Husky + lint-staged, commit conventions.
 - GitHub Actions: install, lint, type-check, unit test, build.
 - **Done when**: `pnpm dev` starts both apps; CI green on an empty skeleton.
