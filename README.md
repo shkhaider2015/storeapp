@@ -12,14 +12,23 @@ Cash-on-Delivery payments, English + Urdu (RTL), warehouse fulfillment, couriers
 Requirements: Node.js 24.15+, Docker, and pnpm (`corepack enable pnpm`).
 
 ```sh
-cp .env.example .env        # local service ports and passwords
+cp .env.example .env                    # local service ports and passwords
+cp apps/api/.env.example apps/api/.env  # API and worker settings
 pnpm install
-pnpm services:up            # Postgres, Redis, SeaweedFS (S3), Mailpit
-pnpm dev                    # web: http://localhost:3000 · API: http://localhost:3001/api/v1
+pnpm services:up                        # Postgres, Redis, SeaweedFS (S3), Mailpit
+pnpm db:migrate
+pnpm dev                                # web, API and worker
 ```
 
-If a port in `.env` is already used by a local Postgres or Redis, change it there.
-Mailpit's inbox is at http://localhost:8025.
+| What          | URL                                                                         |
+| ------------- | --------------------------------------------------------------------------- |
+| Web           | http://localhost:3000                                                       |
+| API           | http://localhost:3001/api/v1 (Swagger UI at http://localhost:3001/api/docs) |
+| Worker        | http://localhost:3002/health/ready (queues at http://localhost:3002/queues) |
+| Mailpit inbox | http://localhost:8025                                                       |
+
+If a port is already used by a local Postgres or Redis, change it in `.env` and the
+matching `DB_PORT` / `REDIS_URL` in `apps/api/.env`.
 
 ## Repository layout
 
@@ -33,5 +42,5 @@ Mailpit's inbox is at http://localhost:8025.
 
 ## Checks
 
-`pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm format:check`. CI runs the
-same on every pull request. Commit messages follow Conventional Commits (checked by a hook).
+`pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:e2e`, `pnpm build`,
+`pnpm format:check`. CI runs these, plus a migration check, on every pull request. Commit messages follow Conventional Commits (checked by a hook).

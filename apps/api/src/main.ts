@@ -1,18 +1,18 @@
+import './core/sentry/instrument';
 import 'reflect-metadata';
-import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { Logger } from 'nestjs-pino';
 import { AppModule } from './app.module';
-
-const DEFAULT_PORT = 3001;
+import { configureApp } from './configure-app';
+import { AppConfig } from './core/config/app-config.service';
 
 async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create(AppModule);
-  app.setGlobalPrefix('api/v1');
-  app.enableShutdownHooks();
-
-  const port = Number(process.env.API_PORT ?? DEFAULT_PORT);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, { bufferLogs: true });
+  configureApp(app);
+  const port = app.get(AppConfig).get('API_PORT');
   await app.listen(port);
-  Logger.log(`API listening on port ${port}`, 'Bootstrap');
+  app.get(Logger).log(`API listening on port ${port}`, 'Bootstrap');
 }
 
 void bootstrap();

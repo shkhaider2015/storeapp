@@ -121,14 +121,22 @@ Read the matching file before working in that area:
 
 Node 24.15+ and pnpm (via `corepack enable pnpm`). Run from the repo root:
 
-- `cp .env.example .env` then `pnpm services:up` / `pnpm services:down`: Postgres, Redis,
-  SeaweedFS (S3), Mailpit. Change ports in `.env` if they clash with local services.
-- `pnpm install`, then `pnpm dev`: web on http://localhost:3000, API on http://localhost:3001/api/v1.
-- `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm format` (all via Turborepo).
+- `cp .env.example .env` and `cp apps/api/.env.example apps/api/.env`, then
+  `pnpm services:up` / `pnpm services:down`: Postgres, Redis, SeaweedFS (S3), Mailpit.
+  Change ports in both `.env` files if they clash with local services.
+- `pnpm install`, `pnpm db:migrate`, then `pnpm dev`: web http://localhost:3000, API
+  http://localhost:3001/api/v1 (Swagger at /api/docs), worker http://localhost:3002
+  (Bull Board at /queues in development).
+- `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:e2e`, `pnpm build`, `pnpm format`.
 - One package only: `pnpm --filter @storeapp/api test` (or `@storeapp/web`, `@storeapp/shared`).
+- Migrations (in `apps/api`): `pnpm db:migration:generate src/database/migrations/<Name>`,
+  `pnpm db:migrate`, `pnpm db:migrate:revert`, `pnpm db:migrations:show`, and
+  `pnpm db:migration:check` (fails if entities and schema differ).
+- API e2e tests use the `storeapp_test` database and Redis DB 15, never development data.
 - New dependency build scripts must be approved in `pnpm-workspace.yaml` (`allowBuilds`).
+  pnpm refuses packages published less than a day ago; pin an older version, don't bypass it.
 
-Migrations, seeds and e2e commands are added in later phases; list them here when they exist.
+Seed commands arrive in Phase 2/3; list them here when they exist.
 
 ## Workflow
 

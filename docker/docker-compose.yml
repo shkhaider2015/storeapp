@@ -8,6 +8,7 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:?set in .env}
       POSTGRES_DB: ${POSTGRES_DB:-storeapp}
+      POSTGRES_TEST_DB: ${POSTGRES_TEST_DB:-storeapp_test}
       TZ: UTC
       PGTZ: UTC
       DB_OWNER_USER: ${DB_OWNER_USER:-app_owner}

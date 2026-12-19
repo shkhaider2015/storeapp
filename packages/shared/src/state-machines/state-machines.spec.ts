@@ -1,0 +1,99 @@
+import { ActorType } from '../enums/actor-type';
+import { OrderStatus, PaymentStatus } from '../enums/statuses';
+import {
+  availableTransitions,
+  findTransition,
+  orderMachine,
+  paymentMachine,
+  STATE_MACHINES,
+} from './index';
+
+describe.each(STATE_MACHINES.map((m) => [m.name, m] as const))('%s machine', (_name, machine) => {
+  const statuses = new Set<string>(machine.statuses);
+
+  it('only uses known statuses', () => {
+    for (const t of machine.transitions) {
+      expect(statuses).toContain(t.from);
+      expect(statuses).toContain(t.to);
+    }
+    for (const s of [...machine.initial, ...machine.terminal]) expect(statuses).toContain(s);
+  });
+
+  it('has one transition per (from, event) pair', () => {
+    const keys = machine.transitions.map((t) => `${t.from}:${t.event}`);
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+
+  it('allows at least one actor on every transition', () => {
+    for (const t of machine.transitions) expect(t.actors.length).toBeGreaterThan(0);
+  });
+
+  it('can reach every status from an initial status', () => {
+    const reached = new Set<string>(machine.initial);
+    let grew = true;
+    while (grew) {
+      grew = false;
+      for (const t of machine.transitions) {
+        if (reached.has(t.from) && !reached.has(t.to)) {
+          reached.add(t.to);
+          grew = true;
+        }
+      }
+    }
+    expect([...statuses].filter((s) => !reached.has(s))).toEqual([]);
+  });
+
+  it('has no way out of terminal statuses, and a way out of every other status', () => {
+    for (const s of machine.statuses) {
+      const outgoing = machine.transitions.filter((t) => t.from === s);
+      if ((machine.terminal as readonly string[]).includes(s)) expect(outgoing).toEqual([]);
+      else expect(outgoing.length).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe('order machine rules', () => {
+  const S = OrderStatus;
+
+  it('lets ADMIN cancel only before HANDED_TO_COURIER', () => {
+    const after = [
+      S.HANDED_TO_COURIER,
+      S.IN_TRANSIT,
+      S.OUT_FOR_DELIVERY,
+      S.DELIVERED,
+      S.DELIVERY_FAILED,
+      S.RETURNING,
+      S.RETURNED,
+    ];
+    for (const s of after) expect(findTransition(orderMachine, s, 'CANCEL')).toBeUndefined();
+    expect(findTransition(orderMachine, S.READY_FOR_COURIER, 'CANCEL')?.to).toBe(S.CANCELLED);
+  });
+
+  it('lets customers cancel only before confirmation', () => {
+    const customerCancels = orderMachine.transitions
+      .filter((t) => t.to === S.CANCELLED && t.actors.includes(ActorType.CUSTOMER))
+      .map((t) => t.from)
+      .sort();
+    expect(customerCancels).toEqual([S.PENDING_CONFIRMATION, S.PENDING_PAYMENT]);
+  });
+
+  it('sends a verification mismatch back to picking', () => {
+    expect(findTransition(orderMachine, S.VERIFYING, 'VERIFY_MISMATCH')?.to).toBe(S.PICKING);
+  });
+
+  it('does not let a customer confirm an order', () => {
+    expect(
+      availableTransitions(orderMachine, S.PENDING_CONFIRMATION, ActorType.CUSTOMER).map(
+        (t) => t.event,
+      ),
+    ).toEqual(['CANCEL_BY_CUSTOMER']);
+  });
+});
+
+describe('payment machine rules', () => {
+  it('never marks a COD order PAID', () => {
+    expect(
+      availableTransitions(paymentMachine, PaymentStatus.COD_PENDING).map((t) => t.to),
+    ).not.toContain(PaymentStatus.PAID);
+  });
+});

@@ -253,6 +253,10 @@ sequenceDiagram
   fields matching the shared redaction list, phone/email patterns.
 - `environment`: development / staging / production; sample rate for tracing 10 %
   **[ASSUMPTION]**.
+- Built in Phase 1 (API and worker). Sentry 11's `dataCollection` is set to collect no
+  user info, no cookies, no request/response bodies and only harmless request headers;
+  `scrubEvent()` then also scrubs messages, exception values and stack-frame source
+  lines, and drops frame variables. Disabled when `SENTRY_DSN` is empty.
 - Alerts: new issue in production, failed jobs spike, payment amount mismatch, ledger
   mismatch, unmapped courier status.
 

@@ -45,24 +45,53 @@ jobs:
       - name: Build
         run: pnpm build
 
-  docker-services:
-    name: Docker Compose services start
+  database:
+    name: Migrations and API e2e
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
-      - name: Create .env from example
-        run: cp .env.example .env
+      - uses: pnpm/action-setup@v4
 
-      - name: Start services and wait for health checks
-        run: docker compose -f docker/docker-compose.yml --env-file .env up -d --wait
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Create env files from examples
+        run: |
+          cp .env.example .env
+          cp apps/api/.env.example apps/api/.env
+
+      - name: Start Postgres and Redis
+        run: docker compose -f docker/docker-compose.yml --env-file .env up -d --wait postgres redis
 
       - name: Check database roles
         run: |
           docker compose -f docker/docker-compose.yml --env-file .env exec -T postgres \
             psql -U postgres -d storeapp -tAc "SELECT string_agg(rolname, ',' ORDER BY rolname) FROM pg_roles WHERE rolname IN ('app_owner','app_rw')" \
             | grep -qx 'app_owner,app_rw'
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Build shared package
+        run: pnpm --filter @storeapp/shared build
+
+      - name: Apply all migrations to an empty database
+        run: pnpm --filter @storeapp/api db:migrate
+
+      - name: Entities match the migrated schema (no missing migration)
+        run: pnpm --filter @storeapp/api db:migration:check
+
+      - name: Latest migration reverts and re-applies
+        run: |
+          pnpm --filter @storeapp/api db:migrate:revert
+          pnpm --filter @storeapp/api db:migrate
+
+      - name: API e2e tests
+        run: pnpm --filter @storeapp/api test:e2e
 
       - name: Stop services
         if: always()

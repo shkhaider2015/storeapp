@@ -11,11 +11,13 @@
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
+    "test:e2e": "turbo run test:e2e",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "services:up": "docker compose -f docker/docker-compose.yml --env-file .env up -d",
     "services:down": "docker compose -f docker/docker-compose.yml --env-file .env down",
-    "prepare": "husky"
+    "prepare": "husky",
+    "db:migrate": "pnpm --filter @storeapp/api db:migrate"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
