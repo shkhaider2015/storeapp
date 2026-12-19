@@ -11,7 +11,7 @@ Design background: [07-integrations.md](../07-integrations.md),
 | Couriers | `CourierProvider` | `MockCourierProvider`, `PostExProvider` stub, `TcsProvider` stub |
 | SMS / WhatsApp | `MessagingProvider` | Mock, Twilio SMS (primary), Twilio WhatsApp (fallback) |
 | Email | `EmailProvider` | Mock, SMTP (Mailpit in dev), Amazon SES (production) |
-| Storage | `StorageService` | S3-compatible (MinIO in dev) |
+| Storage | `StorageService` | S3-compatible (SeaweedFS in dev) |
 
 - Business code depends on the interface only; the concrete provider is chosen by env var
   in the module factory.

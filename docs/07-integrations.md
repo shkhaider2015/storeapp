@@ -10,7 +10,7 @@ var. No endpoint details are invented for providers whose docs we don't have.
 | Couriers | `CourierProvider` | `MockCourierProvider`, `PostExProvider` stub, `TcsProvider` stub | Later phases, need docs |
 | SMS / WhatsApp | `MessagingProvider` | `MockMessagingProvider`, Twilio SMS, Twilio WhatsApp | In main plan (public docs) |
 | Email | `EmailProvider` | `SmtpEmailProvider` (Mailpit in dev), `MockEmailProvider` | In main plan |
-| Storage | `StorageService` | S3-compatible client (MinIO in dev) | In main plan |
+| Storage | `StorageService` | S3-compatible client (SeaweedFS in dev) | In main plan |
 | Analytics | client scripts + optional server events | GA4, Meta Pixel | In main plan |
 | Errors | Sentry SDKs | — | In main plan |
 

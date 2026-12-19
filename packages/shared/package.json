@@ -1,0 +1,33 @@
+{
+  "name": "@storeapp/shared",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Framework-free shared code: enums, constants, limits, helpers. No NestJS, React or TypeORM imports.",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "jest"
+  },
+  "devDependencies": {
+    "@storeapp/config": "workspace:*",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^24.19.5",
+    "eslint": "^9.39.5",
+    "jest": "^30.5.2",
+    "ts-jest": "^29.4.15",
+    "typescript": "~6.0.3"
+  }
+}

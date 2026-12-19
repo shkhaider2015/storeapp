@@ -10,7 +10,7 @@ storeapp/
 │  ├─ api-client/                  Generated OpenAPI types (do not edit by hand)
 │  └─ config/                      eslint, prettier, tsconfig bases
 ├─ docker/
-│  ├─ docker-compose.yml           postgres, redis, minio, mailpit (dev)
+│  ├─ docker-compose.yml           postgres, redis, seaweedfs (S3), mailpit (dev)
 │  └─ postgres/init/               roles: app_owner (migrations), app_rw (runtime)
 ├─ e2e/                            Playwright (checkout, fulfillment, re-delivery, returns)
 ├─ docs/                           Design docs (this folder) + docs/conventions/

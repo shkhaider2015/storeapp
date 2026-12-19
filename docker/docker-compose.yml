@@ -1,0 +1,77 @@
+# Local development services. Start with `pnpm services:up` (reads the root .env).
+name: storeapp
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:?set in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-storeapp}
+      TZ: UTC
+      PGTZ: UTC
+      DB_OWNER_USER: ${DB_OWNER_USER:-app_owner}
+      DB_OWNER_PASSWORD: ${DB_OWNER_PASSWORD:?set in .env}
+      DB_APP_USER: ${DB_APP_USER:-app_rw}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:?set in .env}
+    ports:
+      - '127.0.0.1:${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d ${POSTGRES_DB:-storeapp}']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    # AOF persistence: carts and reservations live in Redis.
+    command: ['redis-server', '--appendonly', 'yes']
+    ports:
+      - '127.0.0.1:${REDIS_PORT:-6379}:6379'
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # S3-compatible object storage (SeaweedFS single-node "mini" mode).
+  # MinIO no longer publishes container images, so dev uses SeaweedFS instead;
+  # the app only talks the S3 API, so production can use AWS S3 unchanged.
+  storage:
+    image: chrislusf/seaweedfs:4.58
+    command:
+      [
+        'mini',
+        '-dir=/data',
+        '-bucket=${S3_BUCKET_PUBLIC:-public-media},${S3_BUCKET_PRIVATE:-private}',
+      ]
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?set in .env}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?set in .env}
+    ports:
+      - '127.0.0.1:${S3_PORT:-8333}:8333'
+    volumes:
+      - storage-data:/data
+    healthcheck:
+      # Unsigned requests are refused (403) once the S3 gateway is up.
+      test:
+        ['CMD-SHELL', 'curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8333/ | grep -q 403']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - '127.0.0.1:${MAILPIT_SMTP_PORT:-1025}:1025'
+      - '127.0.0.1:${MAILPIT_UI_PORT:-8025}:8025'
+
+volumes:
+  postgres-data:
+  redis-data:
+  storage-data:
