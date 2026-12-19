@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { EventEmitterModule } from '@nestjs/event-emitter';
+import { AuditModule } from './audit/audit.module';
 import { ConfigModule } from './config/config.module';
 import { ContextModule } from './context/context.module';
 import { DatabaseModule } from './database/database.module';
@@ -22,6 +23,7 @@ export class CoreModule {
         DatabaseModule.forRoot(`storeapp-${processName}`),
         RedisModule,
         EventEmitterModule.forRoot(),
+        AuditModule,
         StateMachineModule,
         QueuesModule,
         HttpModule,

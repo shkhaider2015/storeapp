@@ -172,6 +172,8 @@ phases **L1–L3** at the end; everything before them runs on mock providers.
 - Account deletion/anonymization, security review (headers, CSP, rate limits), load test
   at 2× assumed scale, accessibility pass (axe in Playwright), backups + **tested
   restore**, Dockerfiles, deployment pipeline, runbooks.
+- Audit log retention: detach `audit_logs` partitions older than 24 months and export them
+  to cold storage (partition creation is already built in Phase 2).
 - Review `CLAUDE.md` and `docs/conventions/*` (written on docs approval, 2026-12-19) and
   bring them up to date with what was actually built.
 

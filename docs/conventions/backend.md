@@ -84,9 +84,19 @@ events/           domain event classes
 
 ## Auditing
 
-- Entity changes are audited by the TypeORM subscriber automatically. Important actions
-  that are not plain entity changes (login, booking, refund, export) use `@Audit()` on the
-  handler. Never write to `audit_logs` directly.
+- Entity changes are audited by the TypeORM subscriber (`core/audit`) for entities marked
+  `@Audited({ entityType })`, in the same transaction, with before/after snapshots and a
+  diff (`<entityType>.create|update|delete|soft_delete`). Change audited entities with
+  `manager.save()` / `remove()` / `softRemove()`: `update()`, `delete()` and query-builder
+  writes bypass subscribers and are not audited.
+- Important actions that are not plain entity changes (login, booking, refund, export) use
+  `@Audit('action', { entityType, entityIdParam })` on the handler; it records only on
+  success. Failed attempts that must be audited (`auth.login_failed`) and raw-SQL changes
+  call `AuditService.record(entry, tx.manager)`. Status changes are audited by
+  `StateMachineService` (`<entity>.status_change`). Never insert into `audit_logs` directly.
+- The actor, IP, user agent and request ID come from the request context
+  (`core/context/request-context.ts`): GUEST until auth sets it. Queue jobs and scheduled
+  tasks run inside `runWithActor(cls, { type: 'JOB' }, …)`.
 - The redaction key list lives in `packages/shared/audit`; add new sensitive field names
   there.
 

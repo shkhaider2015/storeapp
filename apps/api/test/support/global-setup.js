@@ -13,6 +13,7 @@ module.exports = async function globalSetup() {
   const dataSource = require('../../dist/database/data-source.js').default;
   await dataSource.initialize();
   await dataSource.runMigrations();
+  await require('../../dist/database/seeds/run-seeds.js').runSeeds(dataSource);
   // Fixture table for state machine tests (not part of the app schema).
   await dataSource.query(`
     CREATE TABLE IF NOT EXISTS e2e_machine_records (

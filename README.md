@@ -17,6 +17,7 @@ cp apps/api/.env.example apps/api/.env  # API and worker settings
 pnpm install
 pnpm services:up                        # Postgres, Redis, SeaweedFS (S3), Mailpit
 pnpm db:migrate
+pnpm db:seed                            # default store settings (safe to rerun)
 pnpm dev                                # web, API and worker
 ```
 
