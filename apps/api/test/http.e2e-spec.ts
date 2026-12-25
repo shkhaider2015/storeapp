@@ -16,9 +16,11 @@ describe('HTTP conventions (e2e)', () => {
     expect(res.headers['x-request-id']).toMatch(/^[0-9a-f-]{36}$/);
   });
 
-  it('GET /api/v1/health/ready checks the database and Redis', async () => {
+  it('GET /api/v1/health/ready checks the database, Redis and storage', async () => {
     const res = await request(app.getHttpServer()).get('/api/v1/health/ready').expect(200);
-    expect(res.body).toEqual({ data: { status: 'ok', checks: { database: 'up', redis: 'up' } } });
+    expect(res.body).toEqual({
+      data: { status: 'ok', checks: { database: 'up', redis: 'up', storage: 'up' } },
+    });
   });
 
   it('returns the standard error body for unknown routes, with the caller request id', async () => {

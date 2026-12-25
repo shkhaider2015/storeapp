@@ -9,6 +9,13 @@
   color: $color-text-muted;
 }
 
+.nameCell {
+  display: inline-flex;
+  gap: $space-3;
+  align-items: center;
+  vertical-align: middle;
+}
+
 .name {
   display: inline-flex;
   flex-direction: column;

@@ -165,10 +165,16 @@ export prints `created_at` in UTC and Asia/Karachi and prefixes cells starting w
 | PATCH | `/admin/products/:id/variants/:variantId` / POST `bulk` (price, compare-at, weight, status) | `catalog.manage` |
 | PUT | `/admin/products/:id/images`, `/admin/products/:id/variants/:variantId/images` | `catalog.manage` |
 | POST | `/admin/products/:id/publish` / `unpublish` / `archive` (publish validates Urdu + required specs + ≥1 active variant with price) | `catalog.manage` |
-| POST | `/admin/uploads/images` (multipart; returns image record, processing async) | `catalog.manage` / `content.manage` |
+| POST | `/admin/uploads/images` (multipart; returns image record, processing async) | by purpose: `catalog.manage` (`CATALOG`, `CATEGORY`), `content.manage` (`BANNER`), `settings.store` (`BRAND`) |
 | GET | `/admin/images/:id` (status, renditions) | staff |
 | POST | `/admin/imports/products` (upload CSV) → GET `/admin/imports/:id` (preview with per-row errors) → POST `/admin/imports/:id/apply` | `catalog.import_export` |
 | GET | `/admin/exports/products` (CSV) | `catalog.import_export` |
+
+**Built in Phase 6**: image upload and `GET /admin/images/:id`. The upload answers 201 with
+status `PENDING`; poll the image until `READY` or `FAILED`. There is no delete endpoint:
+an image goes when the record using it drops it, or after 24 hours if nothing uses it.
+Errors: `IMAGE_TYPE_UNSUPPORTED` and `IMAGE_DIMENSIONS_INVALID` (400),
+`PAYLOAD_TOO_LARGE` (413), `NOT_CONFIGURED` (503, no storage credentials).
 
 **Built in Phase 5**: categories and attributes. Lists are not paginated: the category list
 is the whole tree in display order (parents before children). Writes send the `version`
@@ -285,7 +291,7 @@ the tree come with the storefront in Phase 8.
 |---|---|---|
 | `messaging` | send SMS → WhatsApp fallback | on demand, retries 3× exponential |
 | `email` | send email | on demand |
-| `images` | process upload, delete renditions | on demand |
+| `images` | process upload, purge deleted images, sweep (lost jobs, unused uploads) | on demand; sweep every 30 min |
 | `courier-booking` | book shipment, fetch label, cancel | on demand, retries 2× then BOOKING_FAILED |
 | `courier-tracking` | poll active shipments (bulk where possible) | every 30 min **[ASSUMPTION]**, per-courier rate limiter |
 | `courier-city-sync` | sync serviceable cities | daily 03:00 PKT |

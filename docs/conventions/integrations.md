@@ -74,6 +74,9 @@ Design background: [07-integrations.md](../07-integrations.md),
 - Public renditions use long-lived immutable cache headers. Return photos and labels go
   in a private bucket, served through signed URLs.
 - Deleting an image deletes all its renditions (queued job).
+- A record that shows an image stores its id through `ImagesService.attach()` and drops it
+  through `ImagesService.release()`, in its own transaction. Add every new foreign key to
+  `images` to `IMAGE_REFERENCES`: an image nothing references is deleted after 24 hours.
 
 ## Analytics
 

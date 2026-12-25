@@ -9,6 +9,7 @@ export * from './enums/actor-type';
 export * from './enums/error-code';
 export * from './enums/statuses';
 export * from './format';
+export * from './media/images';
 export * from './permissions';
 export * from './settings/operational-settings';
 export * from './state-machines';

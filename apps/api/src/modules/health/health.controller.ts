@@ -20,7 +20,7 @@ export class HealthController {
   }
 
   @Get('ready')
-  @ApiOperation({ summary: 'Readiness: database and Redis are reachable' })
+  @ApiOperation({ summary: 'Readiness: database, Redis and storage are reachable' })
   @ApiEnvelopeResponse(ReadinessDto)
   @ApiErrorResponses(503)
   ready(): Promise<ReadinessDto> {

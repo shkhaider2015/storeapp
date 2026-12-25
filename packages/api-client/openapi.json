@@ -85,7 +85,7 @@
             }
           }
         },
-        "summary": "Readiness: database and Redis are reachable",
+        "summary": "Readiness: database, Redis and storage are reachable",
         "tags": [
           "health"
         ]
@@ -5157,6 +5157,224 @@
           ]
         }
       }
+    },
+    "/api/v1/admin/uploads/images": {
+      "post": {
+        "description": "CATALOG and CATEGORY need `catalog.manage`, BANNER `content.manage`, BRAND `settings.store`. Sizes are generated in the background: poll `GET /admin/images/:id` until READY or FAILED. An image nothing uses is deleted after a day. 400 IMAGE_TYPE_UNSUPPORTED or IMAGE_DIMENSIONS_INVALID.",
+        "operationId": "AdminImagesController_upload",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadImageFormDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ImageDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "File too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Upload an image",
+        "tags": [
+          "admin: images"
+        ],
+        "x-permissions": {
+          "mode": "any",
+          "permissions": [
+            "catalog.manage",
+            "content.manage",
+            "settings.store"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/images/{id}": {
+      "get": {
+        "operationId": "AdminImagesController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ImageDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "One image, with its status and sizes",
+        "tags": [
+          "admin: images"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": []
+        }
+      }
     }
   },
   "info": {
@@ -5240,6 +5458,8 @@
               "CATEGORY_MOVE_INVALID",
               "ATTRIBUTE_IN_USE",
               "ATTRIBUTE_ROLE_CONFLICT",
+              "IMAGE_TYPE_UNSUPPORTED",
+              "IMAGE_DIMENSIONS_INVALID",
               "INVALID_STATUS_TRANSITION",
               "STATUS_ACTOR_NOT_ALLOWED",
               "STATUS_CHANGED_CONCURRENTLY",
@@ -5309,11 +5529,20 @@
               "up",
               "down"
             ]
+          },
+          "storage": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down",
+              "not_configured"
+            ]
           }
         },
         "required": [
           "database",
-          "redis"
+          "redis",
+          "storage"
         ]
       },
       "ReadinessDto": {
@@ -7111,6 +7340,115 @@
           "userAgent"
         ]
       },
+      "ImageRenditionDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "enum": [
+              "thumb",
+              "small",
+              "medium",
+              "large"
+            ]
+          },
+          "width": {
+            "type": "number"
+          },
+          "height": {
+            "type": "number"
+          },
+          "webpUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "jpegUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "For places without WebP, such as emails"
+          }
+        },
+        "required": [
+          "name",
+          "width",
+          "height",
+          "webpUrl",
+          "jpegUrl"
+        ]
+      },
+      "ImageDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "CATALOG",
+              "CATEGORY",
+              "BANNER",
+              "BRAND",
+              "RETURN_EVIDENCE"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "PROCESSING",
+              "READY",
+              "FAILED"
+            ],
+            "description": "Show it once it is READY"
+          },
+          "width": {
+            "type": "number",
+            "description": "Of the original, upright"
+          },
+          "height": {
+            "type": "number",
+            "description": "Of the original, upright"
+          },
+          "altEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "altUr": {
+            "type": "string",
+            "nullable": true
+          },
+          "blurDataUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "Tiny placeholder; null until READY"
+          },
+          "renditions": {
+            "description": "Narrowest first; empty until READY. Small originals have fewer",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImageRenditionDto"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "purpose",
+          "status",
+          "width",
+          "height",
+          "altEn",
+          "altUr",
+          "blurDataUrl",
+          "renditions",
+          "createdAt"
+        ]
+      },
       "CategoryDto": {
         "type": "object",
         "properties": {
@@ -7161,6 +7499,15 @@
           "seoDescriptionUr": {
             "type": "string",
             "nullable": true
+          },
+          "image": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ImageDto"
+              }
+            ]
           },
           "isReturnable": {
             "type": "boolean",
@@ -7214,6 +7561,7 @@
           "seoTitleUr",
           "seoDescriptionEn",
           "seoDescriptionUr",
+          "image",
           "isReturnable",
           "effectiveReturnable",
           "isActive",
@@ -7264,6 +7612,12 @@
             "type": "string",
             "nullable": true,
             "maxLength": 320
+          },
+          "imageId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "An uploaded CATEGORY image; it may still be processing. Null removes it"
           },
           "isReturnable": {
             "type": "boolean",
@@ -7356,6 +7710,12 @@
             "type": "string",
             "nullable": true,
             "maxLength": 320
+          },
+          "imageId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "An uploaded CATEGORY image; it may still be processing. Null removes it"
           },
           "isReturnable": {
             "type": "boolean",
@@ -7946,6 +8306,39 @@
         },
         "required": [
           "version"
+        ]
+      },
+      "UploadImageFormDto": {
+        "type": "object",
+        "properties": {
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "CATALOG",
+              "CATEGORY",
+              "BANNER",
+              "BRAND"
+            ]
+          },
+          "altEn": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200
+          },
+          "altUr": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200
+          },
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "description": "JPEG, PNG or WebP, at most 10 MB and 6000 x 6000 pixels"
+          }
+        },
+        "required": [
+          "purpose",
+          "file"
         ]
       }
     }

@@ -13,6 +13,7 @@ function applyTestEnv(env = process.env) {
   env.SENTRY_DSN = '';
   env.JWT_ACCESS_SECRET = env.JWT_ACCESS_SECRET || 'e2e-only-access-token-secret-0123456789';
   env.EMAIL_PROVIDER = 'mock';
+  env.STORAGE_PROVIDER = 'mock';
   // Suites sign in many times from one address, so .env's limit (10) would fail them;
   // the auth limit has its own test with a low limit (createTestApp override).
   env.AUTH_THROTTLE_LIMIT = env.TEST_AUTH_THROTTLE_LIMIT || '1000';

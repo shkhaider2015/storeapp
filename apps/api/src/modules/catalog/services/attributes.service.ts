@@ -19,7 +19,6 @@ import { CategoryAttribute } from '../entities/category-attribute.entity';
 import {
   assertUrduComplete,
   assignDefined,
-  invalidField,
   lockCatalogStructure,
   sameIds,
   takenField,
@@ -142,11 +141,19 @@ export class AttributesService {
       // Locks the attribute: values are added one at a time, so order and limit hold.
       const attribute = await this.lock(manager, attributeId);
       if (!ATTRIBUTE_TYPE_RULES[attribute.type].hasValues) {
-        throw invalidField('attributeId', 'isIn', 'Text attributes have no predefined values');
+        throw DomainError.invalidField(
+          'attributeId',
+          'isIn',
+          'Text attributes have no predefined values',
+        );
       }
       const current = await this.values(manager, attributeId);
       if (current.length >= CatalogLimits.ATTRIBUTE_VALUES_MAX) {
-        throw invalidField('attributeId', 'arrayMaxSize', 'This attribute has too many values');
+        throw DomainError.invalidField(
+          'attributeId',
+          'arrayMaxSize',
+          'This attribute has too many values',
+        );
       }
       const fields = valueFields(attribute.type, input);
       if (current.some((v) => v.code === fields.code)) {
@@ -176,10 +183,19 @@ export class AttributesService {
       const value = await this.findValue(manager, attributeId, valueId, version);
       if (attribute.type === AttributeType.NUMBER) {
         const field = (['labelEn', 'labelUr'] as const).find((f) => changes[f] !== undefined);
-        if (field) throw invalidField(field, 'isEmpty', 'Number values are labelled by the number');
+        if (field)
+          throw DomainError.invalidField(
+            field,
+            'isEmpty',
+            'Number values are labelled by the number',
+          );
       }
       if (changes.colorHex !== undefined && attribute.type !== AttributeType.COLOR_SWATCH) {
-        throw invalidField('colorHex', 'isEmpty', 'Only colour attributes have a colour');
+        throw DomainError.invalidField(
+          'colorHex',
+          'isEmpty',
+          'Only colour attributes have a colour',
+        );
       }
       assignDefined<AttributeValue>(value, {
         ...changes,
@@ -281,10 +297,10 @@ function inUse(message: string): DomainError {
 function assertValidAttribute(attribute: Attribute): void {
   const rules = ATTRIBUTE_TYPE_RULES[attribute.type];
   if (attribute.unit && !rules.hasUnit) {
-    throw invalidField('unit', 'isEmpty', 'Only number attributes have a unit');
+    throw DomainError.invalidField('unit', 'isEmpty', 'Only number attributes have a unit');
   }
   if (!rules.filterDisplays.includes(attribute.filterDisplay)) {
-    throw invalidField(
+    throw DomainError.invalidField(
       'filterDisplay',
       'isIn',
       `${attribute.type} attributes cannot be filtered with ${attribute.filterDisplay}`,
@@ -300,11 +316,15 @@ export function valueFields(
 ): Pick<AttributeValue, 'code' | 'labelEn' | 'labelUr' | 'colorHex' | 'numericValue'> {
   if (type === AttributeType.NUMBER) {
     if (input.numericValue === undefined) {
-      throw invalidField('numericValue', 'isDefined', 'A number is required');
+      throw DomainError.invalidField('numericValue', 'isDefined', 'A number is required');
     }
     for (const field of ['code', 'labelEn', 'labelUr', 'colorHex'] as const) {
       if (input[field]) {
-        throw invalidField(field, 'isEmpty', 'Number values are labelled by the number');
+        throw DomainError.invalidField(
+          field,
+          'isEmpty',
+          'Number values are labelled by the number',
+        );
       }
     }
     const { code, label } = numericValueIdentity(input.numericValue);
@@ -317,15 +337,20 @@ export function valueFields(
     };
   }
   if (input.numericValue !== undefined) {
-    throw invalidField('numericValue', 'isEmpty', 'Only number attributes have number values');
+    throw DomainError.invalidField(
+      'numericValue',
+      'isEmpty',
+      'Only number attributes have number values',
+    );
   }
-  if (!input.code) throw invalidField('code', 'isDefined', 'A code is required');
-  if (!input.labelEn) throw invalidField('labelEn', 'isDefined', 'An English label is required');
+  if (!input.code) throw DomainError.invalidField('code', 'isDefined', 'A code is required');
+  if (!input.labelEn)
+    throw DomainError.invalidField('labelEn', 'isDefined', 'An English label is required');
   if (type === AttributeType.COLOR_SWATCH && !input.colorHex) {
-    throw invalidField('colorHex', 'isDefined', 'A colour is required');
+    throw DomainError.invalidField('colorHex', 'isDefined', 'A colour is required');
   }
   if (type !== AttributeType.COLOR_SWATCH && input.colorHex) {
-    throw invalidField('colorHex', 'isEmpty', 'Only colour attributes have a colour');
+    throw DomainError.invalidField('colorHex', 'isEmpty', 'Only colour attributes have a colour');
   }
   return {
     code: input.code,

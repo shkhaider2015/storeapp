@@ -91,6 +91,14 @@ phases **L1–L3** at the end; everything before them runs on mock providers.
   (sharp renditions + blur), storage service, delete job, `next/image` custom loader.
 - **Done when**: uploading a JPEG with EXIF rotation produces correct, metadata-free
   renditions; unit tests for size selection; no upscaling.
+- **Built**: `modules/storage` (S3 and mock), `modules/media` (upload, processing, purge,
+  sweep), the `image` state machine, `MediaImage` and the admin `ImageUpload`, category
+  images in the API and the admin screens, and foreign keys and checks for the settings'
+  logos. Tests: `image-file.spec.ts` (EXIF, metadata, sizes),
+  `apps/api/test/media.e2e-spec.ts` (api and worker together on mock storage) and
+  `e2e/tests/images.spec.ts` (upload through the page and proxy). Later: logo upload in the
+  settings screen together with showing logos in the store header, alt text editing
+  (Phase 7), signed URLs (Phase 13).
 
 ### Phase 7 · Products and variants
 - Products CRUD, specs, variant axes, cartesian variant generation with preview, edit/

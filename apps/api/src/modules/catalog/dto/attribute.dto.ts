@@ -1,7 +1,12 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { AttributeType, CatalogLimits, FilterDisplay, Patterns } from '@storeapp/shared';
 import { IsBoolean, IsIn, IsInt, IsNumber, IsOptional, Matches, Max, Min } from 'class-validator';
-import { MayBeOmitted, NullableTextField, TextField, VersionField } from './fields';
+import {
+  MayBeOmitted,
+  NullableTextField,
+  TextField,
+  VersionField,
+} from '../../../core/http/fields';
 import { AssignedAttributeDto } from './category.dto';
 
 export class AttributeDto extends AssignedAttributeDto {

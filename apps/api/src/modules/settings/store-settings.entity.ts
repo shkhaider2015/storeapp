@@ -12,6 +12,7 @@ import {
 } from 'typeorm';
 import { Audited } from '../../core/audit/audited.decorator';
 import { bigintNumber } from '../../core/database/transformers';
+import { Image } from '../media/entities/image.entity';
 import { StaffUser } from '../staff/entities/staff-user.entity';
 
 export const STORE_SETTINGS_ID = 1;
@@ -30,6 +31,9 @@ export type StageSlaMinutes = Record<string, number>;
 // updatedBy is left out of diffs: the audit entry records the actor.
 @Audited({ entityType: 'store_settings', exclude: ['updatedBy'] })
 @Index('ix_store_settings_updated_by', ['updatedBy'])
+@Index('ix_store_settings_logo_image', ['logoImageId'])
+@Index('ix_store_settings_logo_dark_image', ['logoDarkImageId'])
+@Index('ix_store_settings_favicon_image', ['faviconImageId'])
 @Check('ck_store_settings_singleton', `"id" = 1`)
 @Check('ck_store_settings_currency_minor_units', `"currency_minor_units" BETWEEN 0 AND 3`)
 @Check(
@@ -50,15 +54,32 @@ export class StoreSettings {
   @Column({ name: 'brand_name_ur', type: 'text' })
   brandNameUr!: string;
 
-  // Image references; foreign keys to images arrive with the media module (Phase 6).
   @Column({ name: 'logo_image_id', type: 'uuid', nullable: true })
   logoImageId!: string | null;
+
+  @ManyToOne(() => Image, { onDelete: 'NO ACTION' })
+  @JoinColumn({ name: 'logo_image_id', foreignKeyConstraintName: 'fk_store_settings_logo_image' })
+  logoImage?: Image | null;
 
   @Column({ name: 'logo_dark_image_id', type: 'uuid', nullable: true })
   logoDarkImageId!: string | null;
 
+  @ManyToOne(() => Image, { onDelete: 'NO ACTION' })
+  @JoinColumn({
+    name: 'logo_dark_image_id',
+    foreignKeyConstraintName: 'fk_store_settings_logo_dark_image',
+  })
+  logoDarkImage?: Image | null;
+
   @Column({ name: 'favicon_image_id', type: 'uuid', nullable: true })
   faviconImageId!: string | null;
+
+  @ManyToOne(() => Image, { onDelete: 'NO ACTION' })
+  @JoinColumn({
+    name: 'favicon_image_id',
+    foreignKeyConstraintName: 'fk_store_settings_favicon_image',
+  })
+  faviconImage?: Image | null;
 
   @Column({ name: 'currency_code', type: 'char', length: 3, default: 'PKR' })
   currencyCode!: string;

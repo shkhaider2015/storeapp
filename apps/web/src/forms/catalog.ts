@@ -45,6 +45,7 @@ export function categorySchema(t: ValidationT, { published }: { published: boole
     seoTitleUr: urdu('seoTitleUr', L.SEO_TITLE_MAX),
     seoDescriptionEn: optionalText(t, L.SEO_DESCRIPTION_MAX),
     seoDescriptionUr: urdu('seoDescriptionUr', L.SEO_DESCRIPTION_MAX),
+    imageId: yup.string().nullable().defined(),
     returnable: yup.string().oneOf(RETURNABLE_CHOICES).required(t('required')),
     isActive: yup.boolean().required(),
   });

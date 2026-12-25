@@ -8,6 +8,7 @@ import { ALL_QUEUES } from './core/queues/queue-names';
 import { EmailWorkerModule } from './modules/email/email.module';
 import { HealthModule } from './modules/health/health.module';
 import { MaintenanceModule } from './modules/maintenance/maintenance.module';
+import { MediaWorkerModule } from './modules/media/media.module';
 
 /** Queue dashboard, development only (it has no authentication). */
 function bullBoard(): DynamicModule[] {
@@ -29,6 +30,7 @@ function bullBoard(): DynamicModule[] {
     HealthModule,
     MaintenanceModule,
     EmailWorkerModule,
+    MediaWorkerModule,
     ...bullBoard(),
   ],
 })

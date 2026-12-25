@@ -19,6 +19,8 @@ module.exports = async function globalSetup() {
     DELETE FROM attribute_values;
     DELETE FROM attributes;
     DELETE FROM categories;
+    UPDATE store_settings SET logo_image_id = NULL, logo_dark_image_id = NULL, favicon_image_id = NULL;
+    DELETE FROM images;
     DELETE FROM staff_user_roles;
     DELETE FROM role_permissions;
     DELETE FROM roles;

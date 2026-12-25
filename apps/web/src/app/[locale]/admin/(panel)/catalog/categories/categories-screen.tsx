@@ -17,6 +17,7 @@ import {
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { ApiErrorAlert } from '@/components/admin/api-error-alert';
+import { ImageThumb } from '@/components/admin/image-thumb';
 import { PageHeader } from '@/components/admin/page-header';
 import { useErrorText } from '@/components/admin/use-error-text';
 import { usePermissions } from '@/components/admin/use-permissions';
@@ -98,11 +99,14 @@ export function CategoriesScreen() {
       key: 'name',
       title: t('columns.name'),
       render: (_, category) => (
-        <span className={styles.name}>
-          <span>{localName(category, locale)}</span>
-          <bdi dir="ltr" className={styles.muted}>
-            {category.slug}
-          </bdi>
+        <span className={styles.nameCell}>
+          <ImageThumb image={category.image ?? null} alt="" />
+          <span className={styles.name}>
+            <span>{localName(category, locale)}</span>
+            <bdi dir="ltr" className={styles.muted}>
+              {category.slug}
+            </bdi>
+          </span>
         </span>
       ),
     },

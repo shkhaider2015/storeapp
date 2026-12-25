@@ -97,8 +97,10 @@ in [i18n-and-theming.md](i18n-and-theming.md).
 
 ## Images
 
-- Always `next/image` with the custom loader that picks our pre-generated renditions
-  (160/480/960/1600). Set `sizes` correctly; `priority` only for the main product image.
+- Always `MediaImage` (`components/common/media-image.tsx`): `next/image` with a loader that
+  picks our pre-generated renditions (160/480/960/1600). Set `sizes` correctly; `preload`
+  (Next 16's name for `priority`) only for the main product image.
+- Admin forms upload with `ImageUpload` and save the image's id.
 
 ## SEO and analytics
 

@@ -30,7 +30,7 @@ import {
   ReplaceCategoryAttributesDto,
   UpdateCategoryDto,
 } from '../dto/category.dto';
-import { VersionDto } from '../dto/fields';
+import { VersionDto } from '../../../core/http/fields';
 import { CategoriesService } from '../services/categories.service';
 import { CategoryAttributesService } from '../services/category-attributes.service';
 

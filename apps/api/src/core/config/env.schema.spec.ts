@@ -25,6 +25,7 @@ describe('parseEnv', () => {
     expect(dev.EMAIL_PROVIDER).toBe('smtp');
     const test = parseEnv({ ...valid, NODE_ENV: 'test' });
     expect(test.EMAIL_PROVIDER).toBe('mock');
+    expect([dev.STORAGE_PROVIDER, test.STORAGE_PROVIDER]).toEqual(['s3', 'mock']);
     const prod = parseEnv({ ...valid, NODE_ENV: 'production' });
     expect(prod.COOKIE_SECURE).toBe(true);
   });
@@ -37,6 +38,13 @@ describe('parseEnv', () => {
     expect(() => parseEnv({ ...valid, SEED_SUPERADMIN_EMAIL: 'a@b.pk' })).toThrow(
       /SEED_SUPERADMIN_PASSWORD/,
     );
+  });
+
+  it('rejects the mock storage in production and half an S3 configuration', () => {
+    expect(() => parseEnv({ ...valid, NODE_ENV: 'production', STORAGE_PROVIDER: 'mock' })).toThrow(
+      /STORAGE_PROVIDER/,
+    );
+    expect(() => parseEnv({ ...valid, S3_ACCESS_KEY_ID: 'id' })).toThrow(/S3_PUBLIC_BASE_URL/);
   });
 
   it('disables Swagger by default in production', () => {
