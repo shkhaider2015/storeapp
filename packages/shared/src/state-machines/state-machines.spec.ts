@@ -1,11 +1,12 @@
 import { ActorType } from '../enums/actor-type';
-import { OrderStatus, PaymentStatus } from '../enums/statuses';
+import { OrderStatus, PaymentStatus, StaffUserStatus } from '../enums/statuses';
 import {
   availableTransitions,
   findTransition,
   orderMachine,
   paymentMachine,
   STATE_MACHINES,
+  staffUserMachine,
 } from './index';
 
 describe.each(STATE_MACHINES.map((m) => [m.name, m] as const))('%s machine', (_name, machine) => {
@@ -95,5 +96,29 @@ describe('payment machine rules', () => {
     expect(
       availableTransitions(paymentMachine, PaymentStatus.COD_PENDING).map((t) => t.to),
     ).not.toContain(PaymentStatus.PAID);
+  });
+});
+
+describe('staff user machine rules', () => {
+  const S = StaffUserStatus;
+
+  it('activates an invitee only by accepting the invite', () => {
+    const toActive = staffUserMachine.transitions.filter(
+      (t) => t.from === S.INVITED && t.to === S.ACTIVE,
+    );
+    expect(toActive.map((t) => t.event)).toEqual(['ACCEPT_INVITE']);
+  });
+
+  it('can deactivate from every other status and reactivate afterwards', () => {
+    expect(findTransition(staffUserMachine, S.ACTIVE, 'DEACTIVATE')?.to).toBe(S.DEACTIVATED);
+    expect(findTransition(staffUserMachine, S.INVITED, 'DEACTIVATE')?.to).toBe(S.DEACTIVATED);
+    expect(findTransition(staffUserMachine, S.DEACTIVATED, 'REACTIVATE')?.to).toBe(S.ACTIVE);
+    expect(findTransition(staffUserMachine, S.DEACTIVATED, 'REACTIVATE_INVITE')?.to).toBe(
+      S.INVITED,
+    );
+  });
+
+  it('is changed by staff only', () => {
+    for (const t of staffUserMachine.transitions) expect(t.actors).toEqual([ActorType.STAFF]);
   });
 });

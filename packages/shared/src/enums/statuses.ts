@@ -96,6 +96,15 @@ export const ReturnStatus = {
 } as const;
 export type ReturnStatus = (typeof ReturnStatus)[keyof typeof ReturnStatus];
 
+/** Staff account status (`staff_users.status`). */
+export const StaffUserStatus = {
+  /** Invited; no password yet, cannot sign in. */
+  INVITED: 'INVITED',
+  ACTIVE: 'ACTIVE',
+  DEACTIVATED: 'DEACTIVATED',
+} as const;
+export type StaffUserStatus = (typeof StaffUserStatus)[keyof typeof StaffUserStatus];
+
 /** Entities whose status changes are recorded in `status_history`. */
 export const StatusEntityType = {
   ORDER: 'ORDER',
@@ -104,5 +113,6 @@ export const StatusEntityType = {
   RETURN: 'RETURN',
   FULFILLMENT_TASK: 'FULFILLMENT_TASK',
   REFUND: 'REFUND',
+  STAFF_USER: 'STAFF_USER',
 } as const;
 export type StatusEntityType = (typeof StatusEntityType)[keyof typeof StatusEntityType];

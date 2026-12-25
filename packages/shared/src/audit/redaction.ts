@@ -34,12 +34,18 @@ const SENSITIVE_KEYS = new Set(
 /** Key fragments: any key containing one of these is sensitive. */
 const SENSITIVE_FRAGMENTS = ['password', 'passwd', 'token', 'secret'].map(normalizeKey);
 
+/** Keys that contain a fragment but hold no secret (flags and timestamps). */
+const NOT_SENSITIVE = new Set(
+  ['password_change_required', 'password_changed_at'].map(normalizeKey),
+);
+
 function normalizeKey(key: string): string {
   return key.toLowerCase().replace(/[-_]/g, '');
 }
 
 export function isSensitiveKey(key: string): boolean {
   const k = normalizeKey(key);
+  if (NOT_SENSITIVE.has(k)) return false;
   return SENSITIVE_KEYS.has(k) || SENSITIVE_FRAGMENTS.some((f) => k.includes(f));
 }
 
@@ -67,4 +73,11 @@ const CARD = /\b(?:\d[ -]?){12,18}\d\b/g;
 /** Masks emails, Pakistani phone numbers and card-like numbers in free text. */
 export function scrubText(text: string): string {
   return text.replace(CARD, '[card]').replace(EMAIL, '[email]').replace(PK_PHONE, '[phone]');
+}
+
+/** Masks an email for logs and audit metadata: `ali.khan@example.pk` → `a***@example.pk`. */
+export function maskEmail(email: string): string {
+  const at = email.lastIndexOf('@');
+  if (at < 1) return '***';
+  return `${email[0]}***${email.slice(at)}`;
 }

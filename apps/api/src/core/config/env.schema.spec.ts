@@ -6,6 +6,7 @@ const valid = {
   DB_USER: 'app_rw',
   DB_PASSWORD: 'secret-value',
   REDIS_URL: 'redis://localhost:6379',
+  JWT_ACCESS_SECRET: 'a-test-secret-that-is-at-least-32-chars',
 };
 
 describe('parseEnv', () => {
@@ -16,6 +17,26 @@ describe('parseEnv', () => {
     expect(env.SWAGGER_ENABLED).toBe(true);
     expect(env.SENTRY_TRACES_SAMPLE_RATE).toBe(0.1);
     expect(env.SENTRY_ENVIRONMENT).toBe('development');
+  });
+
+  it('derives cookie and email defaults from NODE_ENV', () => {
+    const dev = parseEnv(valid);
+    expect(dev.COOKIE_SECURE).toBe(false);
+    expect(dev.EMAIL_PROVIDER).toBe('smtp');
+    const test = parseEnv({ ...valid, NODE_ENV: 'test' });
+    expect(test.EMAIL_PROVIDER).toBe('mock');
+    const prod = parseEnv({ ...valid, NODE_ENV: 'production' });
+    expect(prod.COOKIE_SECURE).toBe(true);
+  });
+
+  it('rejects a short JWT secret, the mock email provider in production and half a seed account', () => {
+    expect(() => parseEnv({ ...valid, JWT_ACCESS_SECRET: 'short' })).toThrow(/JWT_ACCESS_SECRET/);
+    expect(() => parseEnv({ ...valid, NODE_ENV: 'production', EMAIL_PROVIDER: 'mock' })).toThrow(
+      /EMAIL_PROVIDER/,
+    );
+    expect(() => parseEnv({ ...valid, SEED_SUPERADMIN_EMAIL: 'a@b.pk' })).toThrow(
+      /SEED_SUPERADMIN_PASSWORD/,
+    );
   });
 
   it('disables Swagger by default in production', () => {

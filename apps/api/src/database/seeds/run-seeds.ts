@@ -1,12 +1,23 @@
 import type { DataSource } from 'typeorm';
+import { parseEnv } from '../../core/config/env.schema';
+import { seedPermissions, seedSuperAdmin, seedSystemRoles } from './staff.seed';
 import { seedStoreSettings } from './store-settings.seed';
 
 /**
- * Base data every deployment needs. Idempotent: safe to run on every deploy.
- * Roles, permissions and the SUPER_ADMIN arrive in Phase 3; demo catalog later.
+ * Base data every deployment needs. Idempotent: safe to run on every deploy; it inserts
+ * what is missing and never overwrites edited data. Demo catalogs arrive later.
  */
 export async function runSeeds(dataSource: DataSource): Promise<Record<string, boolean>> {
+  const env = parseEnv();
+  const newPermissions = await seedPermissions(dataSource);
   return {
     storeSettings: await seedStoreSettings(dataSource),
+    permissions: newPermissions.length > 0,
+    systemRoles: await seedSystemRoles(dataSource, newPermissions),
+    superAdmin: await seedSuperAdmin(dataSource, {
+      email: env.SEED_SUPERADMIN_EMAIL,
+      fullName: env.SEED_SUPERADMIN_NAME,
+      password: env.SEED_SUPERADMIN_PASSWORD,
+    }),
   };
 }

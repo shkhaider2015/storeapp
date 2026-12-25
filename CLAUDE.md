@@ -135,8 +135,9 @@ Node 24.15+ and pnpm (via `corepack enable pnpm`). Run from the repo root:
 - API e2e tests use the `storeapp_test` database and Redis DB 15, never development data.
 - New dependency build scripts must be approved in `pnpm-workspace.yaml` (`allowBuilds`).
   pnpm refuses packages published less than a day ago; pin an older version, don't bypass it.
-- `pnpm db:seed` inserts base data that is missing (store settings now; roles, permissions
-  and SUPER_ADMIN in Phase 3). Idempotent; it never overwrites edited data.
+- `pnpm db:seed` inserts base data that is missing (store settings, permissions, system
+  roles, and the first SUPER_ADMIN from `SEED_SUPERADMIN_*`, who must change the
+  temporary password at first sign-in). Idempotent; it never overwrites edited data.
 
 ## Workflow
 

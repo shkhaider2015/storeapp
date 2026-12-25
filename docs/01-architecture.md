@@ -118,19 +118,37 @@ Two separate identities with separate tables and token audiences: **customers** 
 **staff** (see [02](02-data-model.md#6-identity)). A staff token can never call customer
 endpoints and vice versa.
 
-- Access token: JWT, 15 min, claims `sub`, `aud` (`customer`|`staff`), `perms` version.
-- Refresh token: opaque random ID, 30 days (customers) / 12 h (staff) **[ASSUMPTION]**,
-  stored in Redis as `rt:{id} → {userId, aud, familyId, expiresAt}` plus a set
-  `rt:user:{aud}:{userId}`. Rotation on every refresh; reuse of an old token revokes the
-  whole family (theft detection).
-- Deactivating staff or changing their roles deletes all their refresh tokens and bumps
-  a `perms_version` so existing access tokens are rejected on the next request (checked
-  against a Redis cache, cheap). Result: access is lost immediately, not after 15 minutes.
-- **Transport**: tokens live in httpOnly, Secure cookies. The browser calls the API
-  through a Next.js rewrite (`/api/*`) so everything is same-origin (no CORS, no tokens in
-  JS). Cookies are `SameSite=Lax`; all mutating requests must carry an `X-CSRF-Token`
-  matching a non-httpOnly CSRF cookie (double-submit). Server components forward the
-  cookie to the API on the internal network.
+- Access token: JWT (HS256, `JWT_ACCESS_SECRET`), 15 min, issuer `storeapp`, claims
+  `sub`, `aud` (`customer`|`staff`), `sid` (session id) and `pv` (`perms_version`).
+- Refresh token: opaque random value, 30 days (customers) / 12 h absolute (staff)
+  **[ASSUMPTION]**. Only SHA-256 hashes are stored, in Redis:
+  `sess:{id}` (hash: userId, aud, current and previous token hash, rotatedAt, expiresAt),
+  `rt:{hash} → sessionId`, and the set `sess:user:{aud}:{userId}`. Rotation on every
+  refresh (Lua, atomic). Presenting an old token revokes the whole session (theft
+  detection), except within 10 s of the rotation, where it is two tabs racing and is only
+  refused.
+- Every staff request checks that the session still exists and that `pv` equals the
+  user's current `perms_version` (Redis snapshot `staff:access:{id}`, 5-minute TTL, set
+  only if newer, DB fallback when stale). Deactivating staff or changing their roles
+  revokes all their sessions and bumps `perms_version`: access is lost on the next
+  request, not after 15 minutes. If Redis is down, staff requests answer 503 rather than
+  skip the check.
+- **Transport**: tokens live in httpOnly cookies (`Secure` outside development/test,
+  `COOKIE_SECURE`). Staff: `sa_staff_access` (Path `/api`), `sa_staff_refresh` (Path
+  `/api/v1/auth/staff`, so it is sent only to refresh/logout), and `sa_csrf` (Path `/`,
+  readable by JS, rotated at sign-in). The browser calls the API through a Next.js rewrite
+  (`/api/*`) so everything is same-origin (no CORS, no tokens in JS). Cookies are
+  `SameSite=Lax`; mutating requests that carry an auth cookie must send `X-CSRF-Token`
+  equal to the CSRF cookie (double submit, checked before authentication). Server
+  components forward the cookie to the API on the internal network.
+- Email links (staff invite, password reset) carry the token in the URL **fragment**
+  (`/{locale}/admin/accept-invite#token=…`), so it never reaches server logs or Referer
+  headers.
+- In production `/api/docs` and `/api/docs-json` are served only to a signed-in
+  SUPER_ADMIN.
+
+Built in Phase 3 for staff (`core/auth`, `modules/auth`); customer sessions reuse the
+same session store and cookies with their own names in Phase 9.
 
 ## 6. Configuration and settings
 

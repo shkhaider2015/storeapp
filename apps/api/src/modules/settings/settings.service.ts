@@ -3,7 +3,9 @@ import { InjectRepository } from '@nestjs/typeorm';
 import {
   AuditActorType,
   type ContrastWarning,
+  editableOperationalSettings,
   ErrorCode,
+  OPERATIONAL_SETTING_FIELDS,
   themeContrastWarnings,
   themeSchema,
 } from '@storeapp/shared';
@@ -34,21 +36,11 @@ end
 redis.call('SET', KEYS[1], ARGV[1], 'EX', ARGV[3])
 return 1`;
 
-/** Fields ADMIN may edit (PATCH /admin/settings/operational, Phase 3). */
-export const OPERATIONAL_FIELDS = [
-  'defaultShippingFee',
-  'freeShippingThreshold',
-  'codEnabled',
-  'codFee',
-  'codMaxOrderValue',
-  'codAutoCancelHours',
-  'returnWindowDays',
-  'maxDeliveryAttempts',
-  'lowStockDefault',
-  'stageSlaMinutes',
-] as const satisfies readonly (keyof StoreSettings)[];
+/** Fields staff with `shipping.manage` / `cod.rules` may edit (PATCH /admin/settings/operational). */
+export const OPERATIONAL_FIELDS =
+  OPERATIONAL_SETTING_FIELDS satisfies readonly (keyof StoreSettings)[];
 
-/** Fields only SUPER_ADMIN may edit (PATCH /admin/settings/store, Phase 3). */
+/** Fields only SUPER_ADMIN may edit (`settings.store`, PATCH /admin/settings/store). */
 export const STORE_FIELDS = [
   'brandNameEn',
   'brandNameUr',
@@ -117,11 +109,28 @@ export class SettingsService {
     return settings;
   }
 
+  /**
+   * @param permissions the editor's permissions: each field needs one of the permissions
+   * in OPERATIONAL_SETTING_PERMISSIONS (shipping fields `shipping.manage`, COD fields
+   * `cod.rules`).
+   */
   updateOperational(
     patch: OperationalSettingsPatch,
     expectedVersion: number,
+    permissions: readonly string[],
   ): Promise<SettingsUpdateResult> {
-    return this.update(pick(patch, OPERATIONAL_FIELDS), expectedVersion);
+    const changes = pick(patch, OPERATIONAL_FIELDS);
+    const editable = new Set<string>(editableOperationalSettings(permissions));
+    const denied = Object.keys(changes).filter((field) => !editable.has(field));
+    if (denied.length) {
+      throw new DomainError(
+        ErrorCode.FORBIDDEN,
+        'You do not have permission to change some of these settings',
+        HttpStatus.FORBIDDEN,
+        denied.map((field) => ({ field, message: 'Not allowed for your role' })),
+      );
+    }
+    return this.update(changes, expectedVersion);
   }
 
   updateStore(patch: StoreSettingsPatch, expectedVersion: number): Promise<SettingsUpdateResult> {

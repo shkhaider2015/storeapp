@@ -17,12 +17,37 @@
 - Customers have no permission codes: customer endpoints check **ownership** (the order,
   address, return belongs to the logged-in customer) or a valid public tracking token.
 
+### Built in Phase 3
+
+- Codes, groups and the default matrix: `packages/shared/src/permissions`
+  (`Permission`, `PERMISSION_DEFINITIONS`, `SYSTEM_ROLE_DEFINITIONS`). The seed inserts
+  them; SUPER_ADMIN has no `role_permissions` rows and gets every code from
+  `effectivePermissions()`.
+- Guard decorators (`core/auth/auth.decorators.ts`): `@RequirePermissions(...)` (all
+  of), `@RequireAnyPermission(...)` (any of, used where an area serves several roles, e.g.
+  `GET /admin/settings`), `@StaffOnly()` (any signed-in staff), `@Public()`. A route under
+  `/admin` **without** one of the staff policies is refused with 403 (fail closed), and an
+  e2e test checks that every admin operation in the OpenAPI document carries an
+  `x-permissions` extension.
+- Access is checked per request against a Redis snapshot (`staff:access:{id}`: status,
+  `perms_version`, roles, permissions; 5-minute TTL, set only if newer). The access token's
+  `pv` must equal the snapshot's `permsVersion` and the session must still exist.
+- `perms_version` is bumped when a user is deactivated, their roles change, they change or
+  reset their password, or a role they hold has its permissions edited. Holders of an
+  edited role keep their session: their next request answers 401 `SESSION_EXPIRED`, the
+  web refreshes, and the new token carries the new permissions. Deactivation and role
+  changes also revoke every session.
+- Operational settings are split per field (`OPERATIONAL_SETTING_PERMISSIONS`): shipping
+  fields need `shipping.manage`, COD fields `cod.rules`, return window, low-stock default
+  and SLA minutes either. `GET /admin/settings` returns only the fields the caller may
+  edit; sending a field outside them is 403 with the field names in `details`.
+
 ## Separation of duties (enforced in services)
 
 | Rule | Enforcement |
 |---|---|
 | The same user cannot pick and verify the same order | Claiming a VERIFY task fails with `SOD_PICKER_CANNOT_VERIFY` if the user completed any PICK task (any round) for the order. ADMIN assignment is checked the same way. |
-| A user cannot change their own roles or deactivate themselves | `staff.manage` endpoints reject self-targeted role changes |
+| A user cannot change their own roles or deactivate themselves | `staff.manage` endpoints reject self-targeted role changes and deactivation with `SELF_ACTION_FORBIDDEN` (built in Phase 3) |
 | A refund cannot be completed by the same user who created it **when above a threshold** | Optional, **off** (decided Q13) |
 
 ## Permission catalogue and default matrix

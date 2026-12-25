@@ -1,4 +1,4 @@
-import { isSensitiveKey, REDACTED, redact, scrubText } from './redaction';
+import { isSensitiveKey, maskEmail, REDACTED, redact, scrubText } from './redaction';
 
 describe('redaction', () => {
   it.each([
@@ -50,5 +50,30 @@ describe('redaction', () => {
     expect(scrubText('Order ORD-2026-000123 total 125000')).toBe(
       'Order ORD-2026-000123 total 125000',
     );
+  });
+});
+
+describe('maskEmail', () => {
+  it.each([
+    ['ali.khan@example.pk', 'a***@example.pk'],
+    ['x@y.co', 'x***@y.co'],
+    ['not-an-email', '***'],
+    ['@example.pk', '***'],
+  ])('%s → %s', (input, expected) => {
+    expect(maskEmail(input)).toBe(expected);
+  });
+});
+
+describe('keys that look sensitive but are not', () => {
+  it.each(['passwordChangeRequired', 'password_change_required', 'passwordChangedAt'])(
+    '%s is kept',
+    (key) => {
+      expect(isSensitiveKey(key)).toBe(false);
+      expect(redact({ [key]: true })).toEqual({ [key]: true });
+    },
+  );
+
+  it('still redacts the password hash next to them', () => {
+    expect(isSensitiveKey('passwordHash')).toBe(true);
   });
 });

@@ -11,3 +11,11 @@ export class Paginated<T> {
     readonly meta: PageMeta,
   ) {}
 }
+
+/** Return this from a cursor-paginated list; the envelope becomes `{ data: items, meta: { nextCursor } }`. */
+export class CursorPage<T> {
+  constructor(
+    readonly items: T[],
+    readonly nextCursor: string | null,
+  ) {}
+}

@@ -104,10 +104,17 @@ Auth column: **public**, **guest/cust** (guest cookie or customer token), **cust
 
 | Method | Path | Auth | Notes |
 |---|---|---|---|
-| POST | `/auth/staff/login` | public | Email + password; lockout; audited (success/failure) |
-| POST | `/auth/staff/password/forgot` / `reset` | public | Email link |
-| POST | `/auth/staff/accept-invite` | public | Set password from invite link |
-| GET | `/auth/staff/me` | staff | Profile + effective permissions |
+| POST | `/auth/staff/login` | public | Email + password → access, refresh and CSRF cookies + profile. Lockout (423 `ACCOUNT_LOCKED`); one generic 401 `INVALID_CREDENTIALS` for every other failure; audited (`auth.login`, `auth.login_failed` with a reason, `auth.locked`) |
+| POST | `/auth/staff/refresh` | refresh cookie | Rotates the refresh token; a replayed token ends the session (`auth.refresh_reuse`) |
+| POST | `/auth/staff/logout` | refresh or access cookie | Ends this session only, clears cookies (`auth.logout`) |
+| GET | `/auth/staff/me` | staff | Profile + effective permissions (allowed while a password change is pending) |
+| POST | `/auth/staff/password/change` | staff | Current + new password; ends other sessions, re-issues this one; clears `password_change_required` |
+| POST | `/auth/staff/password/forgot` | public | 202 whatever the email (no account discovery); emails a 60-minute link |
+| POST | `/auth/staff/password/reset` | public | 204; token from the link fragment; ends every session |
+| POST | `/auth/staff/accept-invite` | public | 204; sets the password, `INVITED → ACTIVE` |
+
+Sign-in, forgot, reset and accept-invite share the `auth` rate limit
+(`AUTH_THROTTLE_LIMIT` per `AUTH_THROTTLE_TTL_SECONDS` per IP, 429 `RATE_LIMITED`).
 
 ## Admin (`/admin`)
 
@@ -121,19 +128,27 @@ Auth column: **public**, **guest/cust** (guest cookie or customer token), **cust
 ### Staff, roles, audit, settings
 | Method | Path | Auth |
 |---|---|---|
-| GET/POST | `/admin/staff` | SA |
-| PATCH | `/admin/staff/:id` (profile, roles) | SA |
-| POST | `/admin/staff/:id/deactivate` / `reactivate` / `reset-password` | SA |
-| GET/POST/PATCH/DELETE | `/admin/roles` | SA |
-| GET | `/admin/permissions` | SA |
-| GET | `/admin/audit-logs` (filters: actor, entity, action, date range; cursor) | SA |
-| GET | `/admin/audit-logs/:id` (diff) | SA |
-| GET | `/admin/audit-logs/export` (CSV stream) | SA |
-| GET | `/admin/settings` | staff (fields filtered by permission) |
-| PATCH | `/admin/settings/operational` | staff:`cod.rules` / `shipping.manage` |
-| PATCH | `/admin/settings/store` (brand, theme, analytics, order number, timers) | SA |
+| GET/POST | `/admin/staff` (list: `search`, `status`, `roleId`, `page`, `pageSize`; create = invite, emails a 72-hour link) | SA (`staff.manage`) |
+| GET/PATCH | `/admin/staff/:id` (profile, roles; `version` required) | SA (`staff.manage`) |
+| POST | `/admin/staff/:id/deactivate` / `reactivate` / `reset-password` (202: invite again, or reset link) | SA (`staff.manage`) |
+| GET/POST | `/admin/roles`, GET/PATCH/DELETE `/admin/roles/:id` (`version` required; DELETE takes `?version=`) | SA (`roles.manage`) |
+| GET | `/admin/permissions` (catalogue with group and `superAdminOnly`) | SA (`roles.manage` or `staff.manage`) |
+| GET | `/admin/audit-logs` (filters: `actorType`, `actorId`, `entityType`, `entityId`, `action`, `from`, `to`; `cursor`, `limit` ≤ 200) | SA (`audit.view`) |
+| GET | `/admin/audit-logs/:id` (before, after, diff, metadata; redacted) | SA (`audit.view`) |
+| GET | `/admin/audit-logs/export` (same filters; CSV stream, ≤ 100,000 rows else 400 `EXPORT_TOO_LARGE`; audited `audit.export`) | SA (`audit.export`) |
+| GET | `/admin/settings` (only the fields the caller may edit, plus `operationalFields` and `canEditStore`) | staff:`shipping.manage` / `cod.rules` / `settings.store` |
+| PATCH | `/admin/settings/operational` (per-field permission, see [04](04-permissions.md#built-in-phase-3)) | staff:`cod.rules` / `shipping.manage` |
+| PATCH | `/admin/settings/store` (brand, theme, analytics, order number, timers) | SA (`settings.store`) |
 | GET/PUT | `/admin/message-templates`, `/admin/message-templates/:id` + POST `/preview` | SA |
 | GET | `/admin/integrations/status` | SA |
+
+**Built in Phase 3.** Staff and role errors: `SELF_ACTION_FORBIDDEN` (403),
+`LAST_SUPER_ADMIN` (409), `ROLE_NOT_EDITABLE` (409: SUPER_ADMIN, or deleting a system
+role), `ROLE_IN_USE` (409), `PERMISSION_NOT_GRANTABLE` (400), `VERSION_CONFLICT` (409),
+`CONFLICT` (409: duplicate email or role code). The audit list uses keyset pagination on
+`(created_at, id)`: `meta.nextCursor` is opaque and `null` on the last page. The CSV
+export prints `created_at` in UTC and Asia/Karachi and prefixes cells starting with
+`= + - @` so spreadsheets don't run them.
 
 ### Catalog
 | Method | Path | Auth |

@@ -2,8 +2,11 @@ import { Module } from '@nestjs/common';
 import { SentryModule } from '@sentry/nestjs/setup';
 import { CoreModule } from './core/core.module';
 import { ThrottlingModule } from './core/throttling/throttling.module';
+import { AuditViewerModule } from './modules/audit/audit-viewer.module';
+import { AuthModule } from './modules/auth/auth.module';
 import { HealthModule } from './modules/health/health.module';
-import { SettingsModule } from './modules/settings/settings.module';
+import { SettingsHttpModule } from './modules/settings/settings-http.module';
+import { StaffAdminModule } from './modules/staff/staff-admin.module';
 
 /** Root module of the HTTP process. Domain modules are added phase by phase. */
 @Module({
@@ -12,7 +15,10 @@ import { SettingsModule } from './modules/settings/settings.module';
     CoreModule.forRoot('api'),
     ThrottlingModule,
     HealthModule,
-    SettingsModule,
+    SettingsHttpModule,
+    AuthModule,
+    StaffAdminModule,
+    AuditViewerModule,
   ],
 })
 export class AppModule {}

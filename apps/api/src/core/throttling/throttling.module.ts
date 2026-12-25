@@ -4,11 +4,13 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import type Redis from 'ioredis';
 import { AppConfig } from '../config/app-config.service';
 import { REDIS } from '../redis/redis.module';
+import { AUTH_RATE_LIMIT } from './auth-rate-limit.decorator';
 import { RedisThrottlerStorage } from './redis-throttler.storage';
 
 /**
- * Default per-IP limit for every route. Stricter per-phone/IP limits (OTP, login,
- * tracking lookups) are added with @Throttle() on those routes in later phases.
+ * Default per-IP limit for every route, plus the stricter `auth` limit on routes marked
+ * @AuthRateLimit() (sign-in, password reset, invites). Other strict limits (OTP,
+ * tracking lookups) use @Throttle() on their routes.
  */
 @Module({
   imports: [
@@ -20,6 +22,13 @@ import { RedisThrottlerStorage } from './redis-throttler.storage';
             name: 'default',
             ttl: config.get('THROTTLE_TTL_SECONDS') * 1000,
             limit: config.get('THROTTLE_LIMIT'),
+          },
+          {
+            name: 'auth',
+            ttl: config.get('AUTH_THROTTLE_TTL_SECONDS') * 1000,
+            limit: config.get('AUTH_THROTTLE_LIMIT'),
+            // Only routes marked @AuthRateLimit().
+            skipIf: (context) => !Reflect.getMetadata(AUTH_RATE_LIMIT, context.getHandler()),
           },
         ],
         storage: new RedisThrottlerStorage(redis),

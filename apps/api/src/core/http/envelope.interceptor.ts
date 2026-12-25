@@ -6,7 +6,7 @@ import {
   StreamableFile,
 } from '@nestjs/common';
 import { map, type Observable } from 'rxjs';
-import { Paginated } from './paginated';
+import { CursorPage, Paginated } from './paginated';
 
 /** Wraps successful responses: `{ data }`, or `{ data, meta }` for Paginated lists. */
 @Injectable()
@@ -17,6 +17,9 @@ export class EnvelopeInterceptor implements NestInterceptor {
       map((value: unknown) => {
         if (value instanceof StreamableFile) return value;
         if (value instanceof Paginated) return { data: value.items, meta: value.meta };
+        if (value instanceof CursorPage) {
+          return { data: value.items, meta: { nextCursor: value.nextCursor } };
+        }
         return { data: value ?? null };
       }),
     );

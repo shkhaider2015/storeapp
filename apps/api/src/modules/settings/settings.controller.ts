@@ -5,7 +5,7 @@ import { PublicSettingsDto } from './settings.dto';
 import { toPublicSettings } from './settings.mapper';
 import { SettingsService } from './settings.service';
 
-/** Public store configuration. Admin updates (PATCH /admin/settings/*) arrive with staff auth in Phase 3. */
+/** Public store configuration. Staff edit it through AdminSettingsController. */
 @ApiTags('store')
 @Controller('store')
 export class SettingsController {

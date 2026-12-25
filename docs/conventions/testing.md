@@ -42,8 +42,15 @@ Swagger documents the new endpoints; new reusable components have Storybook stor
 - `pnpm test:e2e` builds the API, then `test/support/global-setup.js` migrates the test
   database and flushes the test Redis DB. It refuses to run unless the database name ends
   in `_test`.
-- `createTestApp()` boots the real `AppModule` with `configureApp()`, plus test-only
-  routes in `test/support/e2e-test.controller.ts`.
+- `createTestApp(config?)` boots the real `AppModule` with `configureApp()`, plus
+  test-only routes in `test/support/e2e-test.controller.ts`; `config` overrides env values
+  for one suite (e.g. a low `AUTH_THROTTLE_LIMIT`).
+- The global setup also clears staff, roles and link tokens and re-runs the seeds, so every
+  run starts from the seeded permissions, system roles and SUPER_ADMIN.
+- Staff helpers live in `test/support/staff.ts`: `createStaff` / `createRole` (SQL
+  fixtures, so they write no audit entries), `signIn` → a `StaffSession` that keeps the
+  cookies and sends the CSRF header, `lastStaffEmail` (the queued email job, to follow
+  invite and reset links) and `auditEntries`. Use a fresh staff user per test.
 - External services are never called. Sentry tests use a capturing transport.
 
 ## Fixtures and data
