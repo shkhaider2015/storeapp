@@ -75,7 +75,7 @@ apps/api/
 │  │  ├─ media/                    images: upload, records, renditions, purge, sweep
 │  │  ├─ storage/
 │  │  │  └─ providers/  s3/ (SeaweedFS in dev), mock/; storage-service.interface.ts above
-│  │  ├─ inventory/
+│  │  ├─ inventory/                InventoryService (the only writer of stock), ledger check
 │  │  ├─ search/
 │  │  ├─ cart/
 │  │  ├─ pricing/
@@ -113,7 +113,8 @@ apps/api/
 │  ├─ database/
 │  │  ├─ data-source.ts             TypeORM CLI data source
 │  │  ├─ migrations/                timestamped, never edited after merge
-│  │  └─ seeds/                     superadmin, roles, cities, couriers, clothing, perfume
+│  │  └─ seeds/                     superadmin, roles, cities, couriers; demo/ (clothing,
+│  │                                perfume; its own command)
 │  └─ i18n/                         server-side message strings for SMS/email/PDF defaults
 ├─ test/                            API e2e (supertest) with a real Postgres/Redis
 ├─ Dockerfile
@@ -197,7 +198,7 @@ e2e/                                workspace package @storeapp/e2e
 ├─ global-setup.ts                  runs apps/api/test/support/global-setup.js (migrate,
 │                                   reseed the test DB) before the servers start
 └─ tests/
-   ├─ support.ts                    seeded SUPER_ADMIN login, theme cookie helper
+   ├─ support.ts                    seeded SUPER_ADMIN login, theme cookie, callApi()
    ├─ ssr-no-flicker.spec.ts        Phase 4: server HTML (JS off) = hydrated page,
    │                                light/dark × en/ur
    ├─ admin-staff.spec.ts           Phase 4: sign in, forced password change, staff,
@@ -205,6 +206,8 @@ e2e/                                workspace package @storeapp/e2e
    ├─ theme-switch.spec.ts          Phase 4
    ├─ catalog.spec.ts               Phase 5: clothing and perfume attributes, category
    │                                trees, inheritance, publishing, order and moves
+   ├─ images.spec.ts                Phase 6: upload through the page and the proxy
+   ├─ products.spec.ts              Phase 7: draft to published, variants, pictures, stock
    ├─ checkout-online.spec.ts       later: OTP + mock gateway: success, failure → retry, COD
    ├─ checkout-cod.spec.ts          later: OTP flow (mock SMS reads code from test endpoint)
    ├─ fulfillment.spec.ts           later: confirm → pick → verify → pack → handover

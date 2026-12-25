@@ -52,11 +52,12 @@ export async function inspectImage(file: Buffer, purpose: ImagePurpose): Promise
     throw unsupported('The image could not be read');
   }
   const { width, height } = size;
-  const { minLongSide } = IMAGE_PURPOSE_RULES[purpose];
-  if (Math.max(width, height) > ImageLimits.SIDE_MAX || Math.max(width, height) < minLongSide) {
+  const { minLongSide, minWidth } = IMAGE_PURPOSE_RULES[purpose];
+  const longSide = Math.max(width, height);
+  if (longSide > ImageLimits.SIDE_MAX || longSide < minLongSide || width < minWidth) {
     throw new DomainError(
       ErrorCode.IMAGE_DIMENSIONS_INVALID,
-      `The long side must be ${minLongSide} to ${ImageLimits.SIDE_MAX} pixels`,
+      `The long side must be ${minLongSide} to ${ImageLimits.SIDE_MAX} pixels and the width at least ${minWidth}`,
       HttpStatus.BAD_REQUEST,
       [{ field: 'file', message: `${width} x ${height}` }],
     );

@@ -81,3 +81,124 @@
   border: 1px solid $color-input-border;
   border-radius: $radius-sm;
 }
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-3;
+  align-items: center;
+  margin-block-end: $space-4;
+}
+
+.search.search {
+  inline-size: 100%;
+
+  @include from(md) {
+    inline-size: 20rem;
+  }
+}
+
+.select.select {
+  inline-size: 100%;
+
+  @include from(md) {
+    inline-size: 12rem;
+  }
+}
+
+.check.check {
+  min-block-size: $space-6;
+  align-items: center;
+}
+
+.editorForm {
+  max-inline-size: 60rem;
+}
+
+.backLink {
+  display: inline-block;
+  margin-block-end: $space-3;
+}
+
+.issues {
+  padding-inline-start: $space-4;
+  margin: 0;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2;
+  align-items: center;
+  margin-block-end: $space-3;
+}
+
+.triple {
+  display: grid;
+  gap: 0 $space-4;
+
+  @include from(md) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.axisValues {
+  display: flex;
+  gap: $space-2;
+}
+
+.fill {
+  display: grid;
+  gap: $space-2;
+  padding: $space-3;
+  margin-block: $space-4;
+  border: 1px solid $color-border;
+  border-radius: $radius-sm;
+
+  @include from(md) {
+    grid-template-columns: repeat(4, 1fr) auto;
+    align-items: end;
+  }
+}
+
+.fillTitle {
+  grid-column: 1 / -1;
+  font-weight: 600;
+}
+
+.cell.cell {
+  min-inline-size: 7rem;
+}
+
+.skuCell.skuCell {
+  min-inline-size: 14rem;
+}
+
+.cellError {
+  display: block;
+  color: $color-error;
+}
+
+.oldPrice {
+  color: $color-text-muted;
+}
+
+.gallery {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-4;
+  padding: 0;
+  margin-block: 0 $space-5;
+  list-style: none;
+}
+
+.galleryItem {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  align-items: center;
+}
+
+.formActions {
+  margin-block-start: $space-4;
+}

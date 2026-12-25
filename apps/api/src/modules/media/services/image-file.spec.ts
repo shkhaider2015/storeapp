@@ -57,6 +57,9 @@ describe('inspectImage', () => {
   it.each([
     [599, 400, ImagePurpose.CATALOG, false],
     [600, 100, ImagePurpose.CATALOG, true],
+    // Tall and narrow: no rendition wider than a thumbnail could be made of it.
+    [479, 1200, ImagePurpose.CATALOG, false],
+    [480, 1200, ImagePurpose.CATALOG, true],
     [100, 600, ImagePurpose.CATEGORY, true],
     [32, 32, ImagePurpose.BRAND, true],
     [6000, 10, ImagePurpose.CATALOG, true],

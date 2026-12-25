@@ -5,7 +5,8 @@ import { seedStoreSettings } from './store-settings.seed';
 
 /**
  * Base data every deployment needs. Idempotent: safe to run on every deploy; it inserts
- * what is missing and never overwrites edited data. Demo catalogs arrive later.
+ * what is missing and never overwrites edited data. The demo catalogs are
+ * separate (`pnpm db:seed:demo`).
  */
 export async function runSeeds(dataSource: DataSource): Promise<Record<string, boolean>> {
   const env = parseEnv();

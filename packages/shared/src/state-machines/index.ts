@@ -3,6 +3,7 @@ import { fulfillmentTaskMachine } from './fulfillment-task.machine';
 import { imageMachine } from './image.machine';
 import { orderMachine } from './order.machine';
 import { paymentAttemptMachine, paymentMachine } from './payment.machine';
+import { productMachine, variantMachine } from './product.machine';
 import { returnMachine } from './return.machine';
 import { reverseShipmentMachine, shipmentMachine } from './shipment.machine';
 import { staffUserMachine } from './staff-user.machine';
@@ -15,10 +16,12 @@ export {
   orderMachine,
   paymentAttemptMachine,
   paymentMachine,
+  productMachine,
   returnMachine,
   reverseShipmentMachine,
   shipmentMachine,
   staffUserMachine,
+  variantMachine,
 };
 
 /** All machines, for tests and for tooling that lists them. */
@@ -33,4 +36,6 @@ export const STATE_MACHINES = [
   staffUserMachine,
   categoryMachine,
   imageMachine,
+  productMachine,
+  variantMachine,
 ] as const;

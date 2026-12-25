@@ -4,7 +4,9 @@ import {
   ImageStatus,
   OrderStatus,
   PaymentStatus,
+  ProductStatus,
   StaffUserStatus,
+  VariantStatus,
 } from '../enums/statuses';
 import {
   availableTransitions,
@@ -13,8 +15,10 @@ import {
   imageMachine,
   orderMachine,
   paymentMachine,
+  productMachine,
   STATE_MACHINES,
   staffUserMachine,
+  variantMachine,
 } from './index';
 
 describe.each(STATE_MACHINES.map((m) => [m.name, m] as const))('%s machine', (_name, machine) => {
@@ -151,5 +155,25 @@ describe('image machine', () => {
     expect(findTransition(imageMachine, S.PENDING, 'FAIL')?.to).toBe(S.FAILED);
     expect(findTransition(imageMachine, S.PENDING, 'COMPLETE')).toBeUndefined();
     for (const t of imageMachine.transitions) expect(t.actors).toEqual([ActorType.JOB]);
+  });
+});
+
+describe('product machines', () => {
+  it('publishes, archives and restores products, by staff only', () => {
+    const S = ProductStatus;
+    expect(findTransition(productMachine, S.DRAFT, 'PUBLISH')?.to).toBe(S.PUBLISHED);
+    expect(findTransition(productMachine, S.PUBLISHED, 'UNPUBLISH')?.to).toBe(S.DRAFT);
+    expect(findTransition(productMachine, S.PUBLISHED, 'ARCHIVE')?.to).toBe(S.ARCHIVED);
+    expect(findTransition(productMachine, S.ARCHIVED, 'RESTORE')?.to).toBe(S.DRAFT);
+    // Back on sale only through DRAFT, where the publishing checks run.
+    expect(findTransition(productMachine, S.ARCHIVED, 'PUBLISH')).toBeUndefined();
+    for (const t of productMachine.transitions) expect(t.actors).toEqual([ActorType.STAFF]);
+  });
+
+  it('disables and enables variants, by staff only', () => {
+    const S = VariantStatus;
+    expect(findTransition(variantMachine, S.ACTIVE, 'DISABLE')?.to).toBe(S.DISABLED);
+    expect(findTransition(variantMachine, S.DISABLED, 'ENABLE')?.to).toBe(S.ACTIVE);
+    for (const t of variantMachine.transitions) expect(t.actors).toEqual([ActorType.STAFF]);
   });
 });

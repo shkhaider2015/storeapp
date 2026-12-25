@@ -45,3 +45,28 @@ export async function signInAsSuperAdmin(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Change password' }).click();
   await expect(welcome).toBeVisible();
 }
+
+/**
+ * Calls the API as the signed-in user, for records a test needs but does not test. Returns
+ * the `data` of the answer.
+ */
+export async function callApi<T>(
+  page: Page,
+  method: string,
+  path: string,
+  body?: object,
+): Promise<T> {
+  return page.evaluate(
+    async ([method, path, body]) => {
+      const csrf = /(?:^|; )sa_csrf=([^;]*)/.exec(document.cookie)?.[1] ?? '';
+      const response = await fetch(`/api/v1${path}`, {
+        method,
+        headers: { 'content-type': 'application/json', 'x-csrf-token': decodeURIComponent(csrf) },
+        body: body && JSON.stringify(body),
+      });
+      if (!response.ok) throw new Error(`${method} ${path}: ${await response.text()}`);
+      return ((await response.json()) as { data: T }).data;
+    },
+    [method, path, body] as const,
+  ) as Promise<T>;
+}

@@ -1,15 +1,10 @@
 import { type operations, type Schema } from '@storeapp/api-client';
-import { baseApi, type Envelope } from '@/lib/api/base-api';
+import { baseApi, type Envelope, type PageMeta } from '@/lib/api/base-api';
 
 export type StaffUser = Schema<'StaffUserDto'>;
 export type StaffListQuery = NonNullable<
   operations['AdminStaffController_list']['parameters']['query']
 >;
-export interface PageMeta {
-  page: number;
-  pageSize: number;
-  total: number;
-}
 export interface StaffPage {
   items: StaffUser[];
   meta: PageMeta;

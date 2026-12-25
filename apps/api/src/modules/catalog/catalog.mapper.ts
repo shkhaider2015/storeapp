@@ -4,6 +4,7 @@ import {
   type CategoryAttributeDto,
   type CategoryAttributesDto,
 } from './dto/category.dto';
+import { type ProductDto } from './dto/product.dto';
 import { type AttributeValue } from './entities/attribute-value.entity';
 import { type Attribute } from './entities/attribute.entity';
 import { type AttributeView } from './services/attributes.service';
@@ -11,6 +12,11 @@ import {
   type AssignmentView,
   type CategoryAttributesView,
 } from './services/category-attributes.service';
+import { type ProductView } from './services/product-view';
+
+export function toProductDto(product: ProductView): ProductDto {
+  return { ...product, axes: product.axes.map(toAssignedAttribute) };
+}
 
 function toAssignedAttribute(a: Attribute): AssignedAttributeDto {
   return {

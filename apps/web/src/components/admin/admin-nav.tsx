@@ -2,8 +2,10 @@ import {
   ApartmentOutlined,
   AuditOutlined,
   HomeOutlined,
+  InboxOutlined,
   SafetyCertificateOutlined,
   SettingOutlined,
+  ShoppingOutlined,
   TagsOutlined,
   TeamOutlined,
 } from '@ant-design/icons';
@@ -11,7 +13,15 @@ import { Permission } from '@storeapp/shared';
 import { type ReactNode } from 'react';
 
 export type AdminSection =
-  'home' | 'categories' | 'attributes' | 'staff' | 'roles' | 'settings' | 'auditLogs';
+  | 'home'
+  | 'products'
+  | 'inventory'
+  | 'categories'
+  | 'attributes'
+  | 'staff'
+  | 'roles'
+  | 'settings'
+  | 'auditLogs';
 
 export interface AdminNavItem {
   key: AdminSection;
@@ -27,6 +37,18 @@ const P = Permission;
 /** The admin menu. Later phases add their sections here. */
 export const ADMIN_NAV: readonly AdminNavItem[] = [
   { key: 'home', href: '/admin', icon: <HomeOutlined /> },
+  {
+    key: 'products',
+    href: '/admin/catalog/products',
+    icon: <ShoppingOutlined />,
+    any: [P.CATALOG_VIEW],
+  },
+  {
+    key: 'inventory',
+    href: '/admin/inventory',
+    icon: <InboxOutlined />,
+    any: [P.INVENTORY_VIEW],
+  },
   {
     key: 'categories',
     href: '/admin/catalog/categories',

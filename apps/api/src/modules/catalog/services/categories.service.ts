@@ -195,6 +195,7 @@ export class CategoriesService {
         [oldPath, category.path, depth - oldDepth],
       );
       await this.categoryAttributes.assertRolesConsistent(manager, category.path);
+      await this.categoryAttributes.assertProductsKeepAttributes(manager, category.path);
       return this.view(manager, id);
     });
   }
@@ -239,6 +240,12 @@ export class CategoriesService {
         throw DomainError.conflict(
           ErrorCode.CATEGORY_HAS_CHILDREN,
           'Move or delete the subcategories first',
+        );
+      }
+      if (await this.hasProducts(manager, id)) {
+        throw DomainError.conflict(
+          ErrorCode.CATEGORY_HAS_PRODUCTS,
+          'Move the products in this category first',
         );
       }
       // Assignments go too, so the attributes no longer count as in use.
@@ -298,6 +305,19 @@ export class CategoriesService {
       ...(exceptId && { id: Not(exceptId) }),
     });
     if (taken) throw takenField('slug', 'Another category uses this slug');
+  }
+
+  private async hasProducts(manager: EntityManager, id: string): Promise<boolean> {
+    const [{ found }] = (await manager.query(
+      `SELECT EXISTS (
+         SELECT 1 FROM products p
+          WHERE p.deleted_at IS NULL
+            AND (p.primary_category_id = $1
+                 OR EXISTS (SELECT 1 FROM product_categories c
+                             WHERE c.product_id = p.id AND c.category_id = $1))) AS found`,
+      [id],
+    )) as [{ found: boolean }];
+    return found;
   }
 
   private async nextSortOrder(manager: EntityManager, parentId: string | null): Promise<number> {

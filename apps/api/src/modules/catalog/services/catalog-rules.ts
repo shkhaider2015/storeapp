@@ -12,6 +12,14 @@ export async function lockCatalogStructure(manager: EntityManager): Promise<void
   await manager.query(`SELECT pg_advisory_xact_lock(hashtext('catalog_structure'))`);
 }
 
+/**
+ * Taken by product changes that depend on the structure (a product's attributes come from
+ * its category). They run side by side, but not while the structure changes.
+ */
+export async function lockCatalogStructureShared(manager: EntityManager): Promise<void> {
+  await manager.query(`SELECT pg_advisory_xact_lock_shared(hashtext('catalog_structure'))`);
+}
+
 /** A 409 for a value that must be unique (slug, code). */
 export function takenField(field: string, message: string): DomainError {
   return DomainError.conflict(ErrorCode.CONFLICT, message, [{ field, rules: ['unique'], message }]);

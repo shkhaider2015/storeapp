@@ -69,6 +69,14 @@ in [i18n-and-theming.md](i18n-and-theming.md).
 - Server validation errors map back onto fields from `error.details` with
   `serverFieldErrors()` (`forms/server-errors.ts`), which translates the class-validator
   rule name (`isEmail` → `validation.email`), never the server's text.
+- Amounts and numbers use `MoneyField` (rupees as typed; send `parseRupeeInput()`) and
+  `NumberField` (null while empty) from `components/admin/number-fields.tsx`.
+- A form that shows data without the permission to change it: `<FormikForm disabled>`.
+- A page whose sections save on their own (the product editor) gives each form
+  `enableReinitialize`, so newer data that arrives with another save replaces the form's
+  values instead of being overwritten by them.
+- Requests with an `Idempotency-Key` keep the key while the same change is sent again
+  (`lib/idempotency-key.ts`, `adjust-stock-modal.tsx`).
 - Bilingual admin forms use `BilingualField` (EN and UR side by side, UR input `dir="rtl"`
   in the Urdu font). Show records with `localName()` (`features/catalog/localized.ts`),
   which falls back to English while the Urdu is missing.

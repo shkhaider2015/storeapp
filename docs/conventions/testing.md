@@ -51,6 +51,9 @@ Swagger documents the new endpoints; new reusable components have Storybook stor
   fixtures, so they write no audit entries), `signIn` → a `StaffSession` that keeps the
   cookies and sends the CSRF header, `lastStaffEmail` (the queued email job, to follow
   invite and reset links) and `auditEntries`. Use a fresh staff user per test.
+- Catalog helpers live in `test/support/catalog.ts` (`assignAttributes`,
+  `createSimpleProduct`, `createImage`, …). They go through the API where that is cheap, so
+  the records are valid.
 - External services are never called. Sentry tests use a capturing transport.
 
 ## Browser e2e harness (e2e/)
@@ -70,7 +73,8 @@ Swagger documents the new endpoints; new reusable components have Storybook stor
 
 - Use the seed scripts plus small factories for test data; no shared mutable fixtures.
 - Playwright signs in as the seeded SUPER_ADMIN (`signInAsSuperAdmin()` in
-  `e2e/tests/support.ts`); per-role staff
+  `e2e/tests/support.ts`) and creates records a test needs but does not test with
+  `callApi()`; per-role staff
   logins and the test-only mock endpoints (last OTP, gateway result, courier events) come
   with the phases that need them.
 
@@ -85,6 +89,6 @@ Swagger documents the new endpoints; new reusable components have Storybook stor
 ## CI
 
 Pipeline order: lint → type-check → unit → build → migration check (empty DB and previous
-release schema) → API e2e → Playwright e2e. Also checks that generated API types are not
+release schema) → seeds and demo seed, twice each → API e2e → Playwright e2e. Also checks that generated API types are not
 stale (`pnpm api-client:generate` + `git diff --exit-code`), that Storybook builds, and
 that `en.json` / `ur.json` keys match (a web unit test).

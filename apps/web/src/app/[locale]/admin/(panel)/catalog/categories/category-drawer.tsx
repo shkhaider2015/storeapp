@@ -22,7 +22,12 @@ import {
 } from '@/features/catalog/catalog-api';
 import { localName } from '@/features/catalog/localized';
 import { type Image } from '@/features/media/images-api';
-import { type CategoryFormValues, categorySchema, RETURNABLE_CHOICES } from '@/forms/catalog';
+import {
+  type CategoryFormValues,
+  categorySchema,
+  RETURNABLE_CHOICES,
+  returnableChoice,
+} from '@/forms/catalog';
 import { serverFieldErrors } from '@/forms/server-errors';
 import { isApiError } from '@/lib/api/api-error';
 import styles from '../catalog.module.scss';
@@ -223,9 +228,4 @@ function CategoryForm({ category, parent, onDone }: CategoryDrawerTarget & { onD
       </Space>
     </FormikForm>
   );
-}
-
-function returnableChoice(value: boolean | null): CategoryFormValues['returnable'] {
-  if (value === null) return 'inherit';
-  return value ? 'yes' : 'no';
 }

@@ -105,7 +105,8 @@ email), and optionally Bull Board for queue inspection.
 - **Concurrency**: mutable aggregates (orders, variants, settings) carry a `version`
   column; admin edits send `If-Match`/`version` and get `409 VERSION_CONFLICT` if stale.
 - **Idempotency**: checkout `POST /store/checkout/orders` requires an `Idempotency-Key`
-  header (stored in Redis 24 h) so a double-click never creates two orders. Webhooks are
+  header (stored in Redis 24 h) so a double-click never creates two orders. So does
+  `POST /admin/inventory/adjustments`. Keys are kept apart per staff user. Webhooks are
   idempotent by provider event ID.
 - Swagger: every controller has `@ApiTags`, every DTO is documented, auth schemes
   (`staff-jwt`, `customer-jwt`), and standard error responses are declared via a shared

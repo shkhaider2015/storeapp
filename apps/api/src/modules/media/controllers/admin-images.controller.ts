@@ -4,6 +4,7 @@ import {
   Get,
   Param,
   ParseUUIDPipe,
+  Patch,
   Post,
   UploadedFile,
   UseInterceptors,
@@ -18,7 +19,7 @@ import {
   ApiEnvelopeResponse,
   ApiErrorResponses,
 } from '../../../core/swagger/api-responses.decorator';
-import { ImageDto, UploadImageDto, UploadImageFormDto } from '../dto/image.dto';
+import { ImageDto, UpdateImageDto, UploadImageDto, UploadImageFormDto } from '../dto/image.dto';
 import { ImagesService } from '../services/images.service';
 
 @ApiTags('admin: images')
@@ -64,5 +65,25 @@ export class AdminImagesController {
   @ApiErrorResponses(400, 401, 403, 404)
   get(@Param('id', ParseUUIDPipe) id: string): Promise<ImageDto> {
     return this.images.get(id);
+  }
+
+  @Patch('images/:id')
+  @RequireAnyPermission(
+    Permission.CATALOG_MANAGE,
+    Permission.CONTENT_MANAGE,
+    Permission.SETTINGS_STORE,
+  )
+  @ApiOperation({
+    summary: 'Edit the alt text',
+    description: 'Needs the permission that uploads this kind of image.',
+  })
+  @ApiEnvelopeResponse(ImageDto)
+  @ApiErrorResponses(400, 401, 403, 404)
+  update(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: UpdateImageDto,
+    @CurrentStaff() actor: AuthenticatedStaff,
+  ): Promise<ImageDto> {
+    return this.images.updateAlt(id, body, actor);
   }
 }

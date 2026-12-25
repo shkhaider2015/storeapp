@@ -14,10 +14,13 @@ export function FormikForm<V>({
   formik,
   children,
   className,
+  disabled,
 }: {
   formik: FormikProps<V>;
   children: ReactNode;
   className?: string;
+  /** Shows the values only, e.g. without the permission to change them. */
+  disabled?: boolean;
 }) {
   const id = useId();
   return (
@@ -28,7 +31,7 @@ export function FormikForm<V>({
         noValidate
         className={className}
       >
-        <Form layout="vertical" component={false}>
+        <Form layout="vertical" component={false} disabled={disabled}>
           {children}
         </Form>
       </form>

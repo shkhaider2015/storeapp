@@ -19,6 +19,7 @@ export function BilingualField<V>({
   name,
   label,
   required = false,
+  urduOptional = false,
   multiline = false,
   onEnglishChange,
 }: {
@@ -28,6 +29,8 @@ export function BilingualField<V>({
   label: string;
   /** English must be filled, and Urdu before publishing. */
   required?: boolean;
+  /** The Urdu is never needed, so its absence is not pointed out. */
+  urduOptional?: boolean;
   multiline?: boolean;
   /** E.g. to suggest a slug or code from the English text. */
   onEnglishChange?: (text: string) => void;
@@ -36,7 +39,7 @@ export function BilingualField<V>({
   const tLocale = useTranslations('common.locale.name');
   const text = (locale: Locale) =>
     ((getIn(formik.values, `${name}${SUFFIX[locale]}`) as string | null | undefined) ?? '').trim();
-  const missingUrdu = text('en') !== '' && text('ur') === '';
+  const missingUrdu = !urduOptional && text('en') !== '' && text('ur') === '';
 
   return (
     <div className={styles.pair}>

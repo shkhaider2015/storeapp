@@ -72,8 +72,8 @@ jobs:
           cp .env.example .env
           cp apps/api/.env.example apps/api/.env
 
-      - name: Start Postgres and Redis
-        run: docker compose -f docker/docker-compose.yml --env-file .env up -d --wait postgres redis
+      - name: Start Postgres, Redis and file storage
+        run: docker compose -f docker/docker-compose.yml --env-file .env up -d --wait postgres redis storage
 
       - name: Check database roles
         run: |
@@ -102,6 +102,11 @@ jobs:
         run: |
           pnpm --filter @storeapp/api db:seed
           pnpm --filter @storeapp/api db:seed | grep -q 'already present'
+
+      - name: Demo catalogs load and are idempotent
+        run: |
+          pnpm --filter @storeapp/api db:seed:demo
+          pnpm --filter @storeapp/api db:seed:demo | grep -q 'products: already present'
 
       - name: API e2e tests
         run: pnpm --filter @storeapp/api test:e2e

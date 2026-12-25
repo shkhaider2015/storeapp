@@ -1,3 +1,6 @@
+import { type Locale } from '@storeapp/shared';
+import { localName } from './localized';
+
 /** The parts of a category the tree helpers need. */
 interface Node {
   id: string;
@@ -47,4 +50,31 @@ export function siblingOrder(
 ): string[] | null {
   const siblings = categories.filter((c) => c.parentId === category.parentId).map((c) => c.id);
   return shifted(siblings, siblings.indexOf(category.id), by);
+}
+
+export interface CategoryOption extends Node {
+  value: string;
+  title: string;
+  disabled: boolean;
+}
+
+/**
+ * Categories for a TreeSelect. With `leavesOnly` those with subcategories can be opened
+ * but not chosen.
+ */
+export function categoryOptions(
+  categories: readonly (Node & { nameEn: string; nameUr: string | null })[],
+  locale: Locale,
+  { leavesOnly = false, excludeId }: { leavesOnly?: boolean; excludeId?: string } = {},
+): TreeNode<CategoryOption>[] {
+  const parents = new Set(categories.map((c) => c.parentId));
+  return toTree(
+    categories.map((c) => ({
+      id: c.id,
+      parentId: c.parentId,
+      value: c.id,
+      title: localName(c, locale),
+      disabled: c.id === excludeId || (leavesOnly && parents.has(c.id)),
+    })),
+  );
 }

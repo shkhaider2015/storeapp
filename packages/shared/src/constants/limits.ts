@@ -46,6 +46,28 @@ export const CatalogLimits = {
   SORT_ORDER_MAX: 10_000,
 } as const;
 
+/** Products and variants (docs/02-data-model.md §4). Money values are paisa. */
+export const ProductLimits = {
+  NAME_MAX: 200,
+  SHORT_DESCRIPTION_MAX: 300,
+  DESCRIPTION_MAX: 10_000,
+  /** Listing categories besides the primary one. */
+  EXTRA_CATEGORIES_MAX: 10,
+  AXES_MAX: 3,
+  /** Combinations previewed or created at once, and variants of one product. */
+  VARIANTS_MAX: 200,
+  SKU_MAX: 64,
+  /** Rs 100 million. */
+  PRICE_MAX: 10_000_000_000,
+  WEIGHT_GRAMS_MAX: 100_000,
+  IMAGES_MAX: 20,
+  VARIANT_IMAGES_MAX: 10,
+  SPECIFICATIONS_MAX: 100,
+  /** Values of one specification, e.g. several fragrance notes. */
+  SPECIFICATION_VALUES_MAX: 20,
+  SPECIFICATION_TEXT_MAX: 500,
+} as const;
+
 /** Store settings (`PATCH /admin/settings/*`). Money values are paisa. */
 export const SettingsLimits = {
   BRAND_NAME_MAX: 120,
