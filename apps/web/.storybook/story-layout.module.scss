@@ -1,0 +1,23 @@
+// Layout helpers for stories only (rows and grids of examples).
+@use 'tokens' as *;
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-3;
+  align-items: center;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: $space-4;
+}
+
+.narrow {
+  max-inline-size: 24rem;
+}
+
+.wide {
+  max-inline-size: 48rem;
+}

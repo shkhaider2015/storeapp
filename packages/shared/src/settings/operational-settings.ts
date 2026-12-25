@@ -1,3 +1,4 @@
+import { OrderStatus } from '../enums/statuses';
 import { Permission } from '../permissions/permissions';
 
 const { SHIPPING_MANAGE, COD_RULES } = Permission;
@@ -35,4 +36,27 @@ export function editableOperationalSettings(
   return OPERATIONAL_SETTING_FIELDS.filter((field) =>
     OPERATIONAL_SETTING_PERMISSIONS[field].some((p) => held.has(p)),
   );
+}
+
+/**
+ * Order statuses that may have an SLA in `stageSlaMinutes` (minutes an order may stay
+ * there before the dashboard shows it as stuck): the stages staff act on.
+ */
+export const SLA_ORDER_STATUSES = [
+  OrderStatus.PENDING_CONFIRMATION,
+  OrderStatus.CONFIRMED,
+  OrderStatus.PICKING,
+  OrderStatus.PICKED,
+  OrderStatus.VERIFYING,
+  OrderStatus.VERIFIED,
+  OrderStatus.PACKING,
+  OrderStatus.READY_FOR_COURIER,
+  OrderStatus.DELIVERY_FAILED,
+  OrderStatus.ON_HOLD,
+] as const satisfies readonly OrderStatus[];
+
+export type SlaOrderStatus = (typeof SLA_ORDER_STATUSES)[number];
+
+export function isSlaOrderStatus(value: string): value is SlaOrderStatus {
+  return (SLA_ORDER_STATUSES as readonly string[]).includes(value);
 }

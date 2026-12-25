@@ -1,0 +1,31 @@
+@use 'tokens' as *;
+
+// Keyboard focus that is always visible (3 px, ≥ 3:1 against the surface).
+@mixin focus-ring {
+  &:focus-visible {
+    outline: 3px solid var(--sa-link);
+    outline-offset: 2px;
+  }
+}
+
+@mixin visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// Directional icons (chevrons, arrows) point the other way in RTL.
+@mixin mirror-in-rtl {
+  [dir='rtl'] & {
+    transform: scaleX(-1);
+  }
+}
+
+@mixin reduced-motion {
+  @media (prefers-reduced-motion: reduce) {
+    @content;
+  }
+}

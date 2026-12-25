@@ -10,8 +10,13 @@ in [i18n-and-theming.md](i18n-and-theming.md).
 - App Router with a `[locale]` segment (`/en`, `/ur`).
 - `app/[locale]/(store)/` is the customer-facing storefront (Claymorphism).
 - `app/[locale]/admin/` is the protected staff area (plain Ant Design, no analytics,
-  never cached).
-- `middleware.ts` handles locale routing and redirects unauthenticated admin requests.
+  never cached): `(auth)/` for the signed-out pages, `(panel)/` for everything behind
+  `AdminShell`.
+- `proxy.ts` (Next 16's name for middleware) forwards `/api/v1/*` to the API, does locale
+  routing and redirects admin requests without a session cookie to sign-in. After sign-in,
+  only `safeAdminNext()` may turn `?next=` into a destination (no open redirects).
+- Run `next typegen` before `tsc` (the `typecheck` script does): `PageProps`,
+  `LayoutProps` and typed routes come from it.
 
 ## Rendering
 
@@ -34,10 +39,17 @@ in [i18n-and-theming.md](i18n-and-theming.md).
   data into slices.
 - The Redux store is created per request (`makeStore()` in a client `StoreProvider`);
   never a module-level singleton.
-- API types come from `packages/api-client` (generated). Don't hand-write API response
-  types.
-- Show API error messages by translating the error `code` (`errors.<CODE>`), not the
-  server's message text.
+- API types come from `packages/api-client` (generated; `Schema<'StaffDto'>`). Don't
+  hand-write API response types. After changing a DTO, run `pnpm api-client:generate`
+  and commit the result (CI fails when it's stale).
+- Every endpoint goes through `baseApi` (`lib/api/base-api.ts`), whose base query
+  (`lib/api/base-query.ts`) calls `/api/v1` same-origin, adds the CSRF header, refreshes
+  once on 401 and retries, dispatches `sessionEnded` when the session is gone, and turns
+  every failure into an `ApiError` `{ status, code, details, requestId }`. Responses keep
+  the envelope; endpoints unwrap `data` in `transformResponse`.
+- Show API error messages by translating the error `code` (`errors.<CODE>`, via
+  `useErrorText()` / `ApiErrorAlert`), never the server's message text. Show the
+  `requestId` so staff can quote it.
 
 ## Prices and totals
 
@@ -48,9 +60,15 @@ in [i18n-and-theming.md](i18n-and-theming.md).
 
 ## Forms
 
-- Formik + Yup for every form. Yup schemas live in `forms/` and import limits and regexes
-  from `packages/shared`.
-- Server validation errors map back onto fields from `error.details`.
+- Formik + Yup for every form. Yup schemas live in `forms/` as factories that take the
+  `validation` translator (`loginSchema(t)`) and import limits and regexes from
+  `packages/shared`.
+- Admin forms use `FormikForm` + `FormField` (`components/admin/formik-form.tsx`): Formik
+  owns values and validation, Ant Design only lays out labels and errors. `FormField`
+  passes `{ id, status, aria-invalid }` to the control.
+- Server validation errors map back onto fields from `error.details` with
+  `serverFieldErrors()` (`forms/server-errors.ts`), which translates the class-validator
+  rule name (`isEmail` → `validation.email`), never the server's text.
 - Bilingual admin forms use `BilingualField` (EN and UR side by side, UR input `dir="rtl"`
   in the Urdu font).
 
@@ -67,7 +85,14 @@ in [i18n-and-theming.md](i18n-and-theming.md).
 - Reusable components live in `components/{clay,store,admin,common}` and each one has a
   Storybook story covering light/dark × LTR/RTL (and en/ur where it shows text).
 - `components/clay` may only be used from `(store)` routes and store components.
-- Component styles in a co-located `*.module.scss`.
+- Component styles in a co-located `*.module.scss`. To override a property Ant Design
+  sets on its own class, double the class (`.search.search`): same specificity, and AntD's
+  CSS may load later.
+- Stories use Storybook's CSF Next API: `import preview from '…/.storybook/preview'`,
+  `const meta = preview.meta({ component, … })`, `export const X = meta.story({ … })`.
+  The toolbar sets theme, locale and direction; set `parameters: { surface: 'admin' }` for
+  admin components. Take story text from the messages (`useTranslations`), not literals.
+  `pnpm --filter @storeapp/web storybook` (port 6006); CI runs `build-storybook`.
 
 ## Images
 
@@ -82,6 +107,7 @@ in [i18n-and-theming.md](i18n-and-theming.md).
 
 ## Errors
 
-- Sentry is set up in `sentry.*.config.ts` with PII scrubbing; don't add another error
-  reporter.
+- Sentry is set up in `instrumentation.ts` / `instrumentation-client.ts` with the
+  scrubbers in `lib/sentry/` (no cookies, no request bodies for sign-in and checkout,
+  secrets and PII masked); don't add another error reporter.
 - Use route `error.tsx` / `not-found.tsx` boundaries with translated copy.

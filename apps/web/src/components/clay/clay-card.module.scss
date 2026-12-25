@@ -1,0 +1,24 @@
+@use 'tokens' as *;
+@use 'clay' as *;
+
+.card {
+  @include clay-surface(1);
+
+  padding: $space-5;
+}
+
+.elevation2 {
+  box-shadow: var(--sa-clay-shadow-2);
+}
+
+.tint-primary {
+  background: var(--sa-clay-tint-primary);
+}
+
+.tint-accent {
+  background: var(--sa-clay-tint-accent);
+}
+
+.tint-success {
+  background: var(--sa-clay-tint-success);
+}

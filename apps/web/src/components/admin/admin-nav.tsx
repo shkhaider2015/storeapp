@@ -1,0 +1,50 @@
+import {
+  AuditOutlined,
+  HomeOutlined,
+  SafetyCertificateOutlined,
+  SettingOutlined,
+  TeamOutlined,
+} from '@ant-design/icons';
+import { Permission } from '@storeapp/shared';
+import { type ReactNode } from 'react';
+
+export type AdminSection = 'home' | 'staff' | 'roles' | 'settings' | 'auditLogs';
+
+export interface AdminNavItem {
+  key: AdminSection;
+  /** Path without the locale prefix. */
+  href: string;
+  icon: ReactNode;
+  /** Shown with any of these; none = every signed-in staff user. */
+  any?: readonly Permission[];
+}
+
+const P = Permission;
+
+/** The admin menu. Later phases add their sections here. */
+export const ADMIN_NAV: readonly AdminNavItem[] = [
+  { key: 'home', href: '/admin', icon: <HomeOutlined /> },
+  { key: 'staff', href: '/admin/staff', icon: <TeamOutlined />, any: [P.STAFF_MANAGE] },
+  {
+    key: 'roles',
+    href: '/admin/roles',
+    icon: <SafetyCertificateOutlined />,
+    any: [P.ROLES_MANAGE],
+  },
+  {
+    key: 'settings',
+    href: '/admin/settings',
+    icon: <SettingOutlined />,
+    any: [P.SHIPPING_MANAGE, P.COD_RULES, P.SETTINGS_STORE],
+  },
+  { key: 'auditLogs', href: '/admin/audit-logs', icon: <AuditOutlined />, any: [P.AUDIT_VIEW] },
+];
+
+/** The menu entry for a path without the locale (`/admin/staff/…` → staff). */
+export function activeSection(path: string): AdminSection | undefined {
+  const match = [...ADMIN_NAV]
+    .filter((item) => item.href !== '/admin')
+    .find((item) => path === item.href || path.startsWith(`${item.href}/`));
+  if (match) return match.key;
+  return path === '/admin' ? 'home' : undefined;
+}

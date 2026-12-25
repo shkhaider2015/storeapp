@@ -1,7 +1,19 @@
 packages:
   - apps/*
   - packages/*
+  - e2e
 allowBuilds:
   '@parcel/watcher': false
   '@scarf/scarf': false
+  # Comes with next-intl's message extractor (unused); its prebuilt binary is an
+  # optional dependency, so the install script isn't needed.
+  '@swc/core': false
+  # Prebuilt binary comes as an optional dependency; the script only verifies it.
+  esbuild: false
   msgpackr-extract: false
+overrides:
+  # openapi-typescript declares a TypeScript ^5 peer; it generates correct types with 6.
+  'openapi-typescript>typescript:peer': '^5 || ^6'
+permissions:
+  '@reduxjs/toolkit':
+    skills: false

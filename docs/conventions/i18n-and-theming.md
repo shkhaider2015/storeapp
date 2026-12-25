@@ -45,18 +45,22 @@ Design background: [10-theme-i18n-ui.md](../10-theme-i18n-ui.md).
 
 ## Typography
 
-- Fonts load with `next/font` and are exposed as `--sa-font-heading` / `--sa-font-body`
-  and AntD `fontFamily`. Never name a font in a component.
+- Fonts load with `next/font` (`theme/fonts.ts`) and are exposed as `--sa-font-heading`
+  / `--sa-font-body` (switched to `--sa-font-urdu` under `[lang="ur"]`), `--sa-font-latin`
+  (never switched; for a short Urdu label on English pages, so they don't download
+  Nastaliq), `--sa-font-mono` and AntD `fontFamily`. Never name a font in a component.
 - English: Poppins (500/600/700) for headings, Nunito (400/600/700) for body and UI.
 - Urdu: **Noto Nastaliq Urdu everywhere** (400/700). Under `[lang="ur"]` and on RTL Urdu
   inputs: line-height ≥ 1.9, control height 44, taller table rows, no clipping of
-  descenders. New text components need a "Nastaliq stress" story.
+  descenders. New text components go into the `Foundations/Nastaliq stress` story.
+  Latin text inside Urdu renders in Nunito (see doc 10 §3 for why the order matters).
 
 ## Translations
 
 - Library: `next-intl`. Messages in `apps/web/src/i18n/messages/{en,ur}.json`, namespaced
-  by feature. Add every new key to **both** files in the same change (CI fails on
-  mismatched keys).
+  by feature. Add every new key to **both** files in the same change, with the same ICU
+  arguments (`src/i18n/messages.spec.ts` fails otherwise). Keys are typed: a key that
+  isn't in `en.json` doesn't compile.
 - No literal UI strings in components, including `aria-label`, placeholders, titles and
   toasts.
 - API error codes are translated under `errors.<CODE>`.
@@ -69,7 +73,8 @@ Design background: [10-theme-i18n-ui.md](../10-theme-i18n-ui.md).
 - Money format: en `Rs 1,250`, ur `1,250 روپے`, always through `formatMoney()`.
 - Dates: Gregorian, Asia/Karachi, dayjs `ur` locale for month names on Urdu pages.
 - Wrap SKUs, phone numbers, order numbers, prices and URLs inside Urdu text in
-  `<bdi dir="ltr">`.
+  `<bdi dir="ltr">`. Inside a translation string, use `\u2066…\u2069` (left-to-right
+  isolate) around examples like `+923001234567` and `https://`.
 
 ## URLs and SEO
 

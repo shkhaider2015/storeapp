@@ -98,6 +98,34 @@ describe('Admin settings permissions (e2e)', () => {
     expect(stale.body.error.code).toBe(ErrorCode.VERSION_CONFLICT);
   });
 
+  it('accepts stage SLA minutes only for order statuses that have a stage timer', async () => {
+    for (const stageSlaMinutes of [
+      { DELIVERED: 60 }, // a final status has no SLA
+      { NOT_A_STATUS: 60 },
+      { PICKING: 0 },
+      { PICKING: 1.5 },
+      { PICKING: null },
+    ]) {
+      const res = await admin
+        .patch('/admin/settings/operational', { version: await version(), stageSlaMinutes })
+        .expect(400);
+      expect(res.body.error.code).toBe(ErrorCode.VALIDATION_FAILED);
+      expect(res.body.error.details).toEqual([
+        expect.objectContaining({ field: 'stageSlaMinutes', rules: ['isStageSlaMinutes'] }),
+      ]);
+    }
+
+    const before = (await admin.get('/admin/settings').expect(200)).body.data;
+    const minutes = before.stageSlaMinutes?.PICKING === 45 ? 50 : 45;
+    const saved = await admin
+      .patch('/admin/settings/operational', {
+        version: before.version,
+        stageSlaMinutes: { ...before.stageSlaMinutes, PICKING: minutes },
+      })
+      .expect(200);
+    expect(saved.body.data.settings.stageSlaMinutes).toMatchObject({ PICKING: minutes });
+  });
+
   it('keeps store fields for SUPER_ADMIN', async () => {
     const forbidden = await admin
       .patch('/admin/settings/store', { version: await version(), brandNameEn: 'Hijack' })

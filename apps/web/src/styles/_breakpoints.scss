@@ -1,0 +1,15 @@
+@use 'sass:map';
+
+// Mobile-first breakpoints (docs/conventions/i18n-and-theming.md).
+$breakpoints: (
+  sm: 480px,
+  md: 768px,
+  lg: 1024px,
+  xl: 1280px,
+);
+
+@mixin from($name) {
+  @media (min-width: map.get($breakpoints, $name)) {
+    @content;
+  }
+}

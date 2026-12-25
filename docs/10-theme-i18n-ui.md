@@ -86,19 +86,29 @@ coral energy without failing contrast.
 - Loaded with `next/font/google` (self-hosted at build, `display: 'swap'`, only listed
   weights, `latin` subset for Poppins/Nunito, `arabic` subset for Urdu fonts).
 - Exposed as CSS vars `--sa-font-heading`, `--sa-font-body` and as AntD `fontFamily`.
-  When `locale = ur`, the `[lang="ur"]` rules swap the stacks to the Urdu font, with
-  Poppins/Nunito kept as fallback for Latin text (SKUs, brand names, digits).
-- The Urdu font is large (Nastaliq ~0.5 MB): loaded on `/ur` storefront routes and on admin
-  pages (bilingual forms always show Urdu fields); not loaded on English storefront pages.
+  When `locale = ur`, the `[lang="ur"]` rules swap both stacks to `--sa-font-urdu`, which
+  puts **Nunito first for Latin text** (SKUs, brand names, emails, digits) and Nastaliq
+  second for Urdu script. The order matters: Nunito's font files cover Latin scripts only,
+  so Urdu falls through to Nastaliq, while the Nastaliq file has its own (serif-looking)
+  Latin glyphs and would catch Latin text if it came first. The Nunito used there is a
+  second `next/font` instance without the metric-adjusted fallback face (that face is
+  local Arial, which has Arabic glyphs and would catch Urdu before Nastaliq).
+- The Urdu font is large (Nastaliq Arabic subset ~240 KB woff2): `preload: false`, so the
+  browser fetches it only when Urdu text renders (`/ur` pages, Urdu fields in bilingual
+  admin forms). English pages don't load it: the language switch's "اردو" uses
+  `--sa-font-latin`, a stack that `[lang="ur"]` never switches.
 - **Nastaliq in dense admin UI** (decided: Nastaliq only). Nastaliq glyphs are tall and
   slope downward, so for `[lang="ur"]` and every `dir="rtl"` Urdu input we set: AntD
   `controlHeight` 44 (instead of 40), table row height +8 px, `line-height` ≥ 1.9 on
   inputs/selects/tags/table cells, and `overflow: visible` on input wrappers so
-  descenders aren't clipped. Storybook includes a "Nastaliq stress" story (long words,
-  mixed Urdu/Latin, numbers) for Input, Select, Table, Tag, Button and Clay components,
-  checked with screenshot tests.
-- Fallback stack for Urdu: `"Noto Nastaliq Urdu", "Jameel Noori Nastaleeq",
-  "Urdu Typesetting", serif` (local fonts if the web font fails).
+  descenders aren't clipped. Storybook includes a "Nastaliq stress" story
+  (`Foundations/Nastaliq stress`: long words, mixed Urdu/Latin, numbers) for Input,
+  Select, Table, Tag, Button and Clay components, checked with screenshot tests (built in
+  Phase 4: the story; reviewed by hand so far, automated screenshot comparison still to
+  do).
+- Fallback stack for Urdu: Nunito (Latin), `"Noto Nastaliq Urdu"`, its metric-adjusted
+  fallback (local Times New Roman, Arabic glyphs while the web font loads),
+  `"Jameel Noori Nastaleeq", "Urdu Typesetting", serif`.
 
 ## 4. Claymorphism (customer-facing only)
 
@@ -117,9 +127,9 @@ rule forbids importing `components/clay` from `app/[locale]/admin`).
 | `--sa-clay-shadow-pressed` (active, inputs) | inset only | inset only |
 | `--sa-clay-tint-primary / accent / success` | 8–12 % mix of the colour into `surface` (pastel) | 14–18 % mix into `surface` |
 
-Shadow colours are built from token RGB channels (`--sa-text-rgb`), so they follow
-the palette; no literal colours in SCSS. Tints are computed server-side in
-`css-vars.ts` (not with CSS `color-mix()`, for older Android browsers).
+Shadow colours and tints are computed from the tokens in `theme/css-vars.ts` when the
+stylesheet is built (`rgb(r g b / a%)` and `#rrggbb` mixes, not CSS `color-mix()`, for
+older Android browsers), so they follow the palette; no literal colours in SCSS.
 
 ### Mixins (`styles/_clay.scss`)
 
@@ -153,8 +163,11 @@ heights, button shadow none) so AntD's own styles don't fight the clay ones.
 - `*.module.scss` per component; shared partials in `src/styles/`:
   `_tokens.scss` (SCSS aliases to CSS vars, e.g. `$color-text: var(--sa-text)`),
   `_mixins.scss`, `_breakpoints.scss` (mobile-first: 480/768/1024/1280), `_clay.scss`,
-  `_typography.scss`. Injected via `sassOptions.additionalData` only for `@use` of
-  mixins/tokens (no CSS output from partials).
+  `_typography.scss`. `sassOptions.loadPaths` points at `src/styles`, so modules write
+  `@use 'tokens' as *;` (and `clay`, `breakpoints`, …) explicitly; partials output no CSS.
+- Overriding a property Ant Design sets on its own class: AntD's component CSS has the
+  same specificity as a module class and may load later, so double the class
+  (`.search.search { … }`) instead of using `!important`.
 - No hex/rgb literals; only `var(--sa-*)` (lint-enforced).
 - Logical properties only (`margin-inline-start`, `padding-inline`, `inset-inline-end`,
   `text-align: start`). Stylelint plugin flags `left`/`right` physical properties.
@@ -176,13 +189,18 @@ heights, button shadow none) so AntD's own styles don't fight the clay ones.
    `var(--sa-*)`, so they are correct for any theme without re-rendering.
 5. **Switching theme** on the client: set cookie, flip `data-theme`, update the Redux
    `ui.theme` slice → `ConfigProvider` algorithm. No reload, no flash.
-6. Admin changes theme values → settings cache invalidated → ISR pages revalidated (the
-   `<style>` block is part of the layout).
+6. Admin changes theme values → settings cache invalidated → the admin calls
+   `POST /api/revalidate/settings`, which expires the web's cached settings (the `<style>`
+   block is part of the layout). Per web instance; see [01 §7](01-architecture.md#7-caching-and-rendering).
+7. Checked by `e2e/tests/ssr-no-flicker.spec.ts`: the page rendered with JavaScript off
+   (server HTML only) must match the hydrated page pixel for pixel (≤ 0.2 % difference),
+   for the store home and admin sign-in, light/dark × en/ur.
 
 ## 6. i18n
 
 - **Library: `next-intl`** — App Router and server-component support, ICU messages
-  (plurals, select), typed keys, locale-aware routing middleware.
+  (plurals, select), typed keys (`AppConfig` from `en.json`), locale routing in
+  `proxy.ts` (Next 16's name for middleware).
 - **URLs**: always prefixed — `/en/…` and `/ur/…`. `/` redirects to the `NEXT_LOCALE`
   cookie, else `Accept-Language`, else `/en` (default English). One ASCII slug per
   product/category shared by both languages (`/ur/p/cotton-shirt`) — Urdu slugs would be
@@ -192,12 +210,16 @@ heights, button shadow none) so AntD's own styles don't fight the clay ones.
   JSON-LD `Product` (name/description per language, `offers` with price, currency,
   availability); sitemap lists both locales with alternates.
 - **Translation files**: `apps/web/src/i18n/messages/{en,ur}.json`, namespaced by feature.
-  CI script fails if keys differ between languages. API error codes are translated on the
-  web side (`errors.ORDER_NOT_EDITABLE`).
+  A unit test (`src/i18n/messages.spec.ts`) fails if keys or ICU arguments differ between
+  languages, if an error code, permission or SLA status has no message, if Urdu uses
+  Eastern digits, or if a phone number or URL in Urdu text isn't isolated (below). API
+  error codes are translated on the web side (`errors.ORDER_NOT_EDITABLE`).
 - **RTL**: `dir` on `<html>`, AntD `direction="rtl"`, logical CSS properties, directional
   icons (chevrons, arrows, progress) mirrored with a utility class, carousels reversed.
   SKUs, phone numbers, order numbers, prices and URLs are wrapped in `<bdi dir="ltr">`
-  inside Urdu text so they don't scramble.
+  inside Urdu text so they don't scramble. Inside translation strings, where markup isn't
+  available, use the isolate characters instead: `\u2066+923001234567\u2069` (otherwise
+  the plus sign of `+92…` lands at the end).
 - **Numbers and currency**: **Western digits (0–9) in both languages** (decided) — prices,
   quantities, phone numbers, order numbers, dates and SMS/email/PDF content. Intl
   formatters use the `latn` numbering system for Urdu (`ur-PK-u-nu-latn`) so the browser

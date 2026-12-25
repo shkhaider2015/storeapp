@@ -12,13 +12,15 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "test:e2e": "turbo run test:e2e",
+    "test:browser": "pnpm --filter @storeapp/e2e test:browser",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "services:up": "docker compose -f docker/docker-compose.yml --env-file .env up -d",
     "services:down": "docker compose -f docker/docker-compose.yml --env-file .env down",
     "prepare": "husky",
     "db:migrate": "pnpm --filter @storeapp/api db:migrate",
-    "db:seed": "pnpm --filter @storeapp/api db:seed"
+    "db:seed": "pnpm --filter @storeapp/api db:seed",
+    "api-client:generate": "pnpm --filter @storeapp/api openapi && pnpm --filter @storeapp/api-client generate"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",

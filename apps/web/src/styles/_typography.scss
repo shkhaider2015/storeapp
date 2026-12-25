@@ -1,0 +1,23 @@
+@use 'tokens' as *;
+
+// Heading and body text. Nastaliq needs taller lines (docs/10 §3).
+@mixin heading($size: 1.5rem) {
+  font-family: $font-heading;
+  font-size: $size;
+  font-weight: 600;
+  line-height: 1.3;
+
+  :lang(ur) & {
+    font-weight: 700;
+    line-height: 1.8;
+  }
+}
+
+@mixin body-text {
+  font-family: $font-body;
+  line-height: 1.6;
+
+  :lang(ur) & {
+    line-height: 2;
+  }
+}

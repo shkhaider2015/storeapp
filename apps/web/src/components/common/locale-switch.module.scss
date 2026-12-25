@@ -1,0 +1,7 @@
+@use 'tokens' as *;
+
+// The other language's name in its own script, without loading Nastaliq on English pages.
+// Doubled class: Ant Design's button styles have the same specificity and can load later.
+.switch.switch {
+  font-family: $font-latin;
+}

@@ -5,7 +5,10 @@ import {
   type Locale,
   LOCALES,
   OPERATIONAL_SETTING_FIELDS,
+  isSlaOrderStatus,
   Patterns,
+  SettingsLimits,
+  SLA_ORDER_STATUSES,
   type Theme,
 } from '@storeapp/shared';
 import { Transform } from 'class-transformer';
@@ -30,21 +33,24 @@ import {
 import { ThemeDto } from './settings.dto';
 
 const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
-const MAX_MONEY = Number.MAX_SAFE_INTEGER;
+const MAX_MONEY = SettingsLimits.MONEY_MAX;
+const L = SettingsLimits;
 const nullable = () => ValidateIf((_o, v) => v !== null);
 
-/** `{ [key]: positive integer }`, e.g. SLA minutes per order status. */
-function IsPositiveIntRecord(options?: ValidationOptions) {
+/** `{ [order status]: minutes }` for the statuses in SLA_ORDER_STATUSES. */
+function IsStageSlaMinutes(options?: ValidationOptions) {
   return ValidateBy(
     {
-      name: 'isPositiveIntRecord',
+      name: 'isStageSlaMinutes',
       validator: {
         validate: (value: unknown) =>
           typeof value === 'object' &&
           value !== null &&
           !Array.isArray(value) &&
-          Object.values(value).every((v) => Number.isInteger(v) && (v as number) > 0),
-        defaultMessage: () => '$property must map names to positive whole numbers',
+          Object.entries(value).every(
+            ([k, v]) => isSlaOrderStatus(k) && Number.isInteger(v) && (v as number) > 0,
+          ),
+        defaultMessage: () => '$property must map SLA order statuses to positive whole numbers',
       },
     },
     options,
@@ -61,9 +67,9 @@ function IsUrlRecord(options?: ValidationOptions) {
           typeof value === 'object' &&
           value !== null &&
           !Array.isArray(value) &&
-          Object.keys(value).length <= 20 &&
+          Object.keys(value).length <= L.SOCIAL_LINKS_MAX &&
           Object.entries(value).every(
-            ([k, v]) => /^[a-z][a-z0-9_]{0,29}$/.test(k) && typeof v === 'string' && isHttpsUrl(v),
+            ([k, v]) => Patterns.SOCIAL_NETWORK.test(k) && typeof v === 'string' && isHttpsUrl(v),
           ),
         defaultMessage: () => '$property must map network names to https URLs',
       },
@@ -74,7 +80,7 @@ function IsUrlRecord(options?: ValidationOptions) {
 
 function isHttpsUrl(value: string): boolean {
   try {
-    return new URL(value).protocol === 'https:' && value.length <= 500;
+    return new URL(value).protocol === 'https:' && value.length <= L.URL_MAX;
   } catch {
     return false;
   }
@@ -187,8 +193,8 @@ export class UpdateOperationalSettingsDto extends VersionedPatch {
   @ApiPropertyOptional()
   @IsOptional()
   @IsInt()
-  @Min(1)
-  @Max(10)
+  @Min(L.MAX_DELIVERY_ATTEMPTS_MIN)
+  @Max(L.MAX_DELIVERY_ATTEMPTS_MAX)
   maxDeliveryAttempts?: number;
 
   @ApiPropertyOptional()
@@ -215,44 +221,48 @@ export class UpdateOperationalSettingsDto extends VersionedPatch {
   @IsOptional()
   @IsInt()
   @Min(1)
-  @Max(24 * 30)
+  @Max(L.COD_AUTO_CANCEL_HOURS_MAX)
   codAutoCancelHours?: number;
 
   @ApiPropertyOptional()
   @IsOptional()
   @IsInt()
   @Min(0)
-  @Max(365)
+  @Max(L.RETURN_WINDOW_DAYS_MAX)
   returnWindowDays?: number;
 
   @ApiPropertyOptional()
   @IsOptional()
   @IsInt()
   @Min(0)
-  @Max(1_000_000)
+  @Max(L.LOW_STOCK_MAX)
   lowStockDefault?: number;
 
-  @ApiPropertyOptional({ type: 'object', additionalProperties: { type: 'integer', minimum: 1 } })
+  @ApiPropertyOptional({
+    type: 'object',
+    additionalProperties: { type: 'integer', minimum: 1 },
+    description: `Minutes per order status; keys: ${SLA_ORDER_STATUSES.join(', ')}`,
+  })
   @IsOptional()
-  @IsPositiveIntRecord()
+  @IsStageSlaMinutes()
   stageSlaMinutes?: Record<string, number>;
 }
 
 export class UpdateStoreSettingsDto extends VersionedPatch {
-  @ApiPropertyOptional({ maxLength: 120 })
+  @ApiPropertyOptional({ maxLength: L.BRAND_NAME_MAX })
   @IsOptional()
   @Transform(trim)
   @IsString()
   @MinLength(1)
-  @MaxLength(120)
+  @MaxLength(L.BRAND_NAME_MAX)
   brandNameEn?: string;
 
-  @ApiPropertyOptional({ maxLength: 120 })
+  @ApiPropertyOptional({ maxLength: L.BRAND_NAME_MAX })
   @IsOptional()
   @Transform(trim)
   @IsString()
   @MinLength(1)
-  @MaxLength(120)
+  @MaxLength(L.BRAND_NAME_MAX)
   brandNameUr?: string;
 
   @ApiPropertyOptional({ type: String, format: 'uuid', nullable: true })
@@ -297,18 +307,18 @@ export class UpdateStoreSettingsDto extends VersionedPatch {
   @Matches(Patterns.E164)
   whatsappE164?: string | null;
 
-  @ApiPropertyOptional({ type: String, nullable: true, maxLength: 500 })
+  @ApiPropertyOptional({ type: String, nullable: true, maxLength: L.ADDRESS_MAX })
   @IsOptional()
   @nullable()
   @IsString()
-  @MaxLength(500)
+  @MaxLength(L.ADDRESS_MAX)
   addressEn?: string | null;
 
-  @ApiPropertyOptional({ type: String, nullable: true, maxLength: 500 })
+  @ApiPropertyOptional({ type: String, nullable: true, maxLength: L.ADDRESS_MAX })
   @IsOptional()
   @nullable()
   @IsString()
-  @MaxLength(500)
+  @MaxLength(L.ADDRESS_MAX)
   addressUr?: string | null;
 
   @ApiPropertyOptional({ type: ThemeDto, description: 'Validated against the theme schema' })
@@ -321,34 +331,34 @@ export class UpdateStoreSettingsDto extends VersionedPatch {
   @IsUrlRecord()
   socialLinks?: Record<string, string>;
 
-  @ApiPropertyOptional({ pattern: '^[A-Z0-9]{1,10}$', example: 'ORD' })
+  @ApiPropertyOptional({ pattern: Patterns.ORDER_NUMBER_PREFIX.source, example: 'ORD' })
   @IsOptional()
-  @Matches(/^[A-Z0-9]{1,10}$/)
+  @Matches(Patterns.ORDER_NUMBER_PREFIX)
   orderNumberPrefix?: string;
 
   @ApiPropertyOptional()
   @IsOptional()
   @IsInt()
-  @Min(5)
-  @Max(24 * 60)
+  @Min(L.TIMER_MINUTES_MIN)
+  @Max(L.TIMER_MINUTES_MAX)
   onlinePaymentWindowMinutes?: number;
 
   @ApiPropertyOptional()
   @IsOptional()
   @IsInt()
-  @Min(5)
-  @Max(24 * 60)
+  @Min(L.TIMER_MINUTES_MIN)
+  @Max(L.TIMER_MINUTES_MAX)
   checkoutReservationMinutes?: number;
 
   @ApiPropertyOptional({ type: String, nullable: true, example: 'G-ABC123XYZ9' })
   @IsOptional()
   @nullable()
-  @Matches(/^G-[A-Z0-9]{4,20}$/)
+  @Matches(Patterns.GA4_MEASUREMENT_ID)
   ga4MeasurementId?: string | null;
 
   @ApiPropertyOptional({ type: String, nullable: true, example: '123456789012345' })
   @IsOptional()
   @nullable()
-  @Matches(/^\d{5,20}$/)
+  @Matches(Patterns.META_PIXEL_ID)
   metaPixelId?: string | null;
 }

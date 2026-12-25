@@ -17,7 +17,8 @@
     "db:migration:generate": "nest build && node --env-file-if-exists=.env ./node_modules/typeorm/cli.js migration:generate -d dist/database/data-source.js --pretty",
     "db:migration:create": "node --env-file-if-exists=.env ./node_modules/typeorm/cli.js migration:create",
     "db:migration:check": "nest build && node --env-file-if-exists=.env ./node_modules/typeorm/cli.js migration:generate -d dist/database/data-source.js --check src/database/migrations/PendingChanges",
-    "db:seed": "nest build && node --env-file-if-exists=.env --enable-source-maps dist/database/seeds/seed.js"
+    "db:seed": "nest build && node --env-file-if-exists=.env --enable-source-maps dist/database/seeds/seed.js",
+    "openapi": "nest build && node --env-file=.env.example dist/openapi.js"
   },
   "dependencies": {
     "@bull-board/api": "^9.14.0",

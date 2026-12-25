@@ -1,0 +1,4797 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/v1/health/live": {
+      "get": {
+        "operationId": "HealthController_live",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LivenessDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Liveness: the process is up",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/api/v1/health/ready": {
+      "get": {
+        "operationId": "HealthController_ready",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ReadinessDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Readiness: database and Redis are reachable",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/api/v1/store/settings": {
+      "get": {
+        "operationId": "SettingsController_getPublic",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PublicSettingsDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Brand, theme, contact and checkout rules for the storefront",
+        "tags": [
+          "store"
+        ]
+      }
+    },
+    "/api/v1/admin/settings": {
+      "get": {
+        "operationId": "AdminSettingsController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AdminSettingsDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Settings, limited to the fields your permissions allow",
+        "tags": [
+          "admin: settings"
+        ],
+        "x-permissions": {
+          "mode": "any",
+          "permissions": [
+            "shipping.manage",
+            "cod.rules",
+            "settings.store"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/settings/operational": {
+      "patch": {
+        "description": "Shipping fields need shipping.manage, COD fields cod.rules, the rest either one. Sending a field you may not edit is refused with 403.",
+        "operationId": "AdminSettingsController_updateOperational",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateOperationalSettingsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SettingsUpdateResultDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Update shipping, COD and other operational settings",
+        "tags": [
+          "admin: settings"
+        ],
+        "x-permissions": {
+          "mode": "any",
+          "permissions": [
+            "shipping.manage",
+            "cod.rules"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/settings/store": {
+      "patch": {
+        "operationId": "AdminSettingsController_updateStore",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStoreSettingsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SettingsUpdateResultDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Update brand, theme, contact, order numbers, timers and analytics IDs",
+        "tags": [
+          "admin: settings"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "settings.store"
+          ]
+        }
+      }
+    },
+    "/api/v1/auth/staff/login": {
+      "post": {
+        "description": "Sets the session cookies and a new CSRF cookie. Five wrong passwords lock the account for 15 minutes (423). If `user.passwordChangeRequired` is true, only /auth/staff/me, /password/change and /logout work until it is changed.",
+        "operationId": "StaffAuthController_login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffLoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/StaffLoginResultDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "423": {
+            "description": "Account locked after repeated wrong passwords",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Sign in with email and password",
+        "tags": [
+          "auth: staff"
+        ]
+      }
+    },
+    "/api/v1/auth/staff/refresh": {
+      "post": {
+        "description": "Replaying an old refresh token ends the session (theft detection).",
+        "operationId": "StaffAuthController_refresh",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/StaffSessionDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Swap the refresh cookie for new session cookies",
+        "tags": [
+          "auth: staff"
+        ]
+      }
+    },
+    "/api/v1/auth/staff/logout": {
+      "post": {
+        "operationId": "StaffAuthController_logout",
+        "parameters": [],
+        "responses": {
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "End this session and clear the cookies",
+        "tags": [
+          "auth: staff"
+        ]
+      }
+    },
+    "/api/v1/auth/staff/me": {
+      "get": {
+        "operationId": "StaffAuthController_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/StaffProfileDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "The signed-in staff user and their effective permissions",
+        "tags": [
+          "auth: staff"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": []
+        }
+      }
+    },
+    "/api/v1/auth/staff/password/change": {
+      "post": {
+        "description": "Ends every other session and sets new session cookies for this one.",
+        "operationId": "StaffAuthController_changePassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/StaffSessionDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Change your password",
+        "tags": [
+          "auth: staff"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": []
+        }
+      }
+    },
+    "/api/v1/auth/staff/password/forgot": {
+      "post": {
+        "description": "Always answers 202, whether or not the email belongs to an active account.",
+        "operationId": "StaffAuthController_forgotPassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForgotPasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Email a password reset link",
+        "tags": [
+          "auth: staff"
+        ]
+      }
+    },
+    "/api/v1/auth/staff/password/reset": {
+      "post": {
+        "description": "Ends every session of the account. Then sign in.",
+        "operationId": "StaffAuthController_resetPassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetPasswordWithLinkDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Set a new password with the emailed link",
+        "tags": [
+          "auth: staff"
+        ]
+      }
+    },
+    "/api/v1/auth/staff/accept-invite": {
+      "post": {
+        "description": "Activates the account. Then sign in.",
+        "operationId": "StaffAuthController_acceptInvite",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetPasswordWithLinkDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Accept an invite by choosing a password",
+        "tags": [
+          "auth: staff"
+        ]
+      }
+    },
+    "/api/v1/admin/staff": {
+      "get": {
+        "operationId": "AdminStaffController_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Matches name or email",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "INVITED",
+                "ACTIVE",
+                "DEACTIVATED"
+              ]
+            }
+          },
+          {
+            "name": "roleId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/StaffUserDto"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "required": [
+                        "page",
+                        "pageSize",
+                        "total"
+                      ],
+                      "properties": {
+                        "page": {
+                          "type": "integer",
+                          "example": 1
+                        },
+                        "pageSize": {
+                          "type": "integer",
+                          "example": 20
+                        },
+                        "total": {
+                          "type": "integer",
+                          "example": 134
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "List staff users",
+        "tags": [
+          "admin: staff"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "staff.manage"
+          ]
+        }
+      },
+      "post": {
+        "description": "Creates the account as INVITED and emails a link to set a password.",
+        "operationId": "AdminStaffController_invite",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InviteStaffDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/StaffUserDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Invite a staff user",
+        "tags": [
+          "admin: staff"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "staff.manage"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/staff/{id}": {
+      "get": {
+        "operationId": "AdminStaffController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/StaffUserDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "One staff user",
+        "tags": [
+          "admin: staff"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "staff.manage"
+          ]
+        }
+      },
+      "patch": {
+        "description": "Changing roles ends the user’s sessions and takes effect on their next request. You cannot change your own roles; the last active super admin keeps the role.",
+        "operationId": "AdminStaffController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStaffDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/StaffUserDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Edit profile and roles",
+        "tags": [
+          "admin: staff"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "staff.manage"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/staff/{id}/deactivate": {
+      "post": {
+        "description": "Ends every session immediately. Not allowed on yourself or the last active super admin.",
+        "operationId": "AdminStaffController_deactivate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/StaffUserDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Deactivate a staff user",
+        "tags": [
+          "admin: staff"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "staff.manage"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/staff/{id}/reactivate": {
+      "post": {
+        "description": "Someone who never accepted their invite goes back to INVITED.",
+        "operationId": "AdminStaffController_reactivate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/StaffUserDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Reactivate a staff user",
+        "tags": [
+          "admin: staff"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "staff.manage"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/staff/{id}/reset-password": {
+      "post": {
+        "description": "Sends a new invite instead if the user has not accepted theirs yet.",
+        "operationId": "AdminStaffController_resetPassword",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Email a password reset link",
+        "tags": [
+          "admin: staff"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "staff.manage"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/roles": {
+      "get": {
+        "operationId": "AdminRolesController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/RoleDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "List roles with their permissions",
+        "tags": [
+          "admin: roles"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "roles.manage"
+          ]
+        }
+      },
+      "post": {
+        "operationId": "AdminRolesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRoleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/RoleDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Create a custom role",
+        "tags": [
+          "admin: roles"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "roles.manage"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/roles/{id}": {
+      "get": {
+        "operationId": "AdminRolesController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/RoleDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "One role",
+        "tags": [
+          "admin: roles"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "roles.manage"
+          ]
+        }
+      },
+      "patch": {
+        "description": "SUPER_ADMIN cannot be edited. Permission changes apply to holders on their next request.",
+        "operationId": "AdminRolesController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateRoleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/RoleDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Edit a role",
+        "tags": [
+          "admin: roles"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "roles.manage"
+          ]
+        }
+      },
+      "delete": {
+        "description": "System roles and roles still held by someone cannot be deleted.",
+        "operationId": "AdminRolesController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "required": true,
+            "in": "query",
+            "description": "The version you loaded",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Delete a custom role",
+        "tags": [
+          "admin: roles"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "roles.manage"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/permissions": {
+      "get": {
+        "operationId": "AdminPermissionsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PermissionDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Every permission code, grouped, with SUPER_ADMIN-only flags",
+        "tags": [
+          "admin: roles"
+        ],
+        "x-permissions": {
+          "mode": "any",
+          "permissions": [
+            "roles.manage",
+            "staff.manage"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/audit-logs": {
+      "get": {
+        "operationId": "AdminAuditLogsController_list",
+        "parameters": [
+          {
+            "name": "actorType",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "STAFF",
+                "CUSTOMER",
+                "GUEST",
+                "SYSTEM",
+                "WEBHOOK",
+                "JOB"
+              ]
+            }
+          },
+          {
+            "name": "actorId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "entityType",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "store_settings",
+              "type": "string"
+            }
+          },
+          {
+            "name": "entityId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "action",
+            "required": false,
+            "in": "query",
+            "description": "Exact action name",
+            "schema": {
+              "example": "auth.login_failed",
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "From this instant (inclusive). The web converts Karachi dates to instants.",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Before this instant",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "meta.nextCursor of the previous page",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AuditLogSummaryDto"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "required": [
+                        "nextCursor"
+                      ],
+                      "properties": {
+                        "nextCursor": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "Pass as `cursor` for the next page; null on the last page"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Audit entries, newest first (cursor pagination)",
+        "tags": [
+          "admin: audit"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "audit.view"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/audit-logs/export": {
+      "get": {
+        "description": "At most 100,000 rows (400 EXPORT_TOO_LARGE above that). Times in UTC and Asia/Karachi.",
+        "operationId": "AdminAuditLogsController_export",
+        "parameters": [
+          {
+            "name": "actorType",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "STAFF",
+                "CUSTOMER",
+                "GUEST",
+                "SYSTEM",
+                "WEBHOOK",
+                "JOB"
+              ]
+            }
+          },
+          {
+            "name": "actorId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "entityType",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "store_settings",
+              "type": "string"
+            }
+          },
+          {
+            "name": "entityId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "action",
+            "required": false,
+            "in": "query",
+            "description": "Exact action name",
+            "schema": {
+              "example": "auth.login_failed",
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "From this instant (inclusive). The web converts Karachi dates to instants.",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Before this instant",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CSV file",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Export matching entries as CSV",
+        "tags": [
+          "admin: audit"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "audit.export"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/audit-logs/{id}": {
+      "get": {
+        "operationId": "AdminAuditLogsController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "1042",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AuditLogDetailDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "One entry with before/after snapshots and the diff",
+        "tags": [
+          "admin: audit"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "audit.view"
+          ]
+        }
+      }
+    }
+  },
+  "info": {
+    "title": "Storeapp API",
+    "description": "Every response uses the envelope `{ data, meta? }` or `{ error: { code, message, details?, requestId } }`.\n\nStaff sign in with `POST /api/v1/auth/staff/login`, which sets httpOnly session cookies and a readable `sa_csrf` cookie.\nMutating requests that carry session cookies must send that value in the `X-CSRF-Token` header.\nAdmin endpoints list the permissions they need under `x-permissions`.",
+    "version": "v1",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "staff-cookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "sa_staff_access"
+      },
+      "csrf": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-csrf-token"
+      }
+    },
+    "schemas": {
+      "ErrorDetailDto": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "example": "email"
+          },
+          "rules": {
+            "example": [
+              "isEmail"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "message": {
+            "type": "string",
+            "example": "email must be an email"
+          }
+        }
+      },
+      "ErrorBodyDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "VALIDATION_FAILED",
+              "BAD_REQUEST",
+              "UNAUTHENTICATED",
+              "FORBIDDEN",
+              "NOT_FOUND",
+              "CONFLICT",
+              "VERSION_CONFLICT",
+              "PAYLOAD_TOO_LARGE",
+              "RATE_LIMITED",
+              "IDEMPOTENCY_KEY_REQUIRED",
+              "IDEMPOTENCY_KEY_INVALID",
+              "IDEMPOTENCY_KEY_REUSED",
+              "IDEMPOTENCY_REQUEST_IN_PROGRESS",
+              "INVALID_CREDENTIALS",
+              "ACCOUNT_LOCKED",
+              "SESSION_EXPIRED",
+              "CSRF_TOKEN_INVALID",
+              "PASSWORD_CHANGE_REQUIRED",
+              "PASSWORD_REUSED",
+              "LINK_INVALID",
+              "SELF_ACTION_FORBIDDEN",
+              "LAST_SUPER_ADMIN",
+              "ROLE_NOT_EDITABLE",
+              "ROLE_IN_USE",
+              "PERMISSION_NOT_GRANTABLE",
+              "EXPORT_TOO_LARGE",
+              "INVALID_STATUS_TRANSITION",
+              "STATUS_ACTOR_NOT_ALLOWED",
+              "STATUS_CHANGED_CONCURRENTLY",
+              "NOT_CONFIGURED",
+              "SERVICE_UNAVAILABLE",
+              "INTERNAL_ERROR"
+            ],
+            "example": "VALIDATION_FAILED"
+          },
+          "message": {
+            "type": "string",
+            "example": "Validation failed"
+          },
+          "details": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ErrorDetailDto"
+            }
+          },
+          "requestId": {
+            "type": "string",
+            "example": "6f1c2d0e-5b7a-4c1e-9d2f-3a4b5c6d7e8f"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "requestId"
+        ]
+      },
+      "ErrorResponseDto": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorBodyDto"
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "LivenessDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "ok"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "ReadinessChecksDto": {
+        "type": "object",
+        "properties": {
+          "database": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ]
+          },
+          "redis": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ]
+          }
+        },
+        "required": [
+          "database",
+          "redis"
+        ]
+      },
+      "ReadinessDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "ok"
+          },
+          "checks": {
+            "$ref": "#/components/schemas/ReadinessChecksDto"
+          }
+        },
+        "required": [
+          "status",
+          "checks"
+        ]
+      },
+      "LocalizedTextDto": {
+        "type": "object",
+        "properties": {
+          "en": {
+            "type": "string"
+          },
+          "ur": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "en",
+          "ur"
+        ]
+      },
+      "StoreContactDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "phoneE164": {
+            "type": "string",
+            "nullable": true,
+            "example": "+923001234567"
+          },
+          "whatsappE164": {
+            "type": "string",
+            "nullable": true,
+            "example": "+923001234567"
+          }
+        },
+        "required": [
+          "email",
+          "phoneE164",
+          "whatsappE164"
+        ]
+      },
+      "OptionalLocalizedTextDto": {
+        "type": "object",
+        "properties": {
+          "en": {
+            "type": "string",
+            "nullable": true
+          },
+          "ur": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "en",
+          "ur"
+        ]
+      },
+      "ThemeDto": {
+        "type": "object",
+        "properties": {
+          "primaryChoice": {
+            "type": "string",
+            "enum": [
+              "skyBlue",
+              "sunshineYellow",
+              "custom"
+            ]
+          },
+          "accentChoice": {
+            "type": "string",
+            "enum": [
+              "coral",
+              "tangerine",
+              "custom"
+            ]
+          },
+          "light": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "background",
+              "surface",
+              "text",
+              "textMuted",
+              "primary",
+              "primaryStrong",
+              "onPrimary",
+              "accent",
+              "accentStrong",
+              "onAccent",
+              "link",
+              "success",
+              "warning",
+              "warningText",
+              "error",
+              "border",
+              "inputBorder"
+            ],
+            "properties": {
+              "background": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "example": "#1A2B4C"
+              },
+              "surface": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "example": "#1A2B4C"
+              },
+              "text": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "example": "#1A2B4C"
+              },
+              "textMuted": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "example": "#1A2B4C"
+              },
+              "primary": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "example": "#1A2B4C"
+              },
+              "primaryStrong": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "example": "#1A2B4C"
+              },
+              "onPrimary": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "example": "#1A2B4C"
+              },
+              "accent": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "example": "#1A2B4C"
+              },
+              "accentStrong": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "example": "#1A2B4C"
+              },
+              "onAccent": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "example": "#1A2B4C"
+              },
+              "link": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "example": "#1A2B4C"
+              },
+              "success": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "example": "#1A2B4C"
+              },
+              "warning": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "example": "#1A2B4C"
+              },
+              "warningText": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "example": "#1A2B4C"
+              },
+              "error": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "example": "#1A2B4C"
+              },
+              "border": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "example": "#1A2B4C"
+              },
+              "inputBorder": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "example": "#1A2B4C"
+              }
+            }
+          },
+          "dark": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "background",
+              "surface",
+              "text",
+              "textMuted",
+              "primary",
+              "primaryStrong",
+              "onPrimary",
+              "accent",
+              "accentStrong",
+              "onAccent",
+              "link",
+              "success",
+              "warning",
+              "warningText",
+              "error",
+              "border",
+              "inputBorder"
+            ],
+            "properties": {
+              "background": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "example": "#1A2B4C"
+              },
+              "surface": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "example": "#1A2B4C"
+              },
+              "text": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "example": "#1A2B4C"
+              },
+              "textMuted": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "example": "#1A2B4C"
+              },
+              "primary": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "example": "#1A2B4C"
+              },
+              "primaryStrong": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "example": "#1A2B4C"
+              },
+              "onPrimary": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "example": "#1A2B4C"
+              },
+              "accent": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "example": "#1A2B4C"
+              },
+              "accentStrong": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "example": "#1A2B4C"
+              },
+              "onAccent": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "example": "#1A2B4C"
+              },
+              "link": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "example": "#1A2B4C"
+              },
+              "success": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "example": "#1A2B4C"
+              },
+              "warning": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "example": "#1A2B4C"
+              },
+              "warningText": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "example": "#1A2B4C"
+              },
+              "error": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "example": "#1A2B4C"
+              },
+              "border": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "example": "#1A2B4C"
+              },
+              "inputBorder": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "example": "#1A2B4C"
+              }
+            }
+          }
+        },
+        "required": [
+          "primaryChoice",
+          "accentChoice"
+        ]
+      },
+      "StoreCheckoutRulesDto": {
+        "type": "object",
+        "properties": {
+          "defaultShippingFee": {
+            "type": "number",
+            "description": "Paisa; for cities without a shipping zone",
+            "example": 25000
+          },
+          "freeShippingThreshold": {
+            "type": "number",
+            "nullable": true,
+            "description": "Paisa; null = no free shipping"
+          },
+          "codEnabled": {
+            "type": "boolean"
+          },
+          "codFee": {
+            "type": "number",
+            "description": "Paisa; 0 = none"
+          },
+          "codMaxOrderValue": {
+            "type": "number",
+            "nullable": true,
+            "description": "Paisa; null = no limit"
+          },
+          "returnWindowDays": {
+            "type": "number",
+            "example": 7
+          }
+        },
+        "required": [
+          "defaultShippingFee",
+          "freeShippingThreshold",
+          "codEnabled",
+          "codFee",
+          "codMaxOrderValue",
+          "returnWindowDays"
+        ]
+      },
+      "StoreAnalyticsDto": {
+        "type": "object",
+        "properties": {
+          "ga4MeasurementId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Empty = disabled"
+          },
+          "metaPixelId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Empty = disabled"
+          }
+        },
+        "required": [
+          "ga4MeasurementId",
+          "metaPixelId"
+        ]
+      },
+      "PublicSettingsDto": {
+        "type": "object",
+        "properties": {
+          "brandName": {
+            "$ref": "#/components/schemas/LocalizedTextDto"
+          },
+          "logoImageId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "logoDarkImageId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "faviconImageId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "currencyCode": {
+            "type": "string",
+            "example": "PKR"
+          },
+          "currencyMinorUnits": {
+            "type": "number",
+            "example": 2
+          },
+          "defaultLocale": {
+            "type": "string",
+            "example": "en"
+          },
+          "contact": {
+            "$ref": "#/components/schemas/StoreContactDto"
+          },
+          "address": {
+            "$ref": "#/components/schemas/OptionalLocalizedTextDto"
+          },
+          "theme": {
+            "$ref": "#/components/schemas/ThemeDto"
+          },
+          "socialLinks": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "format": "uri"
+            },
+            "example": {
+              "instagram": "https://instagram.com/brand"
+            }
+          },
+          "checkout": {
+            "$ref": "#/components/schemas/StoreCheckoutRulesDto"
+          },
+          "analytics": {
+            "$ref": "#/components/schemas/StoreAnalyticsDto"
+          },
+          "version": {
+            "type": "number",
+            "description": "Changes whenever settings change (cache busting)"
+          }
+        },
+        "required": [
+          "brandName",
+          "currencyCode",
+          "currencyMinorUnits",
+          "defaultLocale",
+          "contact",
+          "address",
+          "theme",
+          "socialLinks",
+          "checkout",
+          "analytics",
+          "version"
+        ]
+      },
+      "AdminSettingsDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "Send back on PATCH; a stale value gets 409 VERSION_CONFLICT"
+          },
+          "operationalFields": {
+            "type": "array",
+            "description": "Operational fields this user may edit (and sees below)",
+            "items": {
+              "type": "string",
+              "enum": [
+                "defaultShippingFee",
+                "freeShippingThreshold",
+                "maxDeliveryAttempts",
+                "codEnabled",
+                "codFee",
+                "codMaxOrderValue",
+                "codAutoCancelHours",
+                "returnWindowDays",
+                "lowStockDefault",
+                "stageSlaMinutes"
+              ]
+            }
+          },
+          "canEditStore": {
+            "type": "boolean",
+            "description": "True when the user holds settings.store and sees the store fields"
+          },
+          "defaultShippingFee": {
+            "type": "number"
+          },
+          "freeShippingThreshold": {
+            "type": "number",
+            "nullable": true
+          },
+          "maxDeliveryAttempts": {
+            "type": "number"
+          },
+          "codEnabled": {
+            "type": "boolean"
+          },
+          "codFee": {
+            "type": "number"
+          },
+          "codMaxOrderValue": {
+            "type": "number",
+            "nullable": true
+          },
+          "codAutoCancelHours": {
+            "type": "number"
+          },
+          "returnWindowDays": {
+            "type": "number"
+          },
+          "lowStockDefault": {
+            "type": "number"
+          },
+          "stageSlaMinutes": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            }
+          },
+          "brandNameEn": {
+            "type": "string"
+          },
+          "brandNameUr": {
+            "type": "string"
+          },
+          "logoImageId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "logoDarkImageId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "faviconImageId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "currencyCode": {
+            "type": "string",
+            "example": "PKR"
+          },
+          "currencyMinorUnits": {
+            "type": "number",
+            "example": 2
+          },
+          "defaultLocale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ur"
+            ]
+          },
+          "contactEmail": {
+            "type": "string",
+            "nullable": true
+          },
+          "contactPhoneE164": {
+            "type": "string",
+            "nullable": true
+          },
+          "whatsappE164": {
+            "type": "string",
+            "nullable": true
+          },
+          "addressEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "addressUr": {
+            "type": "string",
+            "nullable": true
+          },
+          "theme": {
+            "$ref": "#/components/schemas/ThemeDto"
+          },
+          "socialLinks": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          "orderNumberPrefix": {
+            "type": "string"
+          },
+          "onlinePaymentWindowMinutes": {
+            "type": "number"
+          },
+          "checkoutReservationMinutes": {
+            "type": "number"
+          },
+          "ga4MeasurementId": {
+            "type": "string",
+            "nullable": true
+          },
+          "metaPixelId": {
+            "type": "string",
+            "nullable": true
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "version",
+          "operationalFields",
+          "canEditStore",
+          "updatedAt"
+        ]
+      },
+      "ContrastWarningDto": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "light",
+              "dark"
+            ]
+          },
+          "foreground": {
+            "type": "string",
+            "example": "onPrimary"
+          },
+          "background": {
+            "type": "string",
+            "example": "primary"
+          },
+          "ratio": {
+            "type": "number",
+            "example": 3.2
+          },
+          "required": {
+            "type": "number",
+            "example": 4.5
+          }
+        },
+        "required": [
+          "mode",
+          "foreground",
+          "background",
+          "ratio",
+          "required"
+        ]
+      },
+      "SettingsUpdateResultDto": {
+        "type": "object",
+        "properties": {
+          "settings": {
+            "$ref": "#/components/schemas/AdminSettingsDto"
+          },
+          "themeWarnings": {
+            "description": "WCAG AA contrast failures in the theme. Saving is not blocked.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContrastWarningDto"
+            }
+          }
+        },
+        "required": [
+          "settings",
+          "themeWarnings"
+        ]
+      },
+      "UpdateOperationalSettingsDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "The version you loaded"
+          },
+          "defaultShippingFee": {
+            "type": "number",
+            "description": "Paisa"
+          },
+          "freeShippingThreshold": {
+            "type": "number",
+            "nullable": true,
+            "description": "Paisa; null = none"
+          },
+          "maxDeliveryAttempts": {
+            "type": "number"
+          },
+          "codEnabled": {
+            "type": "boolean"
+          },
+          "codFee": {
+            "type": "number",
+            "description": "Paisa"
+          },
+          "codMaxOrderValue": {
+            "type": "number",
+            "nullable": true,
+            "description": "Paisa; null = no limit"
+          },
+          "codAutoCancelHours": {
+            "type": "number"
+          },
+          "returnWindowDays": {
+            "type": "number"
+          },
+          "lowStockDefault": {
+            "type": "number"
+          },
+          "stageSlaMinutes": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "Minutes per order status; keys: PENDING_CONFIRMATION, CONFIRMED, PICKING, PICKED, VERIFYING, VERIFIED, PACKING, READY_FOR_COURIER, DELIVERY_FAILED, ON_HOLD"
+          }
+        },
+        "required": [
+          "version"
+        ]
+      },
+      "UpdateStoreSettingsDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "The version you loaded"
+          },
+          "brandNameEn": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "brandNameUr": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "logoImageId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "logoDarkImageId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "faviconImageId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "defaultLocale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ur"
+            ]
+          },
+          "contactEmail": {
+            "type": "string",
+            "nullable": true
+          },
+          "contactPhoneE164": {
+            "type": "string",
+            "nullable": true
+          },
+          "whatsappE164": {
+            "type": "string",
+            "nullable": true
+          },
+          "addressEn": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500
+          },
+          "addressUr": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500
+          },
+          "theme": {
+            "description": "Validated against the theme schema",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ThemeDto"
+              }
+            ]
+          },
+          "socialLinks": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          "orderNumberPrefix": {
+            "type": "string",
+            "pattern": "^[A-Z0-9]{1,10}$",
+            "example": "ORD"
+          },
+          "onlinePaymentWindowMinutes": {
+            "type": "number"
+          },
+          "checkoutReservationMinutes": {
+            "type": "number"
+          },
+          "ga4MeasurementId": {
+            "type": "string",
+            "nullable": true,
+            "example": "G-ABC123XYZ9"
+          },
+          "metaPixelId": {
+            "type": "string",
+            "nullable": true,
+            "example": "123456789012345"
+          }
+        },
+        "required": [
+          "version"
+        ]
+      },
+      "RoleRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string",
+            "example": "PICKER"
+          },
+          "name": {
+            "type": "string",
+            "example": "Picker"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name"
+        ]
+      },
+      "StaffProfileDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fullName": {
+            "type": "string",
+            "example": "Ayesha Khan"
+          },
+          "email": {
+            "type": "string",
+            "example": "ayesha@example.pk"
+          },
+          "phoneE164": {
+            "type": "string",
+            "nullable": true,
+            "example": "+923001234567"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "INVITED",
+              "ACTIVE",
+              "DEACTIVATED"
+            ]
+          },
+          "preferredLocale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ur"
+            ]
+          },
+          "passwordChangeRequired": {
+            "type": "boolean",
+            "description": "Must replace a temporary password before doing anything else"
+          },
+          "lastLoginAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "lockedUntil": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Set while sign-in is locked after repeated wrong passwords"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoleRefDto"
+            }
+          },
+          "version": {
+            "type": "number",
+            "description": "Send back on PATCH; a stale value gets 409 VERSION_CONFLICT"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "permissions": {
+            "type": "array",
+            "description": "Effective permissions",
+            "items": {
+              "type": "string",
+              "enum": [
+                "dashboard.view",
+                "reports.view",
+                "catalog.view",
+                "catalog.manage",
+                "catalog.import_export",
+                "inventory.view",
+                "inventory.adjust",
+                "orders.view",
+                "orders.confirm",
+                "orders.confirm_flagged",
+                "orders.edit",
+                "orders.edit_discount",
+                "orders.cancel",
+                "orders.hold",
+                "orders.assign_tasks",
+                "fulfillment.pick",
+                "fulfillment.verify",
+                "fulfillment.pack",
+                "fulfillment.handover",
+                "shipments.view",
+                "shipments.manage",
+                "shipments.delivery_decisions",
+                "shipping.manage",
+                "couriers.coverage",
+                "payments.view",
+                "payments.cod_override",
+                "cod.reconcile",
+                "cod.rules",
+                "risk.manage",
+                "returns.view",
+                "returns.manage",
+                "returns.receive",
+                "refunds.manage",
+                "coupons.manage",
+                "content.manage",
+                "customers.view",
+                "customers.manage",
+                "couriers.config",
+                "staff.manage",
+                "roles.manage",
+                "settings.store",
+                "templates.manage",
+                "integrations.view",
+                "audit.view",
+                "audit.export",
+                "system.view"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "fullName",
+          "email",
+          "phoneE164",
+          "status",
+          "preferredLocale",
+          "passwordChangeRequired",
+          "lastLoginAt",
+          "lockedUntil",
+          "roles",
+          "version",
+          "createdAt",
+          "updatedAt",
+          "permissions"
+        ]
+      },
+      "StaffLoginResultDto": {
+        "type": "object",
+        "properties": {
+          "accessExpiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Refresh (POST /auth/staff/refresh) shortly before this"
+          },
+          "sessionExpiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The session ends here; sign in again after it"
+          },
+          "user": {
+            "$ref": "#/components/schemas/StaffProfileDto"
+          }
+        },
+        "required": [
+          "accessExpiresAt",
+          "sessionExpiresAt",
+          "user"
+        ]
+      },
+      "StaffLoginDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "admin@storeapp.local",
+            "maxLength": 254
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "StaffSessionDto": {
+        "type": "object",
+        "properties": {
+          "accessExpiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Refresh (POST /auth/staff/refresh) shortly before this"
+          },
+          "sessionExpiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The session ends here; sign in again after it"
+          }
+        },
+        "required": [
+          "accessExpiresAt",
+          "sessionExpiresAt"
+        ]
+      },
+      "ChangePasswordDto": {
+        "type": "object",
+        "properties": {
+          "currentPassword": {
+            "type": "string",
+            "format": "password",
+            "maxLength": 128
+          },
+          "newPassword": {
+            "type": "string",
+            "minLength": 12,
+            "maxLength": 128,
+            "format": "password"
+          }
+        },
+        "required": [
+          "currentPassword",
+          "newPassword"
+        ]
+      },
+      "ForgotPasswordDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "SetPasswordWithLinkDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "The token from the emailed link",
+            "maxLength": 128
+          },
+          "password": {
+            "type": "string",
+            "minLength": 12,
+            "maxLength": 128,
+            "format": "password"
+          }
+        },
+        "required": [
+          "token",
+          "password"
+        ]
+      },
+      "StaffUserDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fullName": {
+            "type": "string",
+            "example": "Ayesha Khan"
+          },
+          "email": {
+            "type": "string",
+            "example": "ayesha@example.pk"
+          },
+          "phoneE164": {
+            "type": "string",
+            "nullable": true,
+            "example": "+923001234567"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "INVITED",
+              "ACTIVE",
+              "DEACTIVATED"
+            ]
+          },
+          "preferredLocale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ur"
+            ]
+          },
+          "passwordChangeRequired": {
+            "type": "boolean",
+            "description": "Must replace a temporary password before doing anything else"
+          },
+          "lastLoginAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "lockedUntil": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Set while sign-in is locked after repeated wrong passwords"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoleRefDto"
+            }
+          },
+          "version": {
+            "type": "number",
+            "description": "Send back on PATCH; a stale value gets 409 VERSION_CONFLICT"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "fullName",
+          "email",
+          "phoneE164",
+          "status",
+          "preferredLocale",
+          "passwordChangeRequired",
+          "lastLoginAt",
+          "lockedUntil",
+          "roles",
+          "version",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "InviteStaffDto": {
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 254
+          },
+          "phoneE164": {
+            "type": "string",
+            "nullable": true,
+            "example": "+923001234567"
+          },
+          "preferredLocale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ur"
+            ],
+            "default": "en",
+            "description": "Language of their emails"
+          },
+          "roleIds": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "fullName",
+          "email",
+          "roleIds"
+        ]
+      },
+      "UpdateStaffDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "The version you loaded"
+          },
+          "fullName": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "phoneE164": {
+            "type": "string",
+            "nullable": true,
+            "description": "null removes the number"
+          },
+          "preferredLocale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ur"
+            ]
+          },
+          "roleIds": {
+            "description": "Replaces all roles. Ends the user’s sessions. Not allowed on yourself.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "version"
+        ]
+      },
+      "RoleDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string",
+            "example": "WAREHOUSE_LEAD"
+          },
+          "name": {
+            "type": "string",
+            "example": "Warehouse lead"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "isSystem": {
+            "type": "boolean",
+            "description": "Seeded role (SUPER_ADMIN, ADMIN, PICKER, VERIFIER, PACKER)"
+          },
+          "editable": {
+            "type": "boolean",
+            "description": "False only for SUPER_ADMIN"
+          },
+          "deletable": {
+            "type": "boolean",
+            "description": "False for system roles"
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "dashboard.view",
+                "reports.view",
+                "catalog.view",
+                "catalog.manage",
+                "catalog.import_export",
+                "inventory.view",
+                "inventory.adjust",
+                "orders.view",
+                "orders.confirm",
+                "orders.confirm_flagged",
+                "orders.edit",
+                "orders.edit_discount",
+                "orders.cancel",
+                "orders.hold",
+                "orders.assign_tasks",
+                "fulfillment.pick",
+                "fulfillment.verify",
+                "fulfillment.pack",
+                "fulfillment.handover",
+                "shipments.view",
+                "shipments.manage",
+                "shipments.delivery_decisions",
+                "shipping.manage",
+                "couriers.coverage",
+                "payments.view",
+                "payments.cod_override",
+                "cod.reconcile",
+                "cod.rules",
+                "risk.manage",
+                "returns.view",
+                "returns.manage",
+                "returns.receive",
+                "refunds.manage",
+                "coupons.manage",
+                "content.manage",
+                "customers.view",
+                "customers.manage",
+                "couriers.config",
+                "staff.manage",
+                "roles.manage",
+                "settings.store",
+                "templates.manage",
+                "integrations.view",
+                "audit.view",
+                "audit.export",
+                "system.view"
+              ]
+            }
+          },
+          "staffCount": {
+            "type": "number",
+            "description": "Staff users holding the role"
+          },
+          "version": {
+            "type": "number"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "description",
+          "isSystem",
+          "editable",
+          "deletable",
+          "permissions",
+          "staffCount",
+          "version",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "CreateRoleDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "WAREHOUSE_LEAD",
+            "pattern": "^[A-Z][A-Z0-9_]{1,39}$"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500
+          },
+          "permissions": {
+            "type": "array",
+            "description": "SUPER_ADMIN-only codes are refused",
+            "items": {
+              "type": "string",
+              "enum": [
+                "dashboard.view",
+                "reports.view",
+                "catalog.view",
+                "catalog.manage",
+                "catalog.import_export",
+                "inventory.view",
+                "inventory.adjust",
+                "orders.view",
+                "orders.confirm",
+                "orders.confirm_flagged",
+                "orders.edit",
+                "orders.edit_discount",
+                "orders.cancel",
+                "orders.hold",
+                "orders.assign_tasks",
+                "fulfillment.pick",
+                "fulfillment.verify",
+                "fulfillment.pack",
+                "fulfillment.handover",
+                "shipments.view",
+                "shipments.manage",
+                "shipments.delivery_decisions",
+                "shipping.manage",
+                "couriers.coverage",
+                "payments.view",
+                "payments.cod_override",
+                "cod.reconcile",
+                "cod.rules",
+                "risk.manage",
+                "returns.view",
+                "returns.manage",
+                "returns.receive",
+                "refunds.manage",
+                "coupons.manage",
+                "content.manage",
+                "customers.view",
+                "customers.manage",
+                "couriers.config",
+                "staff.manage",
+                "roles.manage",
+                "settings.store",
+                "templates.manage",
+                "integrations.view",
+                "audit.view",
+                "audit.export",
+                "system.view"
+              ]
+            }
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "permissions"
+        ]
+      },
+      "UpdateRoleDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "The version you loaded"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500
+          },
+          "permissions": {
+            "type": "array",
+            "description": "Replaces all permissions; holders must refresh their session",
+            "items": {
+              "type": "string",
+              "enum": [
+                "dashboard.view",
+                "reports.view",
+                "catalog.view",
+                "catalog.manage",
+                "catalog.import_export",
+                "inventory.view",
+                "inventory.adjust",
+                "orders.view",
+                "orders.confirm",
+                "orders.confirm_flagged",
+                "orders.edit",
+                "orders.edit_discount",
+                "orders.cancel",
+                "orders.hold",
+                "orders.assign_tasks",
+                "fulfillment.pick",
+                "fulfillment.verify",
+                "fulfillment.pack",
+                "fulfillment.handover",
+                "shipments.view",
+                "shipments.manage",
+                "shipments.delivery_decisions",
+                "shipping.manage",
+                "couriers.coverage",
+                "payments.view",
+                "payments.cod_override",
+                "cod.reconcile",
+                "cod.rules",
+                "risk.manage",
+                "returns.view",
+                "returns.manage",
+                "returns.receive",
+                "refunds.manage",
+                "coupons.manage",
+                "content.manage",
+                "customers.view",
+                "customers.manage",
+                "couriers.config",
+                "staff.manage",
+                "roles.manage",
+                "settings.store",
+                "templates.manage",
+                "integrations.view",
+                "audit.view",
+                "audit.export",
+                "system.view"
+              ]
+            }
+          }
+        },
+        "required": [
+          "version"
+        ]
+      },
+      "PermissionDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "dashboard.view",
+              "reports.view",
+              "catalog.view",
+              "catalog.manage",
+              "catalog.import_export",
+              "inventory.view",
+              "inventory.adjust",
+              "orders.view",
+              "orders.confirm",
+              "orders.confirm_flagged",
+              "orders.edit",
+              "orders.edit_discount",
+              "orders.cancel",
+              "orders.hold",
+              "orders.assign_tasks",
+              "fulfillment.pick",
+              "fulfillment.verify",
+              "fulfillment.pack",
+              "fulfillment.handover",
+              "shipments.view",
+              "shipments.manage",
+              "shipments.delivery_decisions",
+              "shipping.manage",
+              "couriers.coverage",
+              "payments.view",
+              "payments.cod_override",
+              "cod.reconcile",
+              "cod.rules",
+              "risk.manage",
+              "returns.view",
+              "returns.manage",
+              "returns.receive",
+              "refunds.manage",
+              "coupons.manage",
+              "content.manage",
+              "customers.view",
+              "customers.manage",
+              "couriers.config",
+              "staff.manage",
+              "roles.manage",
+              "settings.store",
+              "templates.manage",
+              "integrations.view",
+              "audit.view",
+              "audit.export",
+              "system.view"
+            ],
+            "example": "orders.confirm"
+          },
+          "group": {
+            "type": "string",
+            "enum": [
+              "dashboard",
+              "catalog",
+              "orders",
+              "fulfillment",
+              "shipping",
+              "payments",
+              "returns",
+              "marketing",
+              "super_admin"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "description": "English description; the web translates by code"
+          },
+          "superAdminOnly": {
+            "type": "boolean",
+            "description": "Held only by SUPER_ADMIN; can never be granted to a role"
+          }
+        },
+        "required": [
+          "code",
+          "group",
+          "description",
+          "superAdminOnly"
+        ]
+      },
+      "AuditLogSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "1042"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actorType": {
+            "type": "string",
+            "enum": [
+              "STAFF",
+              "CUSTOMER",
+              "GUEST",
+              "SYSTEM",
+              "WEBHOOK",
+              "JOB"
+            ]
+          },
+          "actorId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "actorName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Staff name for staff actors"
+          },
+          "actorRoles": {
+            "example": [
+              "ADMIN"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "action": {
+            "type": "string",
+            "example": "store_settings.update"
+          },
+          "entityType": {
+            "type": "string",
+            "nullable": true
+          },
+          "entityId": {
+            "type": "string",
+            "nullable": true
+          },
+          "ip": {
+            "type": "string",
+            "nullable": true
+          },
+          "requestId": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "actorType",
+          "actorId",
+          "actorName",
+          "actorRoles",
+          "action",
+          "entityType",
+          "entityId",
+          "ip",
+          "requestId"
+        ]
+      },
+      "AuditLogDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "1042"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actorType": {
+            "type": "string",
+            "enum": [
+              "STAFF",
+              "CUSTOMER",
+              "GUEST",
+              "SYSTEM",
+              "WEBHOOK",
+              "JOB"
+            ]
+          },
+          "actorId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "actorName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Staff name for staff actors"
+          },
+          "actorRoles": {
+            "example": [
+              "ADMIN"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "action": {
+            "type": "string",
+            "example": "store_settings.update"
+          },
+          "entityType": {
+            "type": "string",
+            "nullable": true
+          },
+          "entityId": {
+            "type": "string",
+            "nullable": true
+          },
+          "ip": {
+            "type": "string",
+            "nullable": true
+          },
+          "requestId": {
+            "type": "string",
+            "nullable": true
+          },
+          "before": {
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": true,
+            "description": "Redacted"
+          },
+          "after": {
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": true,
+            "description": "Redacted"
+          },
+          "diff": {
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": true,
+            "description": "`{ field: { before, after } }` for changed fields; secrets shown as [REDACTED]"
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "userAgent": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "actorType",
+          "actorId",
+          "actorName",
+          "actorRoles",
+          "action",
+          "entityType",
+          "entityId",
+          "ip",
+          "requestId",
+          "before",
+          "after",
+          "diff",
+          "metadata",
+          "userAgent"
+        ]
+      }
+    }
+  }
+}

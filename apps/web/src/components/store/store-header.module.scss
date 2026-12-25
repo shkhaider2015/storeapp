@@ -1,0 +1,42 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+@use 'clay' as *;
+
+.header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 5;
+  padding-block: $space-3;
+  padding-inline: $space-4;
+  background: $color-background;
+}
+
+.inner {
+  @include clay-surface(1);
+
+  display: flex;
+  gap: $space-3;
+  align-items: center;
+  justify-content: space-between;
+  max-inline-size: 72rem;
+  padding-block: $space-2;
+  padding-inline: $space-5;
+  margin-inline: auto;
+  border-radius: $radius-pill;
+}
+
+.brand {
+  font-family: $font-heading;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: $color-text;
+  text-decoration: none;
+
+  @include focus-ring;
+}
+
+.actions {
+  display: flex;
+  gap: $space-1;
+  align-items: center;
+}

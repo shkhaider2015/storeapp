@@ -1,0 +1,72 @@
+@use 'tokens' as *;
+@use 'breakpoints' as *;
+
+.shell.shell {
+  min-block-size: 100vh;
+}
+
+.loading {
+  display: grid;
+  place-items: center;
+  min-block-size: 100vh;
+}
+
+.sider {
+  border-inline-end: 1px solid $color-border;
+}
+
+.brand {
+  padding-block: $space-4;
+  padding-inline: $space-5;
+}
+
+.brandLink {
+  font-family: $font-heading;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: $color-text;
+  text-decoration: none;
+}
+
+.header {
+  display: flex;
+  gap: $space-3;
+  align-items: center;
+  justify-content: space-between;
+  border-block-end: 1px solid $color-border;
+}
+
+.area {
+  display: none;
+
+  @include from(md) {
+    display: inline;
+  }
+}
+
+.actions {
+  display: flex;
+  gap: $space-2;
+  align-items: center;
+  margin-inline-start: auto;
+}
+
+.userName {
+  display: none;
+  max-inline-size: 12rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  @include from(sm) {
+    display: inline-block;
+  }
+}
+
+.content {
+  padding: $space-4;
+
+  @include from(md) {
+    padding: $space-6;
+  }
+}

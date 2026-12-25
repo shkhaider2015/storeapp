@@ -57,6 +57,19 @@ phases **L1–L3** at the end; everything before them runs on mock providers.
   screens (operational vs store/theme), audit log viewer.
 - **Done when**: no style flicker on SSR in light/dark/RTL (Playwright screenshot test);
   admin can log in and manage staff.
+- **Built**: `apps/web` (`proxy.ts` for the `/api/v1` proxy, locale routing and the
+  admin sign-in redirect; settings-driven theme with no flicker; fonts; RTK Query base
+  API; Sentry), the clay kit, and admin screens for sign-in, password reset, invites,
+  forced password change, staff, roles, settings (operational / store / theme) and the
+  audit log (filters, diff, CSV export). Storybook stories for every reusable component
+  plus `Foundations/Nastaliq stress`. Tests: `e2e/tests/ssr-no-flicker.spec.ts`,
+  `admin-staff.spec.ts` and `theme-switch.spec.ts` (Playwright, new `e2e` package and CI
+  step); web unit tests (theme maths, base query refresh, Sentry scrubbing, Yup schemas,
+  message parity). Settings limits, patterns and the SLA status list moved to
+  `packages/shared` (the API now rejects unknown `stageSlaMinutes` keys);
+  `packages/api-client` is generated from the API. Still open: automated screenshot
+  comparison of the Nastaliq stress story; axe checks arrive with the storefront pages
+  (Phase 8).
 
 ## Milestone B — Catalog
 

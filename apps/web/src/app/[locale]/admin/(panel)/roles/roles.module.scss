@@ -1,0 +1,44 @@
+@use 'tokens' as *;
+
+.alert {
+  margin-block-end: $space-4;
+}
+
+.permissions {
+  min-inline-size: 0;
+  padding: 0;
+  margin-block: 0 $space-5;
+  margin-inline: 0;
+  border: 0;
+}
+
+.legend {
+  margin-block-end: $space-3;
+  font-weight: 600;
+}
+
+.groups {
+  display: grid;
+  gap: $space-4;
+}
+
+.group {
+  padding: $space-3;
+  border: 1px solid $color-border;
+  border-radius: $radius-sm;
+}
+
+.groupTitle {
+  font-weight: 600;
+}
+
+.items {
+  display: grid;
+  gap: $space-2;
+  padding-inline-start: $space-5;
+  margin-block-start: $space-2;
+}
+
+.saTag {
+  margin-inline-start: $space-2;
+}

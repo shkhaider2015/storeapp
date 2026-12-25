@@ -1,0 +1,17 @@
+@use 'tokens' as *;
+
+.alert {
+  margin-block-end: $space-4;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-3;
+  justify-content: center;
+  margin-block-start: $space-4;
+}
+
+.narrow {
+  max-inline-size: 32rem;
+}
