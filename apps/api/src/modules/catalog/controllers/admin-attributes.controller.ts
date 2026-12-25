@@ -27,7 +27,7 @@ import {
   UpdateAttributeDto,
   UpdateAttributeValueDto,
 } from '../dto/attribute.dto';
-import { OrderedIdsDto, VersionDto } from '../dto/fields';
+import { OrderedIdsDto, VersionDto } from '../../../core/http/fields';
 import { AttributesService } from '../services/attributes.service';
 
 /** Product attributes (Size, Colour, Volume, …) and their values. */

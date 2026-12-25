@@ -9,7 +9,7 @@ import { Check, Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn 
 @Index('ix_status_history_entity', ['entityType', 'entityId', 'createdAt'])
 @Check(
   'ck_status_history_entity_type',
-  `"entity_type" IN ('ORDER', 'PAYMENT', 'SHIPMENT', 'RETURN', 'FULFILLMENT_TASK', 'REFUND', 'STAFF_USER', 'CATEGORY')`,
+  `"entity_type" IN ('ORDER', 'PAYMENT', 'SHIPMENT', 'RETURN', 'FULFILLMENT_TASK', 'REFUND', 'STAFF_USER', 'CATEGORY', 'IMAGE')`,
 )
 @Check('ck_status_history_field', `"field" IN ('status', 'payment_status')`)
 @Check(

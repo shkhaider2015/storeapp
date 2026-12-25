@@ -15,6 +15,7 @@ import {
 } from 'typeorm';
 import { Audited } from '../../../core/audit/audited.decorator';
 import { uuidv7 } from '../../../core/database/uuid';
+import { Image } from '../../media/entities/image.entity';
 
 /**
  * A node of the category tree (docs/02-data-model.md §4). `path` and `depth` are derived
@@ -25,6 +26,7 @@ import { uuidv7 } from '../../../core/database/uuid';
 @Audited({ entityType: 'category', exclude: ['path', 'depth'] })
 @Index('uq_categories_slug', ['slug'], { unique: true, where: '"deleted_at" IS NULL' })
 @Index('ix_categories_parent', ['parentId', 'sortOrder'])
+@Index('ix_categories_image', ['imageId'])
 @Index('ix_categories_path', ['path'], { spatial: true }) // GiST, for subtree queries
 @Check('ck_categories_status', `"status" IN ('DRAFT', 'PUBLISHED')`)
 @Check('ck_categories_depth', `"depth" = nlevel("path") - 1`)
@@ -76,6 +78,13 @@ export class Category {
 
   @Column({ name: 'seo_description_ur', type: 'text', nullable: true })
   seoDescriptionUr!: string | null;
+
+  @Column({ name: 'image_id', type: 'uuid', nullable: true })
+  imageId!: string | null;
+
+  @ManyToOne(() => Image, { onDelete: 'NO ACTION' })
+  @JoinColumn({ name: 'image_id', foreignKeyConstraintName: 'fk_categories_image' })
+  image?: Image | null;
 
   /** Null on a subcategory = same as its parent. */
   @Column({ name: 'is_returnable', type: 'boolean', nullable: true })

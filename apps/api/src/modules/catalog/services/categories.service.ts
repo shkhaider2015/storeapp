@@ -7,6 +7,7 @@ import {
   categoryMachine,
   CategoryStatus,
   ErrorCode,
+  ImagePurpose,
   missingUrduFields,
   StatusEntityType,
 } from '@storeapp/shared';
@@ -15,12 +16,13 @@ import { uuidv7 } from '../../../core/database/uuid';
 import { DomainError } from '../../../core/http/domain-error';
 import { StateMachineService } from '../../../core/state-machine/state-machine.service';
 import { TransactionService } from '../../../core/state-machine/transaction.service';
+import { type ImageDto } from '../../media/dto/image.dto';
+import { ImagesService } from '../../media/services/images.service';
 import { CategoryAttribute } from '../entities/category-attribute.entity';
 import { Category } from '../entities/category.entity';
 import {
   assertUrduComplete,
   assignDefined,
-  invalidField,
   lockCatalogStructure,
   sameIds,
   takenField,
@@ -42,6 +44,7 @@ export interface CategoryView {
   seoTitleUr: string | null;
   seoDescriptionEn: string | null;
   seoDescriptionUr: string | null;
+  image: ImageDto | null;
   isReturnable: boolean | null;
   effectiveReturnable: boolean;
   isActive: boolean;
@@ -63,6 +66,7 @@ export interface CategoryContent {
   seoTitleUr?: string | null;
   seoDescriptionEn?: string | null;
   seoDescriptionUr?: string | null;
+  imageId?: string | null;
   isReturnable?: boolean | null;
   isActive?: boolean;
 }
@@ -81,11 +85,13 @@ export class CategoriesService {
     private readonly tx: TransactionService,
     private readonly stateMachine: StateMachineService,
     private readonly categoryAttributes: CategoryAttributesService,
+    private readonly images: ImagesService,
   ) {}
 
   /** The whole tree, parents before their children. */
   async list(): Promise<CategoryView[]> {
-    return (await this.nodes(this.dataSource.manager)).map(toView);
+    const { manager } = this.dataSource;
+    return this.toViews(manager, await this.nodes(manager));
   }
 
   get(id: string): Promise<CategoryView> {
@@ -99,6 +105,7 @@ export class CategoriesService {
       const depth = parent ? parent.depth + 1 : 0;
       if (depth >= CatalogLimits.CATEGORY_LEVELS_MAX) throw tooDeep();
       await this.assertSlugFree(manager, content.slug);
+      if (content.imageId) await this.attachImage(manager, content.imageId);
 
       const id = uuidv7();
       await manager.save(
@@ -119,10 +126,11 @@ export class CategoriesService {
   }
 
   update(id: string, { version, ...changes }: UpdateCategoryInput): Promise<CategoryView> {
-    return this.tx.run(async ({ manager }) => {
+    return this.tx.run(async (tx) => {
+      const { manager } = tx;
       const category = await this.lock(manager, id, version);
       if (changes.isReturnable === null && category.parentId === null) {
-        throw invalidField(
+        throw DomainError.invalidField(
           'isReturnable',
           'isDefined',
           'A top-level category has no parent to inherit from',
@@ -131,11 +139,16 @@ export class CategoriesService {
       if (changes.slug !== undefined && changes.slug !== category.slug) {
         await this.assertSlugFree(manager, changes.slug, id);
       }
+      const oldImageId = category.imageId;
+      if (changes.imageId && changes.imageId !== oldImageId) {
+        await this.attachImage(manager, changes.imageId);
+      }
       assignDefined<Category>(category, changes);
       if (category.status === CategoryStatus.PUBLISHED) {
         assertUrduComplete(category, CATEGORY_BILINGUAL_FIELDS);
       }
       await manager.save(category);
+      if (oldImageId && oldImageId !== category.imageId) await this.images.release(tx, oldImageId);
       return this.view(manager, id);
     });
   }
@@ -205,7 +218,7 @@ export class CategoriesService {
         category.sortOrder = index;
         await manager.save(category);
       }
-      return (await this.nodes(manager)).map(toView);
+      return this.toViews(manager, await this.nodes(manager));
     });
   }
 
@@ -218,7 +231,8 @@ export class CategoriesService {
   }
 
   async remove(id: string, version: number): Promise<void> {
-    await this.tx.run(async ({ manager }) => {
+    await this.tx.run(async (tx) => {
+      const { manager } = tx;
       await lockCatalogStructure(manager);
       const category = await this.lock(manager, id, version);
       if (await manager.existsBy(Category, { parentId: id })) {
@@ -230,6 +244,12 @@ export class CategoriesService {
       // Assignments go too, so the attributes no longer count as in use.
       const assigned = await manager.findBy(CategoryAttribute, { categoryId: id });
       if (assigned.length) await manager.remove(assigned);
+      const { imageId } = category;
+      if (imageId) {
+        category.imageId = null;
+        await manager.save(category);
+        await this.images.release(tx, imageId);
+      }
       await manager.softRemove(category);
     });
   }
@@ -267,7 +287,8 @@ export class CategoriesService {
 
   private async findParent(manager: EntityManager, id: string): Promise<Category> {
     const parent = await manager.findOneBy(Category, { id });
-    if (!parent) throw invalidField('parentId', 'exists', 'The parent category does not exist');
+    if (!parent)
+      throw DomainError.invalidField('parentId', 'exists', 'The parent category does not exist');
     return parent;
   }
 
@@ -284,6 +305,18 @@ export class CategoriesService {
     return last === null ? 0 : last + 1;
   }
 
+  private attachImage(manager: EntityManager, imageId: string): Promise<void> {
+    return this.images.attach(manager, imageId, ImagePurpose.CATEGORY, 'imageId');
+  }
+
+  private async toViews(manager: EntityManager, nodes: CategoryNode[]): Promise<CategoryView[]> {
+    const images = await this.images.findByIds(
+      manager,
+      nodes.map((n) => n.category.imageId),
+    );
+    return nodes.map((n) => toView(n, images.get(n.category.imageId ?? '') ?? null));
+  }
+
   private async nodes(manager: EntityManager): Promise<CategoryNode[]> {
     return buildCategoryTree(await manager.find(Category));
   }
@@ -292,7 +325,8 @@ export class CategoriesService {
     // Inherited values need the ancestors; the whole tree is a few hundred rows at most.
     const node = (await this.nodes(manager)).find((n) => n.category.id === id);
     if (!node) throw notFound();
-    return toView(node);
+    const [view] = await this.toViews(manager, [node]);
+    return view!;
   }
 }
 
@@ -315,7 +349,10 @@ function isWithin(path: string, ancestor: string): boolean {
   return path === ancestor || path.startsWith(`${ancestor}.`);
 }
 
-function toView({ category: c, visible, returnable }: CategoryNode): CategoryView {
+function toView(
+  { category: c, visible, returnable }: CategoryNode,
+  image: ImageDto | null,
+): CategoryView {
   return {
     id: c.id,
     parentId: c.parentId,
@@ -329,6 +366,7 @@ function toView({ category: c, visible, returnable }: CategoryNode): CategoryVie
     seoTitleUr: c.seoTitleUr,
     seoDescriptionEn: c.seoDescriptionEn,
     seoDescriptionUr: c.seoDescriptionUr,
+    image,
     isReturnable: c.isReturnable,
     effectiveReturnable: returnable,
     isActive: c.isActive,

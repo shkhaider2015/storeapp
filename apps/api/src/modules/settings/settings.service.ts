@@ -5,6 +5,7 @@ import {
   type ContrastWarning,
   editableOperationalSettings,
   ErrorCode,
+  ImagePurpose,
   OPERATIONAL_SETTING_FIELDS,
   themeContrastWarnings,
   themeSchema,
@@ -16,6 +17,7 @@ import { currentActor, type RequestContextStore } from '../../core/context/reque
 import { DomainError } from '../../core/http/domain-error';
 import { REDIS } from '../../core/redis/redis.module';
 import { TransactionService } from '../../core/state-machine/transaction.service';
+import { ImagesService } from '../media/services/images.service';
 import { STORE_SETTINGS_ID, StoreSettings } from './store-settings.entity';
 
 export const SETTINGS_CACHE_KEY = 'settings:v1';
@@ -62,6 +64,8 @@ export const STORE_FIELDS = [
   'metaPixelId',
 ] as const satisfies readonly (keyof StoreSettings)[];
 
+const IMAGE_FIELDS = ['logoImageId', 'logoDarkImageId', 'faviconImageId'] as const;
+
 export type OperationalSettingsPatch = Partial<
   Pick<StoreSettings, (typeof OPERATIONAL_FIELDS)[number]>
 >;
@@ -87,6 +91,7 @@ export class SettingsService {
     @Inject(REDIS) private readonly redis: Redis,
     private readonly tx: TransactionService,
     private readonly cls: ClsService<RequestContextStore>,
+    private readonly images: ImagesService,
   ) {}
 
   async get(): Promise<StoreSettings> {
@@ -157,7 +162,8 @@ export class SettingsService {
     expectedVersion: number,
   ): Promise<SettingsUpdateResult> {
     const actor = currentActor(this.cls);
-    const settings = await this.tx.run(async ({ manager }) => {
+    const settings = await this.tx.run(async (tx) => {
+      const { manager } = tx;
       const current = await manager.findOne(StoreSettings, {
         where: { id: STORE_SETTINGS_ID },
         lock: { mode: 'pessimistic_write' },
@@ -169,11 +175,21 @@ export class SettingsService {
           'The settings were changed by someone else. Reload and try again.',
         );
       }
+      const replaced: string[] = [];
+      for (const field of IMAGE_FIELDS) {
+        const next = changes[field];
+        const previous = current[field];
+        if (next === undefined || next === previous) continue;
+        if (next) await this.images.attach(manager, next, ImagePurpose.BRAND, field);
+        if (previous) replaced.push(previous);
+      }
       Object.assign(current, changes, {
         updatedBy: actor.type === AuditActorType.STAFF ? (actor.id ?? null) : null,
       });
       // save(), not update(): the AuditSubscriber only sees entity-manager saves.
-      return manager.save(current);
+      const saved = await manager.save(current);
+      for (const id of new Set(replaced)) await this.images.release(tx, id);
+      return saved;
     });
     await this.cache(settings);
     return { settings, themeWarnings: themeContrastWarnings(settings.theme) };

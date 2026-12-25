@@ -205,7 +205,7 @@ sequenceDiagram
 
 - Width-bound, aspect ratio kept, **never upscale** (if the original is 700 px wide,
   `medium` and `large` are not generated; the loader falls back to the largest available).
-- Upload validation: JPEG/PNG/WebP by **magic bytes** (`file-type`), max 10 MB, max
+- Upload validation: JPEG/PNG/WebP by **magic bytes**, max 10 MB, max
   6000 × 6000 px, min 600 px on the long side for catalog images **[ASSUMPTION]**.
 - Processing job (sharp): `rotate()` (EXIF orientation) → strip metadata → resize →
   encode WebP + progressive JPEG (mozjpeg) → upload with
@@ -217,6 +217,14 @@ sequenceDiagram
   product card `(max-width: 768px) 50vw, 25vw`), `placeholder="blur"` with
   `blurDataURL`, lazy below the fold, `priority` for the main product image.
 - CDN in front of the bucket (Cloudflare or CloudFront).
+- **Built in Phase 6**: rules and sizes in `packages/shared/media`, rendering in
+  `modules/media/services/image-file.ts`, `MediaImage` on the web. `thumb` is always
+  generated, at the original's width when that is under 160 px (favicons). The 600 px
+  minimum applies to `CATALOG`, `CATEGORY` and `BANNER`, not to logos. An `images` sweep
+  every 30 minutes requeues lost jobs, fails uploads still unprocessed after 24 hours and
+  deletes uploads that nothing used within 24 hours.
+- Uploads pass through the web's `proxy.ts`. Next cuts request bodies off silently at
+  `experimental.proxyClientMaxBodySize`; keep it above the 10 MB image limit.
 
 ---
 
@@ -267,4 +275,10 @@ sequenceDiagram
 - S3-compatible (`@aws-sdk/client-s3`), buckets: `public-media` (CDN, immutable images),
   `private` (originals, return photos, labels, PDFs, CSV imports/exports; signed URLs,
   10-minute expiry).
+- The public bucket allows anonymous **reads** only (no listing). In development the
+  one-shot `storage-init` Compose service sets that policy.
+- Without `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` and `S3_PUBLIC_BASE_URL` the API still
+  boots; uploads answer `NOT_CONFIGURED`. `/health/ready` checks both buckets.
+- Signed URLs are not built yet; they come with the first feature that shows a private
+  file (labels in Phase 13, return photos in Phase 16).
 - Lifecycle: CSV imports/exports deleted after 30 days.

@@ -161,6 +161,7 @@ describe('catalog schemas', () => {
     slug: 'shirts',
     descriptionEn: 'Cotton',
     descriptionUr: '',
+    imageId: null,
     returnable: 'inherit',
     isActive: true,
   };

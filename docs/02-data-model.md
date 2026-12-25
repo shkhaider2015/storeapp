@@ -100,8 +100,8 @@ erDiagram
 The API splits updates into two endpoints (`PATCH /admin/settings/operational`,
 `PATCH /admin/settings/store`) guarded by different permissions.
 
-**Built in Phase 2** (`modules/settings`): the image columns have no foreign key until the
-`images` table exists (Phase 6). `updated_by` references `staff_users` since Phase 3
+**Built in Phase 2** (`modules/settings`): the image columns reference `images` since
+Phase 6 and accept only `BRAND` images. `updated_by` references `staff_users` since Phase 3
 (`ON DELETE SET NULL`). `theme`
 holds `{ primaryChoice, accentChoice, light, dark }` (`themeSchema` in
 `packages/shared/theme`); clay radii stay fixed CSS tokens (doc 10 §3), so `radius`/`clay`
@@ -143,10 +143,21 @@ audit columns. Publishing requires Urdu fields (same rule as products).
 | original_key | Original stored privately (for reprocessing), never served |
 | mime, bytes, width, height | Of the original after auto-rotate |
 | status | `PENDING`, `PROCESSING`, `READY`, `FAILED` |
-| renditions | jsonb `{ thumb: { webp: {url,w,h,bytes}, jpeg: {...} }, small: …, medium: …, large: … }` |
+| renditions | jsonb `{ thumb: { webp: {key,width,height,bytes}, jpeg: {...} }, small: …, medium: …, large: … }`. Storage keys, not URLs, so the CDN address can change |
 | blur_data_url | tiny base64 WebP (~20 px) |
 | alt_en / alt_ur | |
 | created_by, created_at, deleted_at | Deleting enqueues removal of all renditions + original |
+
+**Built in Phase 6** (`modules/media`):
+- `status` changes through the `image` state machine, by worker jobs only. `READY` and
+  `FAILED` are final: a failed upload is replaced, not retried.
+- Other modules store an image id with `ImagesService.attach()` (exists, right purpose, not
+  failed; it may still be processing) and drop one with `ImagesService.release()`, which
+  deletes the image when nothing else uses it.
+- Every column that references `images` must be listed in `IMAGE_REFERENCES`
+  (`services/image-references.ts`), or its images would count as unused. An e2e test
+  compares the list with the foreign keys in the database.
+- Deleting is a soft delete plus a `purge` job that removes the files, then the row.
 
 ### `product_images`
 `product_id`, `image_id`, `sort_order`, `is_primary`. PK `(product_id, image_id)`.
@@ -219,7 +230,8 @@ attributes of their **primary category**.
   `is_filterable`; the nearest assignment wins. The role must match along every branch,
   also checked when a category moves.
 - A category moved to the top level keeps the `is_returnable` value it inherited.
-- `categories.image_id` is added with the `images` table in Phase 6.
+- `categories.image_id` was added with the `images` table in Phase 6; deleting a category
+  releases its image.
 
 ### `products`
 | Column | Notes |

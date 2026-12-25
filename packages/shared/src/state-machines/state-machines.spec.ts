@@ -1,9 +1,16 @@
 import { ActorType } from '../enums/actor-type';
-import { CategoryStatus, OrderStatus, PaymentStatus, StaffUserStatus } from '../enums/statuses';
+import {
+  CategoryStatus,
+  ImageStatus,
+  OrderStatus,
+  PaymentStatus,
+  StaffUserStatus,
+} from '../enums/statuses';
 import {
   availableTransitions,
   categoryMachine,
   findTransition,
+  imageMachine,
   orderMachine,
   paymentMachine,
   STATE_MACHINES,
@@ -132,5 +139,17 @@ describe('category machine', () => {
     expect(findTransition(categoryMachine, S.DRAFT, 'UNPUBLISH')).toBeUndefined();
     expect(findTransition(categoryMachine, S.PUBLISHED, 'PUBLISH')).toBeUndefined();
     for (const t of categoryMachine.transitions) expect(t.actors).toEqual([ActorType.STAFF]);
+  });
+});
+
+describe('image machine', () => {
+  it('goes through processing, by jobs only', () => {
+    const S = ImageStatus;
+    expect(findTransition(imageMachine, S.PENDING, 'START')?.to).toBe(S.PROCESSING);
+    expect(findTransition(imageMachine, S.PROCESSING, 'COMPLETE')?.to).toBe(S.READY);
+    expect(findTransition(imageMachine, S.PROCESSING, 'FAIL')?.to).toBe(S.FAILED);
+    expect(findTransition(imageMachine, S.PENDING, 'FAIL')?.to).toBe(S.FAILED);
+    expect(findTransition(imageMachine, S.PENDING, 'COMPLETE')).toBeUndefined();
+    for (const t of imageMachine.transitions) expect(t.actors).toEqual([ActorType.JOB]);
   });
 });

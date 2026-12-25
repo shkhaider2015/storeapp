@@ -28,7 +28,8 @@ import {
   TextField,
   VersionDto,
   VersionField,
-} from './fields';
+} from '../../../core/http/fields';
+import { ImageDto } from '../../media/dto/image.dto';
 
 export class CategoryDto {
   @ApiProperty({ format: 'uuid' })
@@ -66,6 +67,9 @@ export class CategoryDto {
 
   @ApiProperty({ type: String, nullable: true })
   seoDescriptionUr!: string | null;
+
+  @ApiProperty({ type: ImageDto, nullable: true })
+  image!: ImageDto | null;
 
   @ApiProperty({ type: Boolean, nullable: true, description: 'Null = same as the parent' })
   isReturnable!: boolean | null;
@@ -117,6 +121,16 @@ class CategoryTextsDto {
 
   @NullableTextField(CatalogLimits.SEO_DESCRIPTION_MAX)
   seoDescriptionUr?: string | null;
+
+  @ApiPropertyOptional({
+    type: String,
+    format: 'uuid',
+    nullable: true,
+    description: 'An uploaded CATEGORY image; it may still be processing. Null removes it',
+  })
+  @IsOptional()
+  @IsUUID()
+  imageId?: string | null;
 
   @ApiPropertyOptional({
     type: Boolean,

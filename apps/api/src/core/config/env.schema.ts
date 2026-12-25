@@ -60,6 +60,20 @@ export const envSchema = z
     SMTP_USER: z.string().min(1).optional(),
     SMTP_PASSWORD: z.string().min(1).optional(),
 
+    // Object storage (docs/07-integrations.md §8). Without credentials uploads are "not configured".
+    STORAGE_PROVIDER: z.enum(['s3', 'mock']).optional(),
+    /** S3-compatible endpoint; leave empty for AWS S3. */
+    S3_ENDPOINT: z.url({ protocol: /^https?$/ }).optional(),
+    S3_REGION: z.string().min(1).default('us-east-1'),
+    /** Bucket in the path instead of the host name; SeaweedFS and most self-hosted servers need it. */
+    S3_FORCE_PATH_STYLE: bool.default(false),
+    S3_ACCESS_KEY_ID: z.string().min(1).optional(),
+    S3_SECRET_ACCESS_KEY: z.string().min(1).optional(),
+    S3_BUCKET_PUBLIC: z.string().min(3).default('public-media'),
+    S3_BUCKET_PRIVATE: z.string().min(3).default('private'),
+    /** Where browsers load the public bucket from: the CDN, or the bucket itself. */
+    S3_PUBLIC_BASE_URL: z.url({ protocol: /^https?$/ }).optional(),
+
     // First SUPER_ADMIN, created by `pnpm db:seed` when no account has the role yet
     SEED_SUPERADMIN_EMAIL: z.email().optional(),
     SEED_SUPERADMIN_NAME: z.string().min(1).default('Super Admin'),
@@ -74,13 +88,24 @@ export const envSchema = z
     COOKIE_SECURE: env.COOKIE_SECURE ?? !['development', 'test'].includes(env.NODE_ENV),
     // Tests never send real email; development defaults to Mailpit over SMTP.
     EMAIL_PROVIDER: env.EMAIL_PROVIDER ?? (env.NODE_ENV === 'test' ? 'mock' : 'smtp'),
+    STORAGE_PROVIDER: env.STORAGE_PROVIDER ?? (env.NODE_ENV === 'test' ? 'mock' : 's3'),
   }))
   .superRefine((env, ctx) => {
-    if (env.EMAIL_PROVIDER === 'mock' && env.NODE_ENV === 'production') {
+    for (const provider of ['EMAIL_PROVIDER', 'STORAGE_PROVIDER'] as const) {
+      if (env[provider] === 'mock' && env.NODE_ENV === 'production') {
+        ctx.addIssue({
+          code: 'custom',
+          path: [provider],
+          message: 'mock is not allowed in production',
+        });
+      }
+    }
+    const s3 = [env.S3_ACCESS_KEY_ID, env.S3_SECRET_ACCESS_KEY, env.S3_PUBLIC_BASE_URL];
+    if (s3.some(Boolean) && !s3.every(Boolean)) {
       ctx.addIssue({
         code: 'custom',
-        path: ['EMAIL_PROVIDER'],
-        message: 'mock is not allowed in production',
+        path: ['S3_ACCESS_KEY_ID'],
+        message: 'Set S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY and S3_PUBLIC_BASE_URL together',
       });
     }
     if (Boolean(env.SEED_SUPERADMIN_EMAIL) !== Boolean(env.SEED_SUPERADMIN_PASSWORD)) {

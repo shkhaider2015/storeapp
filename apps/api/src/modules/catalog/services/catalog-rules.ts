@@ -12,13 +12,6 @@ export async function lockCatalogStructure(manager: EntityManager): Promise<void
   await manager.query(`SELECT pg_advisory_xact_lock(hashtext('catalog_structure'))`);
 }
 
-/** A 400 for one field, in the shape of a class-validator failure so the web can map it. */
-export function invalidField(field: string, rule: string, message: string): DomainError {
-  return new DomainError(ErrorCode.VALIDATION_FAILED, message, HttpStatus.BAD_REQUEST, [
-    { field, rules: [rule], message },
-  ]);
-}
-
 /** A 409 for a value that must be unique (slug, code). */
 export function takenField(field: string, message: string): DomainError {
   return DomainError.conflict(ErrorCode.CONFLICT, message, [{ field, rules: ['unique'], message }]);

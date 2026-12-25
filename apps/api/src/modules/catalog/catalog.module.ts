@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { MediaModule } from '../media/media.module';
 import { AttributeValue } from './entities/attribute-value.entity';
 import { Attribute } from './entities/attribute.entity';
 import { CategoryAttribute } from './entities/category-attribute.entity';
@@ -10,7 +11,10 @@ import { CategoryAttributesService } from './services/category-attributes.servic
 
 /** Categories and attributes (docs/02-data-model.md §4); products join in Phase 7. */
 @Module({
-  imports: [TypeOrmModule.forFeature([Category, Attribute, AttributeValue, CategoryAttribute])],
+  imports: [
+    TypeOrmModule.forFeature([Category, Attribute, AttributeValue, CategoryAttribute]),
+    MediaModule,
+  ],
   providers: [CategoriesService, CategoryAttributesService, AttributesService],
   exports: [CategoriesService, CategoryAttributesService, AttributesService],
 })

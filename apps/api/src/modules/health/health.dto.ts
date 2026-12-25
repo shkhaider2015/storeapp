@@ -11,6 +11,9 @@ export class ReadinessChecksDto {
 
   @ApiProperty({ enum: ['up', 'down'] })
   redis!: 'up' | 'down';
+
+  @ApiProperty({ enum: ['up', 'down', 'not_configured'] })
+  storage!: 'up' | 'down' | 'not_configured';
 }
 
 export class ReadinessDto {

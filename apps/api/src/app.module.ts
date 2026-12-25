@@ -6,6 +6,7 @@ import { AuditViewerModule } from './modules/audit/audit-viewer.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { CatalogAdminModule } from './modules/catalog/catalog-admin.module';
 import { HealthModule } from './modules/health/health.module';
+import { MediaAdminModule } from './modules/media/media.module';
 import { SettingsHttpModule } from './modules/settings/settings-http.module';
 import { StaffAdminModule } from './modules/staff/staff-admin.module';
 
@@ -21,6 +22,7 @@ import { StaffAdminModule } from './modules/staff/staff-admin.module';
     StaffAdminModule,
     AuditViewerModule,
     CatalogAdminModule,
+    MediaAdminModule,
   ],
 })
 export class AppModule {}

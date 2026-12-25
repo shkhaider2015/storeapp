@@ -8,6 +8,7 @@ const DESCRIPTIONS: Record<number, string> = {
   403: 'Not allowed',
   404: 'Not found',
   409: 'Conflict (stale version, invalid status change, duplicate)',
+  413: 'File too large',
   422: 'Idempotency-Key reused with a different request',
   423: 'Account locked after repeated wrong passwords',
   429: 'Rate limit exceeded',

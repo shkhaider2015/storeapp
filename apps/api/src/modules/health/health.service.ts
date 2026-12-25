@@ -4,6 +4,7 @@ import type Redis from 'ioredis';
 import { DataSource } from 'typeorm';
 import { DomainError } from '../../core/http/domain-error';
 import { REDIS } from '../../core/redis/redis.module';
+import { STORAGE_SERVICE, type StorageService } from '../storage/storage-service.interface';
 import { type ReadinessDto } from './health.dto';
 
 const CHECK_TIMEOUT_MS = 2_000;
@@ -20,36 +21,39 @@ async function within<T>(promise: Promise<T>): Promise<T> {
   }
 }
 
+const upOrDown = (check: Promise<unknown>) =>
+  within(check).then(
+    () => 'up' as const,
+    () => 'down' as const,
+  );
+
 @Injectable()
 export class HealthService {
   constructor(
     private readonly dataSource: DataSource,
     @Inject(REDIS) private readonly redis: Redis,
+    @Inject(STORAGE_SERVICE) private readonly storage: StorageService,
   ) {}
 
-  /** Database and Redis must answer. Storage and queue backlog checks join in later phases. */
+  /**
+   * Database, Redis and storage must answer; storage without credentials doesn't count
+   * as down. Queue backlog checks join in a later phase.
+   */
   async readiness(): Promise<ReadinessDto> {
-    const [database, redis] = await Promise.all([
-      within(this.dataSource.query('SELECT 1')).then(
-        () => 'up' as const,
-        () => 'down' as const,
-      ),
-      within(this.redis.ping()).then(
-        () => 'up' as const,
-        () => 'down' as const,
-      ),
+    const [database, redis, storage] = await Promise.all([
+      upOrDown(this.dataSource.query('SELECT 1')),
+      upOrDown(this.redis.ping()),
+      this.storage.configured ? upOrDown(this.storage.check()) : ('not_configured' as const),
     ]);
-    if (database === 'down' || redis === 'down') {
+    const checks = { database, redis, storage };
+    if (Object.values(checks).includes('down')) {
       throw new DomainError(
         ErrorCode.SERVICE_UNAVAILABLE,
         'Not ready',
         HttpStatus.SERVICE_UNAVAILABLE,
-        [
-          { field: 'database', message: database },
-          { field: 'redis', message: redis },
-        ],
+        Object.entries(checks).map(([field, message]) => ({ field, message })),
       );
     }
-    return { status: 'ok', checks: { database, redis } };
+    return { status: 'ok', checks };
   }
 }

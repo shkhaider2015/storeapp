@@ -72,7 +72,9 @@ apps/api/
 │  │  │  ├─ controllers/  dto/  entities/  services/   categories, attributes (Phase 5);
 │  │  │  │                          products, variants (Phase 7)
 │  │  │  ├─ catalog.module.ts  catalog-admin.module.ts
-│  │  ├─ media/
+│  │  ├─ media/                    images: upload, records, renditions, purge, sweep
+│  │  ├─ storage/
+│  │  │  └─ providers/  s3/ (SeaweedFS in dev), mock/; storage-service.interface.ts above
 │  │  ├─ inventory/
 │  │  ├─ search/
 │  │  ├─ cart/
@@ -175,7 +177,7 @@ apps/web/
 │  │  ├─ _mixins.scss  _breakpoints.scss  _clay.scss  _typography.scss
 │  │  └─ globals.scss
 │  ├─ lib/                          api/ (base query, ApiError), settings/, sentry/,
-│  │                                 admin-paths.ts; later image loader, analytics
+│  │                                 admin-paths.ts, image-widths.ts; later analytics
 │  ├─ instrumentation.ts  instrumentation-client.ts   Sentry (server, edge, browser)
 │  └─ proxy.ts                      Next 16 "middleware": /api/v1 → API (runtime URL),
 │                                   locale routing, admin sign-in redirect

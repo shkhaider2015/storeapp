@@ -301,6 +301,23 @@ export interface paths {
         patch: operations["AdminCategoriesController_reorder"];
         trace?: never;
     };
+    "/api/v1/admin/images/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One image, with its status and sizes */
+        get: operations["AdminImagesController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/permissions": {
         parameters: {
             query?: never;
@@ -517,6 +534,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/uploads/images": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload an image
+         * @description CATALOG and CATEGORY need `catalog.manage`, BANNER `content.manage`, BRAND `settings.store`. Sizes are generated in the background: poll `GET /admin/images/:id` until READY or FAILED. An image nothing uses is deleted after a day. 400 IMAGE_TYPE_UNSUPPORTED or IMAGE_DIMENSIONS_INVALID.
+         */
+        post: operations["AdminImagesController_upload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/staff/accept-invite": {
         parameters: {
             query?: never;
@@ -695,7 +732,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Readiness: database and Redis are reachable */
+        /** Readiness: database, Redis and storage are reachable */
         get: operations["HealthController_ready"];
         put?: never;
         post?: never;
@@ -931,6 +968,7 @@ export interface components {
             effectiveReturnable: boolean;
             /** Format: uuid */
             id: string;
+            image: components["schemas"]["ImageDto"] | null;
             isActive: boolean;
             /** @description Null = same as the parent */
             isReturnable: boolean | null;
@@ -1018,6 +1056,11 @@ export interface components {
             descriptionEn?: string | null;
             /** @description Plain text */
             descriptionUr?: string | null;
+            /**
+             * Format: uuid
+             * @description An uploaded CATEGORY image; it may still be processing. Null removes it
+             */
+            imageId?: string | null;
             /** @default true */
             isActive: boolean;
             /** @description Null = same as the parent. A top-level category needs a value (default true) */
@@ -1046,7 +1089,7 @@ export interface components {
              * @example VALIDATION_FAILED
              * @enum {string}
              */
-            code: "VALIDATION_FAILED" | "BAD_REQUEST" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "VERSION_CONFLICT" | "PAYLOAD_TOO_LARGE" | "RATE_LIMITED" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_INVALID" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_REQUEST_IN_PROGRESS" | "INVALID_CREDENTIALS" | "ACCOUNT_LOCKED" | "SESSION_EXPIRED" | "CSRF_TOKEN_INVALID" | "PASSWORD_CHANGE_REQUIRED" | "PASSWORD_REUSED" | "LINK_INVALID" | "SELF_ACTION_FORBIDDEN" | "LAST_SUPER_ADMIN" | "ROLE_NOT_EDITABLE" | "ROLE_IN_USE" | "PERMISSION_NOT_GRANTABLE" | "EXPORT_TOO_LARGE" | "URDU_REQUIRED" | "CATEGORY_HAS_CHILDREN" | "CATEGORY_MOVE_INVALID" | "ATTRIBUTE_IN_USE" | "ATTRIBUTE_ROLE_CONFLICT" | "INVALID_STATUS_TRANSITION" | "STATUS_ACTOR_NOT_ALLOWED" | "STATUS_CHANGED_CONCURRENTLY" | "NOT_CONFIGURED" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR";
+            code: "VALIDATION_FAILED" | "BAD_REQUEST" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "VERSION_CONFLICT" | "PAYLOAD_TOO_LARGE" | "RATE_LIMITED" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_INVALID" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_REQUEST_IN_PROGRESS" | "INVALID_CREDENTIALS" | "ACCOUNT_LOCKED" | "SESSION_EXPIRED" | "CSRF_TOKEN_INVALID" | "PASSWORD_CHANGE_REQUIRED" | "PASSWORD_REUSED" | "LINK_INVALID" | "SELF_ACTION_FORBIDDEN" | "LAST_SUPER_ADMIN" | "ROLE_NOT_EDITABLE" | "ROLE_IN_USE" | "PERMISSION_NOT_GRANTABLE" | "EXPORT_TOO_LARGE" | "URDU_REQUIRED" | "CATEGORY_HAS_CHILDREN" | "CATEGORY_MOVE_INVALID" | "ATTRIBUTE_IN_USE" | "ATTRIBUTE_ROLE_CONFLICT" | "IMAGE_TYPE_UNSUPPORTED" | "IMAGE_DIMENSIONS_INVALID" | "INVALID_STATUS_TRANSITION" | "STATUS_ACTOR_NOT_ALLOWED" | "STATUS_CHANGED_CONCURRENTLY" | "NOT_CONFIGURED" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR";
             details?: components["schemas"]["ErrorDetailDto"][];
             /** @example Validation failed */
             message: string;
@@ -1070,6 +1113,42 @@ export interface components {
         };
         ForgotPasswordDto: {
             email: string;
+        };
+        ImageDto: {
+            altEn: string | null;
+            altUr: string | null;
+            /** @description Tiny placeholder; null until READY */
+            blurDataUrl: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** @description Of the original, upright */
+            height: number;
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            purpose: "CATALOG" | "CATEGORY" | "BANNER" | "BRAND" | "RETURN_EVIDENCE";
+            /** @description Narrowest first; empty until READY. Small originals have fewer */
+            renditions: components["schemas"]["ImageRenditionDto"][];
+            /**
+             * @description Show it once it is READY
+             * @enum {string}
+             */
+            status: "PENDING" | "PROCESSING" | "READY" | "FAILED";
+            /** @description Of the original, upright */
+            width: number;
+        };
+        ImageRenditionDto: {
+            height: number;
+            /**
+             * Format: uri
+             * @description For places without WebP, such as emails
+             */
+            jpegUrl: string;
+            /** @enum {string} */
+            name: "thumb" | "small" | "medium" | "large";
+            /** Format: uri */
+            webpUrl: string;
+            width: number;
         };
         InheritedCategoryAttributeDto: {
             attribute: components["schemas"]["AssignedAttributeDto"];
@@ -1166,6 +1245,8 @@ export interface components {
             database: "up" | "down";
             /** @enum {string} */
             redis: "up" | "down";
+            /** @enum {string} */
+            storage: "up" | "down" | "not_configured";
         };
         ReadinessDto: {
             checks: components["schemas"]["ReadinessChecksDto"];
@@ -1461,6 +1542,11 @@ export interface components {
             descriptionEn?: string | null;
             /** @description Plain text */
             descriptionUr?: string | null;
+            /**
+             * Format: uuid
+             * @description An uploaded CATEGORY image; it may still be processing. Null removes it
+             */
+            imageId?: string | null;
             /** @default true */
             isActive: boolean;
             /** @description Null = same as the parent. A top-level category needs a value (default true) */
@@ -1547,6 +1633,17 @@ export interface components {
             /** @description The version you loaded */
             version: number;
             whatsappE164?: string | null;
+        };
+        UploadImageFormDto: {
+            altEn?: string | null;
+            altUr?: string | null;
+            /**
+             * Format: binary
+             * @description JPEG, PNG or WebP, at most 10 MB and 6000 x 6000 pixels
+             */
+            file: string;
+            /** @enum {string} */
+            purpose: "CATALOG" | "CATEGORY" | "BANNER" | "BRAND";
         };
         VersionDto: {
             /** @description The version you loaded */
@@ -3290,6 +3387,74 @@ export interface operations {
             };
         };
     };
+    AdminImagesController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ImageDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
     AdminPermissionsController_list: {
         parameters: {
             query?: never;
@@ -4366,6 +4531,85 @@ export interface operations {
             };
             /** @description Internal server error */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminImagesController_upload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["UploadImageFormDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ImageDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description File too large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Service unavailable */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

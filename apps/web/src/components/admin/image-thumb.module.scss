@@ -1,0 +1,33 @@
+@use 'tokens' as *;
+
+.thumb {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: $color-text-muted;
+  background: $color-background;
+  border: 1px solid $color-border;
+  border-radius: $radius-sm;
+
+  img {
+    object-fit: cover;
+  }
+}
+
+.small {
+  inline-size: 40px;
+  block-size: 40px;
+}
+
+.large {
+  inline-size: 120px;
+  block-size: 120px;
+  font-size: $space-6;
+}
+
+.pending {
+  opacity: 0.5;
+}

@@ -112,6 +112,15 @@ export const CategoryStatus = {
 } as const;
 export type CategoryStatus = (typeof CategoryStatus)[keyof typeof CategoryStatus];
 
+/** Image processing status (`images.status`). */
+export const ImageStatus = {
+  PENDING: 'PENDING',
+  PROCESSING: 'PROCESSING',
+  READY: 'READY',
+  FAILED: 'FAILED',
+} as const;
+export type ImageStatus = (typeof ImageStatus)[keyof typeof ImageStatus];
+
 /** Entities whose status changes are recorded in `status_history`. */
 export const StatusEntityType = {
   ORDER: 'ORDER',
@@ -122,5 +131,6 @@ export const StatusEntityType = {
   REFUND: 'REFUND',
   STAFF_USER: 'STAFF_USER',
   CATEGORY: 'CATEGORY',
+  IMAGE: 'IMAGE',
 } as const;
 export type StatusEntityType = (typeof StatusEntityType)[keyof typeof StatusEntityType];

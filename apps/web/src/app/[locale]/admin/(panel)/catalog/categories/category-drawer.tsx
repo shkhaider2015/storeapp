@@ -1,19 +1,27 @@
 'use client';
 
-import { CatalogLimits, CategoryStatus, type Locale, slugify } from '@storeapp/shared';
+import {
+  CatalogLimits,
+  CategoryStatus,
+  ImagePurpose,
+  type Locale,
+  slugify,
+} from '@storeapp/shared';
 import { App, Button, Collapse, Drawer, Input, Select, Space, Switch } from 'antd';
 import { useFormik } from 'formik';
 import { useLocale, useTranslations } from 'next-intl';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { ApiErrorAlert } from '@/components/admin/api-error-alert';
 import { BilingualField } from '@/components/admin/bilingual-field';
 import { FormField, FormikForm } from '@/components/admin/formik-form';
+import { ImageUpload } from '@/components/admin/image-upload';
 import {
   type Category,
   useCreateCategoryMutation,
   useUpdateCategoryMutation,
 } from '@/features/catalog/catalog-api';
 import { localName } from '@/features/catalog/localized';
+import { type Image } from '@/features/media/images-api';
 import { type CategoryFormValues, categorySchema, RETURNABLE_CHOICES } from '@/forms/catalog';
 import { serverFieldErrors } from '@/forms/server-errors';
 import { isApiError } from '@/lib/api/api-error';
@@ -35,6 +43,7 @@ const FIELDS = [
   'seoTitleUr',
   'seoDescriptionEn',
   'seoDescriptionUr',
+  'imageId',
 ] as const;
 
 export function CategoryDrawer({
@@ -67,6 +76,7 @@ function CategoryForm({ category, parent, onDone }: CategoryDrawerTarget & { onD
   const [update, updateState] = useUpdateCategoryMutation();
   const published = category?.status === CategoryStatus.PUBLISHED;
   const topLevel = category ? category.parentId === null : !parent;
+  const [image, setImage] = useState<Image | null>(category?.image ?? null);
   const schema = useMemo(() => categorySchema(tv, { published }), [tv, published]);
 
   const formik = useFormik<CategoryFormValues>({
@@ -80,6 +90,7 @@ function CategoryForm({ category, parent, onDone }: CategoryDrawerTarget & { onD
       seoTitleUr: category?.seoTitleUr ?? '',
       seoDescriptionEn: category?.seoDescriptionEn ?? '',
       seoDescriptionUr: category?.seoDescriptionUr ?? '',
+      imageId: category?.image?.id ?? null,
       returnable: returnableChoice(category ? category.isReturnable : topLevel ? true : null),
       isActive: category?.isActive ?? true,
     },
@@ -141,6 +152,19 @@ function CategoryForm({ category, parent, onDone }: CategoryDrawerTarget & { onD
         )}
       </FormField>
       <BilingualField formik={formik} name="description" label={t('text')} multiline />
+      <FormField formik={formik} name="imageId" label={t('image')}>
+        {({ id }) => (
+          <ImageUpload
+            id={id}
+            purpose={ImagePurpose.CATEGORY}
+            value={image}
+            onChange={(next) => {
+              setImage(next);
+              void formik.setFieldValue('imageId', next?.id ?? null);
+            }}
+          />
+        )}
+      </FormField>
       <div className={styles.pair}>
         <FormField
           formik={formik}

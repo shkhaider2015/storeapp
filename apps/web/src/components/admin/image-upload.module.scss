@@ -1,0 +1,25 @@
+@use 'tokens' as *;
+
+.upload {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-4;
+}
+
+.body {
+  flex: 1 1 14rem;
+}
+
+.hint.hint {
+  margin-block: $space-2 0;
+  color: $color-text-muted;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.error.error {
+  margin-block: $space-2 0;
+  color: $color-error;
+}

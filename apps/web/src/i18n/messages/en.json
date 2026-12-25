@@ -55,6 +55,8 @@
     "CATEGORY_MOVE_INVALID": "The category can't go there: it would be inside itself or too many levels deep.",
     "ATTRIBUTE_IN_USE": "Categories still use this attribute. Remove it there first.",
     "ATTRIBUTE_ROLE_CONFLICT": "An attribute must have the same role in a category and everything below it.",
+    "IMAGE_TYPE_UNSUPPORTED": "This file isn't a JPEG, PNG or WebP image we can read.",
+    "IMAGE_DIMENSIONS_INVALID": "The image has too few or too many pixels. Choose another size.",
     "INVALID_STATUS_TRANSITION": "That status change isn't allowed right now.",
     "STATUS_ACTOR_NOT_ALLOWED": "You can't make that status change.",
     "STATUS_CHANGED_CONCURRENTLY": "The status changed in the meantime. Reload and try again.",
@@ -224,6 +226,16 @@
       "label": "{label} ({language})",
       "missingUrdu": "Urdu is missing: needed to publish"
     },
+    "imageUpload": {
+      "choose": "Choose an image",
+      "replace": "Replace",
+      "remove": "Remove image",
+      "preview": "Image preview",
+      "hint": "JPEG, PNG or WebP, up to {megabytes} MB. Long side {min} to {max} pixels.",
+      "uploading": "Uploading…",
+      "processing": "Preparing sizes… You can save now.",
+      "failed": "This image couldn't be processed. Choose another one."
+    },
     "categories": {
       "title": "Categories",
       "description": "Subcategories inherit the attributes and return rule of the categories above them.",
@@ -276,6 +288,7 @@
         "slugHint": "Used in links in both languages, e.g. mens-shirts.",
         "slugPublished": "This category is published: changing this breaks existing links to it.",
         "text": "Description",
+        "image": "Image",
         "returnable": "Returns",
         "returnableHint": "Whether customers can return products in this category.",
         "isActive": "Shown in the store",
