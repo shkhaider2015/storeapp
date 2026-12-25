@@ -94,6 +94,34 @@ export class ImagesService {
     return this.toDto(image);
   }
 
+  /** Sets the text read out for an image. Needs the permission that uploads such images. */
+  updateAlt(
+    id: string,
+    alt: { altEn?: string | null; altUr?: string | null },
+    actor: AuthenticatedStaff,
+  ): Promise<ImageDto> {
+    return this.tx.run(async ({ manager }) => {
+      const image = await manager.findOne(Image, {
+        where: { id },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!image || image.purpose === ImagePurpose.RETURN_EVIDENCE) {
+        throw DomainError.notFound('Image not found');
+      }
+      const { uploadPermission } = IMAGE_PURPOSE_RULES[image.purpose];
+      if (!uploadPermission || !hasAnyPermission(actor.permissions, [uploadPermission])) {
+        throw new DomainError(
+          ErrorCode.FORBIDDEN,
+          'You do not have permission to edit this kind of image',
+          HttpStatus.FORBIDDEN,
+        );
+      }
+      if (alt.altEn !== undefined) image.altEn = alt.altEn;
+      if (alt.altUr !== undefined) image.altUr = alt.altUr;
+      return this.toDto(await manager.save(image));
+    });
+  }
+
   /** Images by id, for the records that show them. */
   async findByIds(
     manager: EntityManager,

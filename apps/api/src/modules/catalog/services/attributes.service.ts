@@ -225,8 +225,11 @@ export class AttributesService {
 
   async removeValue(attributeId: string, valueId: string, version: number): Promise<void> {
     await this.tx.run(async ({ manager }) => {
+      await lockCatalogStructure(manager);
       await this.lock(manager, attributeId);
-      await manager.softRemove(await this.findValue(manager, attributeId, valueId, version));
+      const value = await this.findValue(manager, attributeId, valueId, version);
+      if (await isValueUsed(manager, valueId)) throw inUse('Some products use this value');
+      await manager.softRemove(value);
     });
   }
 
@@ -292,6 +295,19 @@ export class AttributesService {
 
 function inUse(message: string): DomainError {
   return DomainError.conflict(ErrorCode.ATTRIBUTE_IN_USE, message);
+}
+
+async function isValueUsed(manager: EntityManager, valueId: string): Promise<boolean> {
+  const [{ used }] = (await manager.query(
+    `SELECT EXISTS (SELECT 1 FROM variant_attribute_values x
+                      JOIN product_variants v ON v.id = x.variant_id AND v.deleted_at IS NULL
+                     WHERE x.attribute_value_id = $1)
+         OR EXISTS (SELECT 1 FROM product_specifications s
+                      JOIN products p ON p.id = s.product_id AND p.deleted_at IS NULL
+                     WHERE s.attribute_value_id = $1) AS used`,
+    [valueId],
+  )) as [{ used: boolean }];
+  return used;
 }
 
 function assertValidAttribute(attribute: Attribute): void {

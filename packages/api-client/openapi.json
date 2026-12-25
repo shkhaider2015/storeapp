@@ -5158,6 +5158,2241 @@
         }
       }
     },
+    "/api/v1/admin/products": {
+      "get": {
+        "operationId": "AdminProductsController_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Part of a name, slug or SKU",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "DRAFT",
+                "PUBLISHED",
+                "ARCHIVED"
+              ]
+            }
+          },
+          {
+            "name": "categoryId",
+            "required": false,
+            "in": "query",
+            "description": "With everything below it",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "missingUrdu",
+            "required": false,
+            "in": "query",
+            "description": "true: some Urdu text is missing; false: none is",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "stock",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "IN_STOCK",
+                "LOW",
+                "OUT"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ProductSummaryDto"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "required": [
+                        "page",
+                        "pageSize",
+                        "total"
+                      ],
+                      "properties": {
+                        "page": {
+                          "type": "integer",
+                          "example": 1
+                        },
+                        "pageSize": {
+                          "type": "integer",
+                          "example": 20
+                        },
+                        "total": {
+                          "type": "integer",
+                          "example": 134
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Products, last edited first",
+        "tags": [
+          "admin: catalog"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "catalog.view"
+          ]
+        }
+      },
+      "post": {
+        "operationId": "AdminProductsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProductDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ProductDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Create a draft product",
+        "tags": [
+          "admin: catalog"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "catalog.manage"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/products/{id}": {
+      "get": {
+        "operationId": "AdminProductsController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ProductDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "One product with its specifications, images and variants",
+        "tags": [
+          "admin: catalog"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "catalog.view"
+          ]
+        }
+      },
+      "patch": {
+        "description": "400 PRODUCT_NOT_READY when a published product would become incomplete. 409 PRODUCT_HAS_VARIANTS when the new category lacks attributes the variants use.",
+        "operationId": "AdminProductsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProductDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ProductDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Edit a product",
+        "tags": [
+          "admin: catalog"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "catalog.manage"
+          ]
+        }
+      },
+      "delete": {
+        "description": "409 PRODUCT_PUBLISHED or VARIANT_HAS_STOCK.",
+        "operationId": "AdminProductsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "required": true,
+            "in": "query",
+            "description": "The version you loaded",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Delete a product that is not published and has no stock",
+        "tags": [
+          "admin: catalog"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "catalog.manage"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/products/{id}/publish": {
+      "post": {
+        "description": "400 PRODUCT_NOT_READY; `details` lists what is missing, like `issues` does.",
+        "operationId": "AdminProductsController_publish",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ProductDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Publish a draft",
+        "tags": [
+          "admin: catalog"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "catalog.manage"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/products/{id}/unpublish": {
+      "post": {
+        "operationId": "AdminProductsController_unpublish",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ProductDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Take a product back to draft",
+        "tags": [
+          "admin: catalog"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "catalog.manage"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/products/{id}/archive": {
+      "post": {
+        "operationId": "AdminProductsController_archive",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ProductDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Archive a product that is no longer sold",
+        "tags": [
+          "admin: catalog"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "catalog.manage"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/products/{id}/restore": {
+      "post": {
+        "operationId": "AdminProductsController_restore",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ProductDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Bring an archived product back as a draft",
+        "tags": [
+          "admin: catalog"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "catalog.manage"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/products/{id}/specifications": {
+      "put": {
+        "operationId": "AdminProductsController_setSpecifications",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplaceSpecificationsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ProductDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Replace the specifications",
+        "tags": [
+          "admin: catalog"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "catalog.manage"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/products/{id}/axes": {
+      "put": {
+        "description": "With variants only the order can change, else 409 PRODUCT_HAS_VARIANTS.",
+        "operationId": "AdminProductsController_setAxes",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplaceAxesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ProductDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Choose what the variants differ in",
+        "tags": [
+          "admin: catalog"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "catalog.manage"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/products/{id}/images": {
+      "put": {
+        "description": "An image taken out is also taken off the variants, and deleted if unused.",
+        "operationId": "AdminProductsController_setImages",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplaceProductImagesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ProductDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Replace the gallery",
+        "tags": [
+          "admin: catalog"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "catalog.manage"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/products/{id}/variants/preview": {
+      "post": {
+        "description": "Saves nothing. Send the ones to create to `variants/generate`.",
+        "operationId": "AdminProductsController_previewVariants",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreviewVariantsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CombinationPreviewDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "List every combination of the chosen values",
+        "tags": [
+          "admin: catalog"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "catalog.manage"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/products/{id}/variants/generate": {
+      "post": {
+        "description": "409 CONFLICT for a combination, SKU or barcode that is already in use.",
+        "operationId": "AdminProductsController_generateVariants",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateVariantsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ProductDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Create variants, all or none",
+        "tags": [
+          "admin: catalog"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "catalog.manage"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/products/{id}/variants/bulk": {
+      "post": {
+        "operationId": "AdminProductsController_updateVariants",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkUpdateVariantsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ProductDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Make the same change to several variants, all or none",
+        "tags": [
+          "admin: catalog"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "catalog.manage"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/products/{id}/variants/{variantId}": {
+      "patch": {
+        "operationId": "AdminProductsController_updateVariant",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "variantId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateVariantDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ProductDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Edit, disable or enable a variant",
+        "tags": [
+          "admin: catalog"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "catalog.manage"
+          ]
+        }
+      },
+      "delete": {
+        "description": "409 VARIANT_HAS_STOCK. Disable it to stop selling it and keep the stock.",
+        "operationId": "AdminProductsController_removeVariant",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "variantId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "required": true,
+            "in": "query",
+            "description": "The version you loaded",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ProductDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Delete a variant without stock",
+        "tags": [
+          "admin: catalog"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "catalog.manage"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/products/{id}/variants/{variantId}/images": {
+      "put": {
+        "operationId": "AdminProductsController_setVariantImages",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "variantId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplaceVariantImagesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ProductDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Choose the gallery images that show a variant",
+        "tags": [
+          "admin: catalog"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "catalog.manage"
+          ]
+        }
+      }
+    },
     "/api/v1/admin/uploads/images": {
       "post": {
         "description": "CATALOG and CATEGORY need `catalog.manage`, BANNER `content.manage`, BRAND `settings.store`. Sizes are generated in the background: poll `GET /admin/images/:id` until READY or FAILED. An image nothing uses is deleted after a day. 400 IMAGE_TYPE_UNSUPPORTED or IMAGE_DIMENSIONS_INVALID.",
@@ -5374,6 +7609,550 @@
           "mode": "all",
           "permissions": []
         }
+      },
+      "patch": {
+        "description": "Needs the permission that uploads this kind of image.",
+        "operationId": "AdminImagesController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateImageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ImageDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Edit the alt text",
+        "tags": [
+          "admin: images"
+        ],
+        "x-permissions": {
+          "mode": "any",
+          "permissions": [
+            "catalog.manage",
+            "content.manage",
+            "settings.store"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/inventory": {
+      "get": {
+        "description": "By product name; archived products are left out.",
+        "operationId": "AdminInventoryController_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Part of a SKU, barcode or product name",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "level",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "IN_STOCK",
+                "LOW",
+                "OUT"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/InventoryItemDto"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "required": [
+                        "page",
+                        "pageSize",
+                        "total"
+                      ],
+                      "properties": {
+                        "page": {
+                          "type": "integer",
+                          "example": 1
+                        },
+                        "pageSize": {
+                          "type": "integer",
+                          "example": 20
+                        },
+                        "total": {
+                          "type": "integer",
+                          "example": 134
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Variants with their stock",
+        "tags": [
+          "admin: inventory"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "inventory.view"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/inventory/{variantId}/movements": {
+      "get": {
+        "operationId": "AdminInventoryController_movements",
+        "parameters": [
+          {
+            "name": "variantId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "meta.nextCursor of the previous page",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/InventoryMovementDto"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "required": [
+                        "nextCursor"
+                      ],
+                      "properties": {
+                        "nextCursor": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "Pass as `cursor` for the next page; null on the last page"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Stock changes of a variant, newest first",
+        "tags": [
+          "admin: inventory"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "inventory.view"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/inventory/adjustments": {
+      "post": {
+        "description": "409 INSUFFICIENT_STOCK when it would go below zero; `details` has what is left.",
+        "operationId": "AdminInventoryController_adjust",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "New for every adjustment; repeating a request with the same key changes nothing",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdjustStockDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/InventoryItemDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Idempotency-Key reused with a different request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Correct the stock or write off damaged units",
+        "tags": [
+          "admin: inventory"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "inventory.adjust"
+          ]
+        }
       }
     }
   },
@@ -5458,6 +8237,12 @@
               "CATEGORY_MOVE_INVALID",
               "ATTRIBUTE_IN_USE",
               "ATTRIBUTE_ROLE_CONFLICT",
+              "CATEGORY_HAS_PRODUCTS",
+              "PRODUCT_NOT_READY",
+              "PRODUCT_PUBLISHED",
+              "PRODUCT_HAS_VARIANTS",
+              "VARIANT_HAS_STOCK",
+              "INSUFFICIENT_STOCK",
               "IMAGE_TYPE_UNSUPPORTED",
               "IMAGE_DIMENSIONS_INVALID",
               "INVALID_STATUS_TRANSITION",
@@ -8308,6 +11093,991 @@
           "version"
         ]
       },
+      "ProductSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "nameUr": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "PUBLISHED",
+              "ARCHIVED"
+            ]
+          },
+          "urduComplete": {
+            "type": "boolean"
+          },
+          "isFeatured": {
+            "type": "boolean"
+          },
+          "category": {
+            "$ref": "#/components/schemas/CategoryRefDto"
+          },
+          "image": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ImageDto"
+              }
+            ]
+          },
+          "minPrice": {
+            "type": "number",
+            "nullable": true,
+            "description": "In paisa"
+          },
+          "maxPrice": {
+            "type": "number",
+            "nullable": true,
+            "description": "In paisa"
+          },
+          "variantCount": {
+            "type": "number"
+          },
+          "stock": {
+            "type": "number",
+            "description": "Of all variants together"
+          },
+          "stockLevel": {
+            "type": "string",
+            "enum": [
+              "IN_STOCK",
+              "LOW",
+              "OUT"
+            ],
+            "nullable": true,
+            "description": "LOW when any active variant is low or sold out; null without active variants"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "nameEn",
+          "nameUr",
+          "status",
+          "urduComplete",
+          "isFeatured",
+          "category",
+          "image",
+          "minPrice",
+          "maxPrice",
+          "variantCount",
+          "stock",
+          "stockLevel",
+          "updatedAt"
+        ]
+      },
+      "ProductIssueDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "URDU_REQUIRED",
+              "SPECIFICATION_REQUIRED",
+              "SPECIFICATION_URDU_REQUIRED",
+              "AXIS_REQUIRED",
+              "ACTIVE_VARIANT_REQUIRED"
+            ]
+          },
+          "field": {
+            "type": "string",
+            "nullable": true,
+            "example": "nameUr"
+          },
+          "attributeId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          }
+        },
+        "required": [
+          "code",
+          "field",
+          "attributeId"
+        ]
+      },
+      "ProductSpecificationDto": {
+        "type": "object",
+        "properties": {
+          "attributeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "valueIds": {
+            "description": "SELECT and COLOR_SWATCH",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "textEn": {
+            "type": "string",
+            "nullable": true,
+            "description": "TEXT"
+          },
+          "textUr": {
+            "type": "string",
+            "nullable": true,
+            "description": "TEXT"
+          },
+          "numberValue": {
+            "type": "number",
+            "nullable": true,
+            "description": "NUMBER, in the attribute’s unit"
+          }
+        },
+        "required": [
+          "attributeId",
+          "valueIds",
+          "textEn",
+          "textUr",
+          "numberValue"
+        ]
+      },
+      "VariantValueDto": {
+        "type": "object",
+        "properties": {
+          "attributeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "valueId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "labelEn": {
+            "type": "string",
+            "example": "Navy"
+          },
+          "labelUr": {
+            "type": "string",
+            "nullable": true
+          },
+          "colorHex": {
+            "type": "string",
+            "nullable": true,
+            "example": "#1F2A44"
+          }
+        },
+        "required": [
+          "attributeId",
+          "valueId",
+          "labelEn",
+          "labelUr",
+          "colorHex"
+        ]
+      },
+      "ProductVariantDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sku": {
+            "type": "string",
+            "example": "LINEN-KURTA-NAVY-M"
+          },
+          "barcode": {
+            "type": "string",
+            "nullable": true
+          },
+          "values": {
+            "description": "In the order of the axes",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VariantValueDto"
+            }
+          },
+          "price": {
+            "type": "number",
+            "description": "In paisa"
+          },
+          "compareAtPrice": {
+            "type": "number",
+            "nullable": true,
+            "description": "In paisa"
+          },
+          "stock": {
+            "type": "number",
+            "description": "Quantity that can be sold. Changed through /admin/inventory"
+          },
+          "lowStockThreshold": {
+            "type": "number",
+            "nullable": true,
+            "description": "Null = the store default"
+          },
+          "weightGrams": {
+            "type": "number",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "DISABLED"
+            ]
+          },
+          "imageIds": {
+            "description": "Gallery images that show it, in order",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "version": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "sku",
+          "barcode",
+          "values",
+          "price",
+          "compareAtPrice",
+          "stock",
+          "lowStockThreshold",
+          "weightGrams",
+          "status",
+          "imageIds",
+          "version"
+        ]
+      },
+      "ProductDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slug": {
+            "type": "string",
+            "example": "linen-kurta"
+          },
+          "primaryCategoryId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Decides which attributes it has"
+          },
+          "categoryIds": {
+            "description": "Other categories that list it",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "nameUr": {
+            "type": "string",
+            "nullable": true
+          },
+          "shortDescriptionEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "shortDescriptionUr": {
+            "type": "string",
+            "nullable": true
+          },
+          "descriptionEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "descriptionUr": {
+            "type": "string",
+            "nullable": true
+          },
+          "seoTitleEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "seoTitleUr": {
+            "type": "string",
+            "nullable": true
+          },
+          "seoDescriptionEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "seoDescriptionUr": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "PUBLISHED",
+              "ARCHIVED"
+            ]
+          },
+          "urduComplete": {
+            "type": "boolean",
+            "description": "No Urdu text is missing"
+          },
+          "issues": {
+            "description": "Left to do before publishing",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductIssueDto"
+            }
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "isFeatured": {
+            "type": "boolean"
+          },
+          "isReturnable": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "Null = same as the category"
+          },
+          "minPrice": {
+            "type": "number",
+            "nullable": true,
+            "description": "Lowest active price, in paisa"
+          },
+          "maxPrice": {
+            "type": "number",
+            "nullable": true,
+            "description": "Highest active price, in paisa"
+          },
+          "hasStock": {
+            "type": "boolean",
+            "description": "Some active variant has stock"
+          },
+          "axes": {
+            "description": "What the variants differ in",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AssignedAttributeDto"
+            }
+          },
+          "specifications": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductSpecificationDto"
+            }
+          },
+          "images": {
+            "description": "The first one is shown in listings",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImageDto"
+            }
+          },
+          "variants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductVariantDto"
+            }
+          },
+          "version": {
+            "type": "number"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "primaryCategoryId",
+          "categoryIds",
+          "nameEn",
+          "nameUr",
+          "shortDescriptionEn",
+          "shortDescriptionUr",
+          "descriptionEn",
+          "descriptionUr",
+          "seoTitleEn",
+          "seoTitleUr",
+          "seoDescriptionEn",
+          "seoDescriptionUr",
+          "status",
+          "urduComplete",
+          "issues",
+          "publishedAt",
+          "isFeatured",
+          "isReturnable",
+          "minPrice",
+          "maxPrice",
+          "hasStock",
+          "axes",
+          "specifications",
+          "images",
+          "variants",
+          "version",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "CreateProductDto": {
+        "type": "object",
+        "properties": {
+          "nameUr": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200,
+            "description": "Needed to publish"
+          },
+          "shortDescriptionEn": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 300,
+            "description": "Plain text"
+          },
+          "shortDescriptionUr": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 300,
+            "description": "Plain text"
+          },
+          "descriptionEn": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 10000,
+            "description": "Plain text"
+          },
+          "descriptionUr": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 10000,
+            "description": "Plain text"
+          },
+          "seoTitleEn": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 120
+          },
+          "seoTitleUr": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 120
+          },
+          "seoDescriptionEn": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 320
+          },
+          "seoDescriptionUr": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 320
+          },
+          "categoryIds": {
+            "description": "Other categories that list it",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "isFeatured": {
+            "type": "boolean",
+            "description": "A new product is not, unless this says so"
+          },
+          "isReturnable": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "Null = as the category"
+          },
+          "slug": {
+            "type": "string",
+            "example": "linen-kurta",
+            "maxLength": 100
+          },
+          "primaryCategoryId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "A category without subcategories"
+          },
+          "nameEn": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "slug",
+          "primaryCategoryId",
+          "nameEn"
+        ]
+      },
+      "UpdateProductDto": {
+        "type": "object",
+        "properties": {
+          "nameUr": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200,
+            "description": "Needed to publish"
+          },
+          "shortDescriptionEn": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 300,
+            "description": "Plain text"
+          },
+          "shortDescriptionUr": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 300,
+            "description": "Plain text"
+          },
+          "descriptionEn": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 10000,
+            "description": "Plain text"
+          },
+          "descriptionUr": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 10000,
+            "description": "Plain text"
+          },
+          "seoTitleEn": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 120
+          },
+          "seoTitleUr": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 120
+          },
+          "seoDescriptionEn": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 320
+          },
+          "seoDescriptionUr": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 320
+          },
+          "categoryIds": {
+            "description": "Other categories that list it",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "isFeatured": {
+            "type": "boolean",
+            "description": "A new product is not, unless this says so"
+          },
+          "isReturnable": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "Null = as the category"
+          },
+          "version": {
+            "type": "number",
+            "description": "The version you loaded"
+          },
+          "slug": {
+            "type": "string",
+            "example": "linen-kurta",
+            "maxLength": 100
+          },
+          "primaryCategoryId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Specifications the new category does not have are removed"
+          },
+          "nameEn": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "version"
+        ]
+      },
+      "SpecificationInputDto": {
+        "type": "object",
+        "properties": {
+          "attributeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "valueIds": {
+            "description": "SELECT and COLOR_SWATCH",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "textEn": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500,
+            "description": "TEXT"
+          },
+          "textUr": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500,
+            "description": "TEXT; needed to publish"
+          },
+          "numberValue": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "description": "NUMBER"
+          }
+        },
+        "required": [
+          "attributeId"
+        ]
+      },
+      "ReplaceSpecificationsDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "The version you loaded"
+          },
+          "specifications": {
+            "description": "All of them; one per attribute",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SpecificationInputDto"
+            }
+          }
+        },
+        "required": [
+          "version",
+          "specifications"
+        ]
+      },
+      "ReplaceAxesDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "The version you loaded"
+          },
+          "attributeIds": {
+            "description": "Variant attributes, in display order",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "version",
+          "attributeIds"
+        ]
+      },
+      "ReplaceProductImagesDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "The version you loaded"
+          },
+          "imageIds": {
+            "description": "Uploaded CATALOG images, in order; the first is shown in listings",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "version",
+          "imageIds"
+        ]
+      },
+      "CombinationPreviewDto": {
+        "type": "object",
+        "properties": {
+          "values": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VariantValueDto"
+            }
+          },
+          "sku": {
+            "type": "string",
+            "description": "A free SKU made from the slug and the values"
+          },
+          "existingVariantId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "The variant that already has this combination"
+          }
+        },
+        "required": [
+          "values",
+          "sku",
+          "existingVariantId"
+        ]
+      },
+      "AxisSelectionDto": {
+        "type": "object",
+        "properties": {
+          "attributeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "valueIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "attributeId",
+          "valueIds"
+        ]
+      },
+      "PreviewVariantsDto": {
+        "type": "object",
+        "properties": {
+          "selections": {
+            "description": "The values to combine, for every axis; empty for a product without axes",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AxisSelectionDto"
+            }
+          }
+        },
+        "required": [
+          "selections"
+        ]
+      },
+      "NewVariantDto": {
+        "type": "object",
+        "properties": {
+          "valueIds": {
+            "description": "One value per axis",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sku": {
+            "type": "string",
+            "example": "LINEN-KURTA-NAVY-M",
+            "description": "Default: made from the slug and the values"
+          },
+          "barcode": {
+            "type": "string",
+            "nullable": true,
+            "example": "8961234567890"
+          },
+          "price": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 10000000000,
+            "description": "In paisa"
+          },
+          "compareAtPrice": {
+            "type": "number",
+            "nullable": true,
+            "description": "The crossed-out old price, in paisa. Higher than the price"
+          },
+          "weightGrams": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 1
+          },
+          "stock": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Opening stock; needs `inventory.adjust`"
+          }
+        },
+        "required": [
+          "valueIds",
+          "price"
+        ]
+      },
+      "GenerateVariantsDto": {
+        "type": "object",
+        "properties": {
+          "combinations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NewVariantDto"
+            }
+          }
+        },
+        "required": [
+          "combinations"
+        ]
+      },
+      "VariantRefDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "The version you loaded"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "version",
+          "id"
+        ]
+      },
+      "BulkUpdateVariantsDto": {
+        "type": "object",
+        "properties": {
+          "price": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 10000000000,
+            "description": "In paisa"
+          },
+          "compareAtPrice": {
+            "type": "number",
+            "nullable": true,
+            "description": "The crossed-out old price, in paisa. Higher than the price"
+          },
+          "weightGrams": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 1
+          },
+          "lowStockThreshold": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "description": "Null = the store default"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "DISABLED"
+            ]
+          },
+          "variants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VariantRefDto"
+            }
+          }
+        },
+        "required": [
+          "variants"
+        ]
+      },
+      "UpdateVariantDto": {
+        "type": "object",
+        "properties": {
+          "price": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 10000000000,
+            "description": "In paisa"
+          },
+          "compareAtPrice": {
+            "type": "number",
+            "nullable": true,
+            "description": "The crossed-out old price, in paisa. Higher than the price"
+          },
+          "weightGrams": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 1
+          },
+          "lowStockThreshold": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "description": "Null = the store default"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "DISABLED"
+            ]
+          },
+          "version": {
+            "type": "number",
+            "description": "The version you loaded"
+          },
+          "sku": {
+            "type": "string",
+            "example": "LINEN-KURTA-NAVY-M"
+          },
+          "barcode": {
+            "type": "string",
+            "nullable": true,
+            "example": "8961234567890"
+          }
+        },
+        "required": [
+          "version"
+        ]
+      },
+      "ReplaceVariantImagesDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "The version you loaded"
+          },
+          "imageIds": {
+            "description": "Images of the product’s gallery, in order",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sameValueId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Also set them on every variant that shares this value, e.g. the same colour"
+          }
+        },
+        "required": [
+          "version",
+          "imageIds"
+        ]
+      },
       "UploadImageFormDto": {
         "type": "object",
         "properties": {
@@ -8339,6 +12109,247 @@
         "required": [
           "purpose",
           "file"
+        ]
+      },
+      "UpdateImageDto": {
+        "type": "object",
+        "properties": {
+          "altEn": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200,
+            "description": "Describes the image for people who cannot see it"
+          },
+          "altUr": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200
+          }
+        }
+      },
+      "InventoryProductDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "nameUr": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "PUBLISHED",
+              "ARCHIVED"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "nameEn",
+          "nameUr",
+          "status"
+        ]
+      },
+      "InventoryValueDto": {
+        "type": "object",
+        "properties": {
+          "labelEn": {
+            "type": "string",
+            "example": "Navy"
+          },
+          "labelUr": {
+            "type": "string",
+            "nullable": true
+          },
+          "unit": {
+            "type": "string",
+            "nullable": true,
+            "example": "ml"
+          }
+        },
+        "required": [
+          "labelEn",
+          "labelUr",
+          "unit"
+        ]
+      },
+      "InventoryItemDto": {
+        "type": "object",
+        "properties": {
+          "variantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sku": {
+            "type": "string",
+            "example": "LINEN-KURTA-NAVY-M"
+          },
+          "barcode": {
+            "type": "string",
+            "nullable": true
+          },
+          "variantStatus": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "DISABLED"
+            ]
+          },
+          "product": {
+            "$ref": "#/components/schemas/InventoryProductDto"
+          },
+          "values": {
+            "description": "Its options, e.g. Navy and M",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InventoryValueDto"
+            }
+          },
+          "stock": {
+            "type": "number",
+            "description": "Quantity that can be sold"
+          },
+          "lowStockThreshold": {
+            "type": "number",
+            "description": "Its own low-stock level, or the store default"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "IN_STOCK",
+              "LOW",
+              "OUT"
+            ]
+          }
+        },
+        "required": [
+          "variantId",
+          "sku",
+          "barcode",
+          "variantStatus",
+          "product",
+          "values",
+          "stock",
+          "lowStockThreshold",
+          "level"
+        ]
+      },
+      "InventoryMovementDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "INITIAL",
+              "IMPORT",
+              "SALE",
+              "CANCELLATION_RELEASE",
+              "ORDER_EDIT",
+              "RETURN_RESTOCK",
+              "DAMAGED_WRITE_OFF",
+              "MANUAL_ADJUSTMENT",
+              "EXCHANGE_OUT"
+            ]
+          },
+          "quantityDelta": {
+            "type": "number",
+            "description": "Negative = out"
+          },
+          "stockAfter": {
+            "type": "number",
+            "description": "Stock right after this movement"
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "referenceType": {
+            "type": "string",
+            "enum": [
+              "ORDER",
+              "RETURN",
+              "IMPORT_JOB"
+            ],
+            "nullable": true
+          },
+          "referenceId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "actorType": {
+            "type": "string",
+            "enum": [
+              "STAFF",
+              "CUSTOMER",
+              "SYSTEM",
+              "WEBHOOK",
+              "JOB"
+            ]
+          },
+          "actorName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Name, for staff"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "quantityDelta",
+          "stockAfter",
+          "reason",
+          "referenceType",
+          "referenceId",
+          "actorType",
+          "actorName",
+          "createdAt"
+        ]
+      },
+      "AdjustStockDto": {
+        "type": "object",
+        "properties": {
+          "variantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "delta": {
+            "type": "number",
+            "minimum": -1000000,
+            "maximum": 1000000,
+            "description": "Units to add, or to remove when negative. A write-off must be negative"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "MANUAL_ADJUSTMENT",
+              "DAMAGED_WRITE_OFF"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "variantId",
+          "delta",
+          "type",
+          "reason"
         ]
       }
     }

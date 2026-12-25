@@ -206,7 +206,9 @@ sequenceDiagram
 - Width-bound, aspect ratio kept, **never upscale** (if the original is 700 px wide,
   `medium` and `large` are not generated; the loader falls back to the largest available).
 - Upload validation: JPEG/PNG/WebP by **magic bytes**, max 10 MB, max
-  6000 × 6000 px, min 600 px on the long side for catalog images **[ASSUMPTION]**.
+  6000 × 6000 px, min 600 px on the long side for catalog images **[ASSUMPTION]**. Product
+  photos (`CATALOG`) must also be at least 480 px wide: sizes are made by width, so a
+  narrow portrait would look blurry on product cards.
 - Processing job (sharp): `rotate()` (EXIF orientation) → strip metadata → resize →
   encode WebP + progressive JPEG (mozjpeg) → upload with
   `Cache-Control: public, max-age=31536000, immutable` and content-hashed keys

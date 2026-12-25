@@ -58,9 +58,9 @@ export class IdempotencyInterceptor implements NestInterceptor {
       );
     }
 
-    // Scoped by route; from Phase 3 also by the authenticated actor.
+    // Scoped by route and signed-in staff member, so nobody replays someone else's response.
     const route = `${req.method}:${(req.route as { path?: string } | undefined)?.path ?? req.path}`;
-    const redisKey = `idem:${route}:${key}`;
+    const redisKey = `idem:${route}:${req.staff?.id ?? 'anonymous'}:${key}`;
     const hash = createHash('sha256')
       .update(JSON.stringify(req.body ?? null))
       .digest('hex');

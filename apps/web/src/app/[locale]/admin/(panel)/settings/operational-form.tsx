@@ -7,12 +7,13 @@ import {
   SLA_ORDER_STATUSES,
   type SlaOrderStatus,
 } from '@storeapp/shared';
-import { App, Button, Card, Input, InputNumber, Switch } from 'antd';
-import { type FormikProps, useFormik } from 'formik';
+import { App, Button, Card, Switch } from 'antd';
+import { useFormik } from 'formik';
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useMemo } from 'react';
 import { ApiErrorAlert } from '@/components/admin/api-error-alert';
 import { FormField, FormikForm } from '@/components/admin/formik-form';
+import { MoneyField, NumberField } from '@/components/admin/number-fields';
 import {
   type AdminSettings,
   useUpdateOperationalSettingsMutation,
@@ -117,7 +118,7 @@ export function OperationalForm({ settings }: { settings: AdminSettings }) {
           <div className={styles.triple}>
             {show(
               'defaultShippingFee',
-              <Money
+              <MoneyField
                 formik={formik}
                 name="defaultShippingFee"
                 label={t('defaultShippingFee')}
@@ -126,7 +127,7 @@ export function OperationalForm({ settings }: { settings: AdminSettings }) {
             )}
             {show(
               'freeShippingThreshold',
-              <Money
+              <MoneyField
                 formik={formik}
                 name="freeShippingThreshold"
                 label={t('freeShippingThreshold')}
@@ -135,10 +136,11 @@ export function OperationalForm({ settings }: { settings: AdminSettings }) {
             )}
             {show(
               'maxDeliveryAttempts',
-              <WholeNumber
+              <NumberField
                 formik={formik}
                 name="maxDeliveryAttempts"
                 label={t('maxDeliveryAttempts')}
+                required
               />,
             )}
           </div>
@@ -159,10 +161,13 @@ export function OperationalForm({ settings }: { settings: AdminSettings }) {
             </FormField>,
           )}
           <div className={styles.triple}>
-            {show('codFee', <Money formik={formik} name="codFee" label={t('codFee')} required />)}
+            {show(
+              'codFee',
+              <MoneyField formik={formik} name="codFee" label={t('codFee')} required />,
+            )}
             {show(
               'codMaxOrderValue',
-              <Money
+              <MoneyField
                 formik={formik}
                 name="codMaxOrderValue"
                 label={t('codMaxOrderValue')}
@@ -171,10 +176,11 @@ export function OperationalForm({ settings }: { settings: AdminSettings }) {
             )}
             {show(
               'codAutoCancelHours',
-              <WholeNumber
+              <NumberField
                 formik={formik}
                 name="codAutoCancelHours"
                 label={t('codAutoCancelHours')}
+                required
               />,
             )}
           </div>
@@ -185,11 +191,21 @@ export function OperationalForm({ settings }: { settings: AdminSettings }) {
           <div className={styles.pair}>
             {show(
               'returnWindowDays',
-              <WholeNumber formik={formik} name="returnWindowDays" label={t('returnWindowDays')} />,
+              <NumberField
+                formik={formik}
+                name="returnWindowDays"
+                label={t('returnWindowDays')}
+                required
+              />,
             )}
             {show(
               'lowStockDefault',
-              <WholeNumber formik={formik} name="lowStockDefault" label={t('lowStockDefault')} />,
+              <NumberField
+                formik={formik}
+                name="lowStockDefault"
+                label={t('lowStockDefault')}
+                required
+              />,
             )}
           </div>
         </Card>
@@ -200,12 +216,11 @@ export function OperationalForm({ settings }: { settings: AdminSettings }) {
           <p>{t('slaDescription')}</p>
           <div className={styles.triple}>
             {SLA_ORDER_STATUSES.map((status) => (
-              <WholeNumber
+              <NumberField
                 key={status}
                 formik={formik}
                 name={`stageSlaMinutes.${status}`}
                 label={tStatus(status)}
-                optional
               />
             ))}
           </div>
@@ -222,56 +237,5 @@ export function OperationalForm({ settings }: { settings: AdminSettings }) {
         </Button>
       </div>
     </FormikForm>
-  );
-}
-
-function Money({
-  formik,
-  name,
-  label,
-  extra,
-  required,
-}: {
-  formik: FormikProps<OperationalFormValues>;
-  name: 'defaultShippingFee' | 'freeShippingThreshold' | 'codFee' | 'codMaxOrderValue';
-  label: string;
-  extra?: string;
-  required?: boolean;
-}) {
-  return (
-    <FormField formik={formik} name={name} label={label} extra={extra} required={required}>
-      {(control) => (
-        <Input {...control} {...formik.getFieldProps(name)} inputMode="decimal" dir="ltr" />
-      )}
-    </FormField>
-  );
-}
-
-function WholeNumber({
-  formik,
-  name,
-  label,
-  optional,
-}: {
-  formik: FormikProps<OperationalFormValues>;
-  name: string;
-  label: string;
-  optional?: boolean;
-}) {
-  const value = formik.getFieldMeta<number | null>(name).value;
-  return (
-    <FormField formik={formik} name={name} label={label} required={!optional}>
-      {(control) => (
-        <InputNumber<number>
-          {...control}
-          className={styles.fullWidth}
-          value={value}
-          precision={0}
-          min={0}
-          onChange={(next) => void formik.setFieldValue(name, next ?? null)}
-          onBlur={() => void formik.setFieldTouched(name)}
-        />
-      )}
-    </FormField>
   );
 }

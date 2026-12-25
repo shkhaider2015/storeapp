@@ -7,27 +7,7 @@ import {
   type SlaOrderStatus,
 } from '@storeapp/shared';
 import * as yup from 'yup';
-import { optionalText, requiredText, type ValidationT } from './validation';
-
-/** Rupees typed by staff; the form sends paisa (parseRupeeInput). */
-function rupees(t: ValidationT, { optional }: { optional: boolean }) {
-  const base = yup.string().trim();
-  return (optional ? base : base.required(t('required'))).test(
-    'rupees',
-    t('money'),
-    (value) => !value || parseRupeeInput(value) !== null,
-  );
-}
-
-function wholeNumber(t: ValidationT, min: number, max: number) {
-  return yup
-    .number()
-    .typeError(t('wholeNumber'))
-    .required(t('required'))
-    .integer(t('wholeNumber'))
-    .min(min, t('range', { min, max }))
-    .max(max, t('range', { min, max }));
-}
+import { optionalText, requiredText, rupees, type ValidationT, wholeNumber } from './validation';
 
 /** Operational settings (`UpdateOperationalSettingsDto`); amounts in rupees. */
 export function operationalSchema(t: ValidationT) {

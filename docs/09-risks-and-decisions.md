@@ -63,7 +63,7 @@ All assumptions A1–A23 are ✅ **accepted**.
 | A14 | Free-shipping threshold not clawed back on partial returns | 11 §8 |
 | A15 | Return evidence: up to 5 photos, private bucket; inspection photos required when rejecting a broken/used item | 11 §8 |
 | A16 | Verifying an identifier already on another account is refused; merging later | 11 §10 |
-| A17 | Image limits: 10 MB, 6000 px max, 600 px min long side; renditions 160/480/960/1600 | 07 §5 |
+| A17 | Image limits: 10 MB, 6000 px max, 600 px min long side, product photos at least 480 px wide; renditions 160/480/960/1600 | 07 §5 |
 | A18 | Courier polling every 30 min with back-off | 07 §2 |
 | A19 | PDFs rendered with headless Chromium (correct Urdu shaping) | 01 |
 | A20 | Swagger UI public in non-production, SUPER_ADMIN-only in production | 01 |

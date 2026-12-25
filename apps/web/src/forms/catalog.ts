@@ -7,7 +7,7 @@ import {
   Patterns,
 } from '@storeapp/shared';
 import * as yup from 'yup';
-import { optionalText, requiredText, type ValidationT } from './validation';
+import { optionalText, requiredText, urduText, type ValidationT } from './validation';
 
 const L = CatalogLimits;
 
@@ -15,16 +15,9 @@ const L = CatalogLimits;
 export const RETURNABLE_CHOICES = ['inherit', 'yes', 'no'] as const;
 export type ReturnableChoice = (typeof RETURNABLE_CHOICES)[number];
 
-/**
- * An Urdu field that may stay empty in a draft. `isNeeded` gets the whole form and says
- * whether this field must be filled for the record to be, or stay, published.
- */
-function urduText<V>(t: ValidationT, max: number, isNeeded: (values: V) => boolean) {
-  return optionalText(t, max).test(
-    'urdu',
-    t('urduRequired'),
-    (value, context) => Boolean(value) || !isNeeded(context.parent as V),
-  );
+export function returnableChoice(value: boolean | null): ReturnableChoice {
+  if (value === null) return 'inherit';
+  return value ? 'yes' : 'no';
 }
 
 /** Create and edit categories. `published`: the record must keep its Urdu text. */
@@ -82,6 +75,22 @@ export interface AttributeValueFormValues {
   isActive: boolean;
 }
 
+/** A number of a NUMBER attribute, as a value or a specification. */
+export function attributeNumber(t: ValidationT) {
+  const range = t('range', { min: 0, max: L.NUMERIC_VALUE_MAX });
+  const scale = 10 ** L.NUMERIC_VALUE_DECIMALS;
+  return yup
+    .number()
+    .nullable()
+    .min(0, range)
+    .max(L.NUMERIC_VALUE_MAX, range)
+    .test(
+      'decimals',
+      t('decimals', { max: L.NUMERIC_VALUE_DECIMALS }),
+      (value) => value == null || Math.abs(value * scale - Math.round(value * scale)) < 1e-6,
+    );
+}
+
 /** Create and edit a value; which fields count depends on the attribute's type. */
 export function attributeValueSchema(
   t: ValidationT,
@@ -89,20 +98,8 @@ export function attributeValueSchema(
 ): yup.ObjectSchema<yup.AnyObject> {
   const isActive = yup.boolean().required();
   if (type === AttributeType.NUMBER) {
-    const range = t('range', { min: 0, max: L.NUMERIC_VALUE_MAX });
-    const scale = 10 ** L.NUMERIC_VALUE_DECIMALS;
     return yup.object({
-      numericValue: yup
-        .number()
-        .nullable()
-        .required(t('required'))
-        .min(0, range)
-        .max(L.NUMERIC_VALUE_MAX, range)
-        .test(
-          'decimals',
-          t('decimals', { max: L.NUMERIC_VALUE_DECIMALS }),
-          (value) => value == null || Math.abs(value * scale - Math.round(value * scale)) < 1e-6,
-        ),
+      numericValue: attributeNumber(t).required(t('required')),
       isActive,
     });
   }

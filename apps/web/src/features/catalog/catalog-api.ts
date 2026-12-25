@@ -30,12 +30,12 @@ export const catalogApi = baseApi.injectEndpoints({
     updateCategory: build.mutation<Category, { id: string } & Schema<'UpdateCategoryDto'>>({
       query: ({ id, ...body }) => ({ url: `/admin/categories/${id}`, method: 'PATCH', body }),
       transformResponse: (r: Envelope<Category>) => unwrap(r),
-      invalidatesTags: ['Category', 'CategoryAttributes'],
+      invalidatesTags: ['Category', 'CategoryAttributes', 'Product'],
     }),
     moveCategory: build.mutation<Category, { id: string } & Schema<'MoveCategoryDto'>>({
       query: ({ id, ...body }) => ({ url: `/admin/categories/${id}/move`, method: 'PATCH', body }),
       transformResponse: (r: Envelope<Category>) => unwrap(r),
-      invalidatesTags: ['Category', 'CategoryAttributes'],
+      invalidatesTags: ['Category', 'CategoryAttributes', 'Product'],
     }),
     reorderCategories: build.mutation<Category[], Schema<'ReorderCategoriesDto'>>({
       query: (body) => ({ url: '/admin/categories/reorder', method: 'PATCH', body }),
@@ -74,7 +74,7 @@ export const catalogApi = baseApi.injectEndpoints({
         body,
       }),
       transformResponse: (r: Envelope<CategoryAttributes>) => unwrap(r),
-      invalidatesTags: ['Category', 'CategoryAttributes', 'Attribute'],
+      invalidatesTags: ['Category', 'CategoryAttributes', 'Attribute', 'Product'],
     }),
 
     attributes: build.query<Attribute[], void>({
@@ -90,7 +90,7 @@ export const catalogApi = baseApi.injectEndpoints({
     updateAttribute: build.mutation<Attribute, { id: string } & Schema<'UpdateAttributeDto'>>({
       query: ({ id, ...body }) => ({ url: `/admin/attributes/${id}`, method: 'PATCH', body }),
       transformResponse: (r: Envelope<Attribute>) => unwrap(r),
-      invalidatesTags: ['Attribute', 'CategoryAttributes'],
+      invalidatesTags: ['Attribute', 'CategoryAttributes', 'Product'],
     }),
     deleteAttribute: build.mutation<void, Versioned>({
       query: ({ id, version }) => ({
@@ -128,7 +128,7 @@ export const catalogApi = baseApi.injectEndpoints({
         body,
       }),
       transformResponse: (r: Envelope<AttributeValue>) => unwrap(r),
-      invalidatesTags: ['AttributeValue'],
+      invalidatesTags: ['AttributeValue', 'Product'],
     }),
     reorderAttributeValues: build.mutation<
       AttributeValue[],

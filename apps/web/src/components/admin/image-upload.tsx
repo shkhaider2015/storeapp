@@ -50,6 +50,7 @@ export function ImageUploadView({
     : image && isProcessing(image)
       ? t('processing')
       : undefined;
+  const { minWidth } = IMAGE_PURPOSE_RULES[purpose];
   const problem = error ?? (image?.status === ImageStatus.FAILED ? t('failed') : undefined);
   return (
     <div className={styles.upload}>
@@ -83,6 +84,7 @@ export function ImageUploadView({
             min: IMAGE_PURPOSE_RULES[purpose].minLongSide,
             max: ImageLimits.SIDE_MAX,
           })}
+          {minWidth > 1 ? ` ${t('minWidth', { min: minWidth })}` : null}
         </p>
         <p role="status" className={styles.hint}>
           {status}
@@ -105,6 +107,7 @@ export function ImageUpload({
   onChange,
 }: {
   id?: string;
+  /** Null offers an empty control, also for adding to a list. */
   value: Image | null;
   purpose: ImagePurpose;
   onChange: (image: Image | null) => void;

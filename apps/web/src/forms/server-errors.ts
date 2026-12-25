@@ -15,6 +15,9 @@ const RULE_MESSAGES: Record<string, Parameters<ValidationT>[0]> = {
   max: 'outOfRange',
   arrayMinSize: 'chooseAtLeastOne',
   unique: 'taken',
+  abovePrice: 'abovePrice',
+  leafCategory: 'leafCategory',
+  arrayMaxSize: 'tooMany',
   urduRequired: 'urduRequired',
 };
 

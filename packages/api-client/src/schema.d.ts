@@ -315,6 +315,67 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
+        /**
+         * Edit the alt text
+         * @description Needs the permission that uploads this kind of image.
+         */
+        patch: operations["AdminImagesController_update"];
+        trace?: never;
+    };
+    "/api/v1/admin/inventory": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Variants with their stock
+         * @description By product name; archived products are left out.
+         */
+        get: operations["AdminInventoryController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/inventory/{variantId}/movements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Stock changes of a variant, newest first */
+        get: operations["AdminInventoryController_movements"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/inventory/adjustments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Correct the stock or write off damaged units
+         * @description 409 INSUFFICIENT_STOCK when it would go below zero; `details` has what is left.
+         */
+        post: operations["AdminInventoryController_adjust"];
+        delete?: never;
+        options?: never;
+        head?: never;
         patch?: never;
         trace?: never;
     };
@@ -329,6 +390,272 @@ export interface paths {
         get: operations["AdminPermissionsController_list"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Products, last edited first */
+        get: operations["AdminProductsController_list"];
+        put?: never;
+        /** Create a draft product */
+        post: operations["AdminProductsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/products/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One product with its specifications, images and variants */
+        get: operations["AdminProductsController_get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete a product that is not published and has no stock
+         * @description 409 PRODUCT_PUBLISHED or VARIANT_HAS_STOCK.
+         */
+        delete: operations["AdminProductsController_remove"];
+        options?: never;
+        head?: never;
+        /**
+         * Edit a product
+         * @description 400 PRODUCT_NOT_READY when a published product would become incomplete. 409 PRODUCT_HAS_VARIANTS when the new category lacks attributes the variants use.
+         */
+        patch: operations["AdminProductsController_update"];
+        trace?: never;
+    };
+    "/api/v1/admin/products/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Archive a product that is no longer sold */
+        post: operations["AdminProductsController_archive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/products/{id}/axes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Choose what the variants differ in
+         * @description With variants only the order can change, else 409 PRODUCT_HAS_VARIANTS.
+         */
+        put: operations["AdminProductsController_setAxes"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/products/{id}/images": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Replace the gallery
+         * @description An image taken out is also taken off the variants, and deleted if unused.
+         */
+        put: operations["AdminProductsController_setImages"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/products/{id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Publish a draft
+         * @description 400 PRODUCT_NOT_READY; `details` lists what is missing, like `issues` does.
+         */
+        post: operations["AdminProductsController_publish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/products/{id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Bring an archived product back as a draft */
+        post: operations["AdminProductsController_restore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/products/{id}/specifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace the specifications */
+        put: operations["AdminProductsController_setSpecifications"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/products/{id}/unpublish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take a product back to draft */
+        post: operations["AdminProductsController_unpublish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/products/{id}/variants/{variantId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete a variant without stock
+         * @description 409 VARIANT_HAS_STOCK. Disable it to stop selling it and keep the stock.
+         */
+        delete: operations["AdminProductsController_removeVariant"];
+        options?: never;
+        head?: never;
+        /** Edit, disable or enable a variant */
+        patch: operations["AdminProductsController_updateVariant"];
+        trace?: never;
+    };
+    "/api/v1/admin/products/{id}/variants/{variantId}/images": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Choose the gallery images that show a variant */
+        put: operations["AdminProductsController_setVariantImages"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/products/{id}/variants/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Make the same change to several variants, all or none */
+        post: operations["AdminProductsController_updateVariants"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/products/{id}/variants/generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create variants, all or none
+         * @description 409 CONFLICT for a combination, SKU or barcode that is already in use.
+         */
+        post: operations["AdminProductsController_generateVariants"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/products/{id}/variants/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * List every combination of the chosen values
+         * @description Saves nothing. Send the ones to create to `variants/generate`.
+         */
+        post: operations["AdminProductsController_previewVariants"];
         delete?: never;
         options?: never;
         head?: never;
@@ -763,6 +1090,15 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AdjustStockDto: {
+            /** @description Units to add, or to remove when negative. A write-off must be negative */
+            delta: number;
+            reason: string;
+            /** @enum {string} */
+            type: "MANUAL_ADJUSTMENT" | "DAMAGED_WRITE_OFF";
+            /** Format: uuid */
+            variantId: string;
+        };
         AdminSettingsDto: {
             addressEn?: string | null;
             addressUr?: string | null;
@@ -942,6 +1278,23 @@ export interface components {
             ip: string | null;
             requestId: string | null;
         };
+        AxisSelectionDto: {
+            /** Format: uuid */
+            attributeId: string;
+            valueIds: string[];
+        };
+        BulkUpdateVariantsDto: {
+            /** @description The crossed-out old price, in paisa. Higher than the price */
+            compareAtPrice?: number | null;
+            /** @description Null = the store default */
+            lowStockThreshold?: number | null;
+            /** @description In paisa */
+            price?: number;
+            /** @enum {string} */
+            status?: "ACTIVE" | "DISABLED";
+            variants: components["schemas"]["VariantRefDto"][];
+            weightGrams?: number | null;
+        };
         CategoryAttributeDto: {
             attribute: components["schemas"]["AssignedAttributeDto"];
             isFilterable: boolean;
@@ -1003,6 +1356,16 @@ export interface components {
             currentPassword: string;
             /** Format: password */
             newPassword: string;
+        };
+        CombinationPreviewDto: {
+            /**
+             * Format: uuid
+             * @description The variant that already has this combination
+             */
+            existingVariantId: string | null;
+            /** @description A free SKU made from the slug and the values */
+            sku: string;
+            values: components["schemas"]["VariantValueDto"][];
         };
         ContrastWarningDto: {
             /** @example primary */
@@ -1076,6 +1439,36 @@ export interface components {
             /** @example mens-shirts */
             slug: string;
         };
+        CreateProductDto: {
+            /** @description Other categories that list it */
+            categoryIds?: string[];
+            /** @description Plain text */
+            descriptionEn?: string | null;
+            /** @description Plain text */
+            descriptionUr?: string | null;
+            /** @description A new product is not, unless this says so */
+            isFeatured?: boolean;
+            /** @description Null = as the category */
+            isReturnable?: boolean | null;
+            nameEn: string;
+            /** @description Needed to publish */
+            nameUr?: string | null;
+            /**
+             * Format: uuid
+             * @description A category without subcategories
+             */
+            primaryCategoryId: string;
+            seoDescriptionEn?: string | null;
+            seoDescriptionUr?: string | null;
+            seoTitleEn?: string | null;
+            seoTitleUr?: string | null;
+            /** @description Plain text */
+            shortDescriptionEn?: string | null;
+            /** @description Plain text */
+            shortDescriptionUr?: string | null;
+            /** @example linen-kurta */
+            slug: string;
+        };
         CreateRoleDto: {
             /** @example WAREHOUSE_LEAD */
             code: string;
@@ -1089,7 +1482,7 @@ export interface components {
              * @example VALIDATION_FAILED
              * @enum {string}
              */
-            code: "VALIDATION_FAILED" | "BAD_REQUEST" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "VERSION_CONFLICT" | "PAYLOAD_TOO_LARGE" | "RATE_LIMITED" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_INVALID" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_REQUEST_IN_PROGRESS" | "INVALID_CREDENTIALS" | "ACCOUNT_LOCKED" | "SESSION_EXPIRED" | "CSRF_TOKEN_INVALID" | "PASSWORD_CHANGE_REQUIRED" | "PASSWORD_REUSED" | "LINK_INVALID" | "SELF_ACTION_FORBIDDEN" | "LAST_SUPER_ADMIN" | "ROLE_NOT_EDITABLE" | "ROLE_IN_USE" | "PERMISSION_NOT_GRANTABLE" | "EXPORT_TOO_LARGE" | "URDU_REQUIRED" | "CATEGORY_HAS_CHILDREN" | "CATEGORY_MOVE_INVALID" | "ATTRIBUTE_IN_USE" | "ATTRIBUTE_ROLE_CONFLICT" | "IMAGE_TYPE_UNSUPPORTED" | "IMAGE_DIMENSIONS_INVALID" | "INVALID_STATUS_TRANSITION" | "STATUS_ACTOR_NOT_ALLOWED" | "STATUS_CHANGED_CONCURRENTLY" | "NOT_CONFIGURED" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR";
+            code: "VALIDATION_FAILED" | "BAD_REQUEST" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "VERSION_CONFLICT" | "PAYLOAD_TOO_LARGE" | "RATE_LIMITED" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_INVALID" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_REQUEST_IN_PROGRESS" | "INVALID_CREDENTIALS" | "ACCOUNT_LOCKED" | "SESSION_EXPIRED" | "CSRF_TOKEN_INVALID" | "PASSWORD_CHANGE_REQUIRED" | "PASSWORD_REUSED" | "LINK_INVALID" | "SELF_ACTION_FORBIDDEN" | "LAST_SUPER_ADMIN" | "ROLE_NOT_EDITABLE" | "ROLE_IN_USE" | "PERMISSION_NOT_GRANTABLE" | "EXPORT_TOO_LARGE" | "URDU_REQUIRED" | "CATEGORY_HAS_CHILDREN" | "CATEGORY_MOVE_INVALID" | "ATTRIBUTE_IN_USE" | "ATTRIBUTE_ROLE_CONFLICT" | "CATEGORY_HAS_PRODUCTS" | "PRODUCT_NOT_READY" | "PRODUCT_PUBLISHED" | "PRODUCT_HAS_VARIANTS" | "VARIANT_HAS_STOCK" | "INSUFFICIENT_STOCK" | "IMAGE_TYPE_UNSUPPORTED" | "IMAGE_DIMENSIONS_INVALID" | "INVALID_STATUS_TRANSITION" | "STATUS_ACTOR_NOT_ALLOWED" | "STATUS_CHANGED_CONCURRENTLY" | "NOT_CONFIGURED" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR";
             details?: components["schemas"]["ErrorDetailDto"][];
             /** @example Validation failed */
             message: string;
@@ -1113,6 +1506,9 @@ export interface components {
         };
         ForgotPasswordDto: {
             email: string;
+        };
+        GenerateVariantsDto: {
+            combinations: components["schemas"]["NewVariantDto"][];
         };
         ImageDto: {
             altEn: string | null;
@@ -1159,6 +1555,59 @@ export interface components {
             /** @enum {string} */
             role: "VARIANT" | "SPECIFICATION";
         };
+        InventoryItemDto: {
+            barcode: string | null;
+            /** @enum {string} */
+            level: "IN_STOCK" | "LOW" | "OUT";
+            /** @description Its own low-stock level, or the store default */
+            lowStockThreshold: number;
+            product: components["schemas"]["InventoryProductDto"];
+            /** @example LINEN-KURTA-NAVY-M */
+            sku: string;
+            /** @description Quantity that can be sold */
+            stock: number;
+            /** @description Its options, e.g. Navy and M */
+            values: components["schemas"]["InventoryValueDto"][];
+            /** Format: uuid */
+            variantId: string;
+            /** @enum {string} */
+            variantStatus: "ACTIVE" | "DISABLED";
+        };
+        InventoryMovementDto: {
+            /** @description Name, for staff */
+            actorName: string | null;
+            /** @enum {string} */
+            actorType: "STAFF" | "CUSTOMER" | "SYSTEM" | "WEBHOOK" | "JOB";
+            /** Format: date-time */
+            createdAt: string;
+            id: string;
+            /** @description Negative = out */
+            quantityDelta: number;
+            reason: string | null;
+            /** Format: uuid */
+            referenceId: string | null;
+            /** @enum {string|null} */
+            referenceType: "ORDER" | "RETURN" | "IMPORT_JOB" | null;
+            /** @description Stock right after this movement */
+            stockAfter: number;
+            /** @enum {string} */
+            type: "INITIAL" | "IMPORT" | "SALE" | "CANCELLATION_RELEASE" | "ORDER_EDIT" | "RETURN_RESTOCK" | "DAMAGED_WRITE_OFF" | "MANUAL_ADJUSTMENT" | "EXCHANGE_OUT";
+        };
+        InventoryProductDto: {
+            /** Format: uuid */
+            id: string;
+            nameEn: string;
+            nameUr: string | null;
+            /** @enum {string} */
+            status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
+        };
+        InventoryValueDto: {
+            /** @example Navy */
+            labelEn: string;
+            labelUr: string | null;
+            /** @example ml */
+            unit: string | null;
+        };
         InviteStaffDto: {
             email: string;
             fullName: string;
@@ -1189,6 +1638,24 @@ export interface components {
             /** @description The version you loaded */
             version: number;
         };
+        NewVariantDto: {
+            /** @example 8961234567890 */
+            barcode?: string | null;
+            /** @description The crossed-out old price, in paisa. Higher than the price */
+            compareAtPrice?: number | null;
+            /** @description In paisa */
+            price: number;
+            /**
+             * @description Default: made from the slug and the values
+             * @example LINEN-KURTA-NAVY-M
+             */
+            sku?: string;
+            /** @description Opening stock; needs `inventory.adjust` */
+            stock?: number;
+            /** @description One value per axis */
+            valueIds: string[];
+            weightGrams?: number | null;
+        };
         OptionalLocalizedTextDto: {
             en: string | null;
             ur: string | null;
@@ -1209,6 +1676,131 @@ export interface components {
             group: "dashboard" | "catalog" | "orders" | "fulfillment" | "shipping" | "payments" | "returns" | "marketing" | "super_admin";
             /** @description Held only by SUPER_ADMIN; can never be granted to a role */
             superAdminOnly: boolean;
+        };
+        PreviewVariantsDto: {
+            /** @description The values to combine, for every axis; empty for a product without axes */
+            selections: components["schemas"]["AxisSelectionDto"][];
+        };
+        ProductDto: {
+            /** @description What the variants differ in */
+            axes: components["schemas"]["AssignedAttributeDto"][];
+            /** @description Other categories that list it */
+            categoryIds: string[];
+            /** Format: date-time */
+            createdAt: string;
+            descriptionEn: string | null;
+            descriptionUr: string | null;
+            /** @description Some active variant has stock */
+            hasStock: boolean;
+            /** Format: uuid */
+            id: string;
+            /** @description The first one is shown in listings */
+            images: components["schemas"]["ImageDto"][];
+            isFeatured: boolean;
+            /** @description Null = same as the category */
+            isReturnable: boolean | null;
+            /** @description Left to do before publishing */
+            issues: components["schemas"]["ProductIssueDto"][];
+            /** @description Highest active price, in paisa */
+            maxPrice: number | null;
+            /** @description Lowest active price, in paisa */
+            minPrice: number | null;
+            nameEn: string;
+            nameUr: string | null;
+            /**
+             * Format: uuid
+             * @description Decides which attributes it has
+             */
+            primaryCategoryId: string;
+            /** Format: date-time */
+            publishedAt: string | null;
+            seoDescriptionEn: string | null;
+            seoDescriptionUr: string | null;
+            seoTitleEn: string | null;
+            seoTitleUr: string | null;
+            shortDescriptionEn: string | null;
+            shortDescriptionUr: string | null;
+            /** @example linen-kurta */
+            slug: string;
+            specifications: components["schemas"]["ProductSpecificationDto"][];
+            /** @enum {string} */
+            status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
+            /** Format: date-time */
+            updatedAt: string;
+            /** @description No Urdu text is missing */
+            urduComplete: boolean;
+            variants: components["schemas"]["ProductVariantDto"][];
+            version: number;
+        };
+        ProductIssueDto: {
+            /** Format: uuid */
+            attributeId: string | null;
+            /** @enum {string} */
+            code: "URDU_REQUIRED" | "SPECIFICATION_REQUIRED" | "SPECIFICATION_URDU_REQUIRED" | "AXIS_REQUIRED" | "ACTIVE_VARIANT_REQUIRED";
+            /** @example nameUr */
+            field: string | null;
+        };
+        ProductSpecificationDto: {
+            /** Format: uuid */
+            attributeId: string;
+            /** @description NUMBER, in the attribute’s unit */
+            numberValue: number | null;
+            /** @description TEXT */
+            textEn: string | null;
+            /** @description TEXT */
+            textUr: string | null;
+            /** @description SELECT and COLOR_SWATCH */
+            valueIds: string[];
+        };
+        ProductSummaryDto: {
+            category: components["schemas"]["CategoryRefDto"];
+            /** Format: uuid */
+            id: string;
+            image: components["schemas"]["ImageDto"] | null;
+            isFeatured: boolean;
+            /** @description In paisa */
+            maxPrice: number | null;
+            /** @description In paisa */
+            minPrice: number | null;
+            nameEn: string;
+            nameUr: string | null;
+            slug: string;
+            /** @enum {string} */
+            status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
+            /** @description Of all variants together */
+            stock: number;
+            /**
+             * @description LOW when any active variant is low or sold out; null without active variants
+             * @enum {string|null}
+             */
+            stockLevel: "IN_STOCK" | "LOW" | "OUT" | null;
+            /** Format: date-time */
+            updatedAt: string;
+            urduComplete: boolean;
+            variantCount: number;
+        };
+        ProductVariantDto: {
+            barcode: string | null;
+            /** @description In paisa */
+            compareAtPrice: number | null;
+            /** Format: uuid */
+            id: string;
+            /** @description Gallery images that show it, in order */
+            imageIds: string[];
+            /** @description Null = the store default */
+            lowStockThreshold: number | null;
+            /** @description In paisa */
+            price: number;
+            /** @example LINEN-KURTA-NAVY-M */
+            sku: string;
+            /** @enum {string} */
+            status: "ACTIVE" | "DISABLED";
+            /** @description Quantity that can be sold. Changed through /admin/inventory */
+            stock: number;
+            /** @description In the order of the axes */
+            values: components["schemas"]["VariantValueDto"][];
+            version: number;
+            weightGrams: number | null;
         };
         PublicSettingsDto: {
             address: components["schemas"]["OptionalLocalizedTextDto"];
@@ -1262,9 +1854,38 @@ export interface components {
              */
             parentId: string | null;
         };
+        ReplaceAxesDto: {
+            /** @description Variant attributes, in display order */
+            attributeIds: string[];
+            /** @description The version you loaded */
+            version: number;
+        };
         ReplaceCategoryAttributesDto: {
             /** @description All own attributes, in order */
             attributes: components["schemas"]["AssignAttributeDto"][];
+            /** @description The version you loaded */
+            version: number;
+        };
+        ReplaceProductImagesDto: {
+            /** @description Uploaded CATALOG images, in order; the first is shown in listings */
+            imageIds: string[];
+            /** @description The version you loaded */
+            version: number;
+        };
+        ReplaceSpecificationsDto: {
+            /** @description All of them; one per attribute */
+            specifications: components["schemas"]["SpecificationInputDto"][];
+            /** @description The version you loaded */
+            version: number;
+        };
+        ReplaceVariantImagesDto: {
+            /** @description Images of the product’s gallery, in order */
+            imageIds: string[];
+            /**
+             * Format: uuid
+             * @description Also set them on every variant that shares this value, e.g. the same colour
+             */
+            sameValueId?: string;
             /** @description The version you loaded */
             version: number;
         };
@@ -1309,6 +1930,18 @@ export interface components {
             settings: components["schemas"]["AdminSettingsDto"];
             /** @description WCAG AA contrast failures in the theme. Saving is not blocked. */
             themeWarnings: components["schemas"]["ContrastWarningDto"][];
+        };
+        SpecificationInputDto: {
+            /** Format: uuid */
+            attributeId: string;
+            /** @description NUMBER */
+            numberValue?: number | null;
+            /** @description TEXT */
+            textEn?: string | null;
+            /** @description TEXT; needed to publish */
+            textUr?: string | null;
+            /** @description SELECT and COLOR_SWATCH */
+            valueIds?: string[];
         };
         StaffLoginDto: {
             /** @example admin@storeapp.local */
@@ -1562,6 +2195,11 @@ export interface components {
             /** @description The version you loaded */
             version: number;
         };
+        UpdateImageDto: {
+            /** @description Describes the image for people who cannot see it */
+            altEn?: string | null;
+            altUr?: string | null;
+        };
         UpdateOperationalSettingsDto: {
             codAutoCancelHours?: number;
             codEnabled?: boolean;
@@ -1580,6 +2218,38 @@ export interface components {
             stageSlaMinutes?: {
                 [key: string]: number;
             };
+            /** @description The version you loaded */
+            version: number;
+        };
+        UpdateProductDto: {
+            /** @description Other categories that list it */
+            categoryIds?: string[];
+            /** @description Plain text */
+            descriptionEn?: string | null;
+            /** @description Plain text */
+            descriptionUr?: string | null;
+            /** @description A new product is not, unless this says so */
+            isFeatured?: boolean;
+            /** @description Null = as the category */
+            isReturnable?: boolean | null;
+            nameEn?: string;
+            /** @description Needed to publish */
+            nameUr?: string | null;
+            /**
+             * Format: uuid
+             * @description Specifications the new category does not have are removed
+             */
+            primaryCategoryId?: string;
+            seoDescriptionEn?: string | null;
+            seoDescriptionUr?: string | null;
+            seoTitleEn?: string | null;
+            seoTitleUr?: string | null;
+            /** @description Plain text */
+            shortDescriptionEn?: string | null;
+            /** @description Plain text */
+            shortDescriptionUr?: string | null;
+            /** @example linen-kurta */
+            slug?: string;
             /** @description The version you loaded */
             version: number;
         };
@@ -1634,6 +2304,23 @@ export interface components {
             version: number;
             whatsappE164?: string | null;
         };
+        UpdateVariantDto: {
+            /** @example 8961234567890 */
+            barcode?: string | null;
+            /** @description The crossed-out old price, in paisa. Higher than the price */
+            compareAtPrice?: number | null;
+            /** @description Null = the store default */
+            lowStockThreshold?: number | null;
+            /** @description In paisa */
+            price?: number;
+            /** @example LINEN-KURTA-NAVY-M */
+            sku?: string;
+            /** @enum {string} */
+            status?: "ACTIVE" | "DISABLED";
+            /** @description The version you loaded */
+            version: number;
+            weightGrams?: number | null;
+        };
         UploadImageFormDto: {
             altEn?: string | null;
             altUr?: string | null;
@@ -1644,6 +2331,23 @@ export interface components {
             file: string;
             /** @enum {string} */
             purpose: "CATALOG" | "CATEGORY" | "BANNER" | "BRAND";
+        };
+        VariantRefDto: {
+            /** Format: uuid */
+            id: string;
+            /** @description The version you loaded */
+            version: number;
+        };
+        VariantValueDto: {
+            /** Format: uuid */
+            attributeId: string;
+            /** @example #1F2A44 */
+            colorHex: string | null;
+            /** @example Navy */
+            labelEn: string;
+            labelUr: string | null;
+            /** Format: uuid */
+            valueId: string;
         };
         VersionDto: {
             /** @description The version you loaded */
@@ -3455,6 +4159,316 @@ export interface operations {
             };
         };
     };
+    AdminImagesController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateImageDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ImageDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminInventoryController_list: {
+        parameters: {
+            query?: {
+                level?: "IN_STOCK" | "LOW" | "OUT";
+                page?: number;
+                pageSize?: number;
+                /** @description Part of a SKU, barcode or product name */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["InventoryItemDto"][];
+                        meta: {
+                            /** @example 1 */
+                            page: number;
+                            /** @example 20 */
+                            pageSize: number;
+                            /** @example 134 */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminInventoryController_movements: {
+        parameters: {
+            query?: {
+                /** @description meta.nextCursor of the previous page */
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                variantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["InventoryMovementDto"][];
+                        meta: {
+                            /** @description Pass as `cursor` for the next page; null on the last page */
+                            nextCursor: string | null;
+                        };
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminInventoryController_adjust: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description New for every adjustment; repeating a request with the same key changes nothing */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdjustStockDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["InventoryItemDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Conflict (stale version, invalid status change, duplicate) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Idempotency-Key reused with a different request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
     AdminPermissionsController_list: {
         parameters: {
             query?: never;
@@ -3485,6 +4499,1417 @@ export interface operations {
             };
             /** @description Not allowed */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminProductsController_list: {
+        parameters: {
+            query?: {
+                /** @description With everything below it */
+                categoryId?: string;
+                /** @description true: some Urdu text is missing; false: none is */
+                missingUrdu?: boolean;
+                page?: number;
+                pageSize?: number;
+                /** @description Part of a name, slug or SKU */
+                search?: string;
+                status?: "DRAFT" | "PUBLISHED" | "ARCHIVED";
+                stock?: "IN_STOCK" | "LOW" | "OUT";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ProductSummaryDto"][];
+                        meta: {
+                            /** @example 1 */
+                            page: number;
+                            /** @example 20 */
+                            pageSize: number;
+                            /** @example 134 */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminProductsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateProductDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ProductDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Conflict (stale version, invalid status change, duplicate) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminProductsController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ProductDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminProductsController_remove: {
+        parameters: {
+            query: {
+                /** @description The version you loaded */
+                version: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Conflict (stale version, invalid status change, duplicate) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminProductsController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateProductDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ProductDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Conflict (stale version, invalid status change, duplicate) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminProductsController_archive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ProductDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Conflict (stale version, invalid status change, duplicate) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminProductsController_setAxes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplaceAxesDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ProductDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Conflict (stale version, invalid status change, duplicate) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminProductsController_setImages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplaceProductImagesDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ProductDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Conflict (stale version, invalid status change, duplicate) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminProductsController_publish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ProductDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Conflict (stale version, invalid status change, duplicate) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminProductsController_restore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ProductDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Conflict (stale version, invalid status change, duplicate) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminProductsController_setSpecifications: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplaceSpecificationsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ProductDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Conflict (stale version, invalid status change, duplicate) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminProductsController_unpublish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ProductDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Conflict (stale version, invalid status change, duplicate) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminProductsController_removeVariant: {
+        parameters: {
+            query: {
+                /** @description The version you loaded */
+                version: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+                variantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ProductDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Conflict (stale version, invalid status change, duplicate) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminProductsController_updateVariant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                variantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateVariantDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ProductDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Conflict (stale version, invalid status change, duplicate) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminProductsController_setVariantImages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                variantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplaceVariantImagesDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ProductDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Conflict (stale version, invalid status change, duplicate) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminProductsController_updateVariants: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkUpdateVariantsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ProductDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Conflict (stale version, invalid status change, duplicate) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminProductsController_generateVariants: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenerateVariantsDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ProductDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Conflict (stale version, invalid status change, duplicate) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminProductsController_previewVariants: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreviewVariantsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CombinationPreviewDto"][];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

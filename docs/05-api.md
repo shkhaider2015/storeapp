@@ -161,12 +161,14 @@ export prints `created_at` in UTC and Asia/Karachi and prefixes cells starting w
 | POST/GET/PATCH/DELETE | `/admin/products`, `/admin/products/:id` | `catalog.manage` |
 | PUT | `/admin/products/:id/specifications` | `catalog.manage` |
 | PUT | `/admin/products/:id/axes` (variant attributes used) | `catalog.manage` |
-| POST | `/admin/products/:id/variants/generate` (selected values → cartesian preview → create) | `catalog.manage` |
-| PATCH | `/admin/products/:id/variants/:variantId` / POST `bulk` (price, compare-at, weight, status) | `catalog.manage` |
-| PUT | `/admin/products/:id/images`, `/admin/products/:id/variants/:variantId/images` | `catalog.manage` |
-| POST | `/admin/products/:id/publish` / `unpublish` / `archive` (publish validates Urdu + required specs + ≥1 active variant with price) | `catalog.manage` |
+| POST | `/admin/products/:id/variants/preview` (selected values → combinations; saves nothing) | `catalog.manage` |
+| POST | `/admin/products/:id/variants/generate` (create the wanted combinations, all or none) | `catalog.manage` (+ `inventory.adjust` for opening stock) |
+| PATCH/DELETE | `/admin/products/:id/variants/:variantId` / POST `variants/bulk` (price, compare-at, weight, low-stock level, status) | `catalog.manage` |
+| PUT | `/admin/products/:id/images`, `/admin/products/:id/variants/:variantId/images` (`sameValueId`: also for every variant with that value) | `catalog.manage` |
+| POST | `/admin/products/:id/publish` / `unpublish` / `archive` / `restore` (publish validates Urdu + required specs + ≥1 active variant with price) | `catalog.manage` |
 | POST | `/admin/uploads/images` (multipart; returns image record, processing async) | by purpose: `catalog.manage` (`CATALOG`, `CATEGORY`), `content.manage` (`BANNER`), `settings.store` (`BRAND`) |
 | GET | `/admin/images/:id` (status, renditions) | staff |
+| PATCH | `/admin/images/:id` (`altEn`, `altUr`) | as for uploading that purpose |
 | POST | `/admin/imports/products` (upload CSV) → GET `/admin/imports/:id` (preview with per-row errors) → POST `/admin/imports/:id/apply` | `catalog.import_export` |
 | GET | `/admin/exports/products` (CSV) | `catalog.import_export` |
 
@@ -184,12 +186,22 @@ they loaded. Errors: `URDU_REQUIRED` (400, missing fields in `details`),
 `rules: ["unique"]` for a taken slug or code. `/store/categories*` and the Redis cache of
 the tree come with the storefront in Phase 8.
 
+**Built in Phase 7**: products, variants and alt texts. Every product change answers with
+the whole product, including `issues` (what is left before publishing). Errors, all 409
+unless noted: `PRODUCT_NOT_READY` (400, one entry in `details` per issue),
+`PRODUCT_PUBLISHED` (delete), `PRODUCT_HAS_VARIANTS` (axes or category change),
+`VARIANT_HAS_STOCK` (delete), `CATEGORY_HAS_PRODUCTS`, `ATTRIBUTE_IN_USE`, and `CONFLICT`
+with `rules: ["unique"]` for a taken slug, SKU, barcode or combination.
+
 ### Inventory
 | Method | Path | Auth |
 |---|---|---|
-| GET | `/admin/inventory` (variants with stock, committed, on-hand, low-stock flag) | `inventory.view` |
-| GET | `/admin/inventory/:variantId/movements` | `inventory.view` |
-| POST | `/admin/inventory/adjustments` (`{variantId, delta, type, reason}`) | `inventory.adjust` |
+| GET | `/admin/inventory` (variants with stock and level; filters `search`, `level`; committed and on-hand from Phase 11) | `inventory.view` |
+| GET | `/admin/inventory/:variantId/movements` (newest first, `cursor`) | `inventory.view` |
+| POST | `/admin/inventory/adjustments` (`{variantId, delta, type, reason}`, `Idempotency-Key` required) | `inventory.adjust` |
+
+**Built in Phase 7.** Error: `INSUFFICIENT_STOCK` (409). Adjustments are audited as
+`inventory.adjust`.
 
 ### Orders
 | Method | Path | Auth |

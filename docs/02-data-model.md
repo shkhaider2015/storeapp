@@ -160,10 +160,12 @@ audit columns. Publishing requires Urdu fields (same rule as products).
 - Deleting is a soft delete plus a `purge` job that removes the files, then the row.
 
 ### `product_images`
-`product_id`, `image_id`, `sort_order`, `is_primary`. PK `(product_id, image_id)`.
+`product_id`, `image_id`, `sort_order`. PK `(product_id, image_id)`. The first image is the
+one shown in listings, so there is no separate "primary" flag to keep in step.
 
 ### `variant_images`
-`variant_id`, `image_id`, `sort_order`. PK `(variant_id, image_id)`.
+`variant_id`, `image_id`, `sort_order`. PK `(variant_id, image_id)`. Only images of the
+product's gallery; taking one out of the gallery takes it off the variants too.
 UI shortcut: "apply these images to all variants with Color = Red" writes rows for each
 matching variant.
 
@@ -247,15 +249,15 @@ attributes of their **primary category**.
 | is_returnable | NULL = inherit from primary category |
 | min_price, max_price | denormalized from active variants (listing sort/filter) |
 | has_stock | denormalized; any active variant with stock > 0 |
-| units_sold_30d | nightly refresh, for "best-selling" |
-| search_en tsvector, search_ur tsvector | generated/maintained; GIN indexes |
+| units_sold_30d | nightly refresh, for "best-selling". Added when orders exist |
+| search_en tsvector, search_ur tsvector | generated/maintained; GIN indexes. Added with the storefront search in Phase 8 |
 | version, created_by, updated_by, timestamps, deleted_at | |
 
 Indexes: `(status, published_at DESC)`, `(primary_category_id, status)`, `(min_price)`,
 GIN on `search_en`, `search_ur`, trigram GIN on `name_en`, `name_ur`.
 
 ### `product_categories` (additional listing categories)
-`product_id`, `category_id`. PK both.
+`product_id`, `category_id`. PK both. Never holds the primary category.
 
 ### `product_variant_axes`
 `product_id`, `attribute_id`, `sort_order`. Which VARIANT attributes this product
@@ -268,7 +270,7 @@ actually uses (a shirt may use Size+Color, a perfume only Volume).
 | sku | unique (global), not translated |
 | barcode | NULL, unique when set (future scanning) |
 | combination_key | sorted `attribute_value_id`s joined; unique `(product_id, combination_key)` |
-| price, compare_at_price | bigint; `CHECK (compare_at_price IS NULL OR compare_at_price > price)` |
+| price, compare_at_price | bigint; `CHECK (price > 0)`, `CHECK (compare_at_price IS NULL OR compare_at_price > price)` |
 | stock | int `CHECK (stock >= 0)`; **sellable** quantity (see inventory) |
 | low_stock_threshold | NULL = store default |
 | weight_grams | int |
@@ -286,6 +288,31 @@ Index `(attribute_value_id, variant_id)` for facet filtering.
 `id`, `product_id`, `attribute_id`, `attribute_value_id` (SELECT/SWATCH; multiple rows
 allowed, e.g. several fragrance notes), `text_en/_ur` (TEXT), `number_value` (NUMBER).
 Unique `(product_id, attribute_id, attribute_value_id)`.
+
+**Built in Phase 7** (`modules/catalog`, rules in `packages/shared/catalog/products.ts`):
+- `status` of products and variants changes through the `product` and `product_variant`
+  state machines (doc 03 §9). `productIssues()` decides what is missing before publishing;
+  the API returns the same list as `issues`, and the admin shows it as a checklist.
+- A **published product stays publishable**: an edit that adds an issue is refused. Issues
+  that were there already (its category gained a required attribute) don't block other
+  edits, such as correcting a price.
+- The primary category must have no subcategories when a product is saved. Adding a
+  subcategory below a category with products later is allowed.
+- Moving a product to another category drops the specifications (and unused axes) that
+  category does not have. It is refused while variants use such an axis.
+- Axes can't change once there are variants, except their order. At most 3 axes and 200
+  variants per product. A product without axes has one variant, with an empty combination.
+- SKUs are upper case; without one the API makes it from the slug and the value codes
+  (`LINEN-KURTA-NAVY-M`, then `-2`, …). SKU, barcode and combination are unique among
+  variants that are not deleted.
+- A product's `version` covers its details, specifications, axes and gallery. Each variant
+  has its own `version`; changing one leaves the product's alone.
+- Deleting is a soft delete. A product must not be published, and it or the variant must
+  have no stock. Deleting a product deletes its variants and releases its images.
+- Attributes, values and categories that products use can't be removed, unassigned or
+  moved away from them (`ATTRIBUTE_IN_USE`, `CATEGORY_HAS_PRODUCTS`).
+- **Lock order**: the catalog structure advisory lock (shared for product edits, exclusive
+  for changes to the tree and assignments), then variants by id, then the product.
 
 ---
 
@@ -309,7 +336,16 @@ Rules (enforced in `InventoryService`, the only writer of `stock`):
 - Nightly job checks `stock = SUM(quantity_delta)` per variant and alerts Sentry on mismatch.
 - DB trigger blocks UPDATE/DELETE on this table.
 
-Index `(variant_id, created_at DESC)`, `(reference_type, reference_id)`.
+Index `(variant_id, id)` (also the cursor of the history list), `(reference_type, reference_id)`.
+
+**Built in Phase 7** (`modules/inventory`):
+- `InventoryService.change()` applies several variants at once, always in id order, inside
+  the caller's transaction. Checkout, returns and imports will use it.
+- `InventoryService.adjust()` is the manual change: `MANUAL_ADJUSTMENT`, or
+  `DAMAGED_WRITE_OFF` with a negative quantity, always with a reason. Stock is at most
+  1,000,000 per variant.
+- The ledger check is the `inventory-ledger` maintenance job at 04:00 Asia/Karachi.
+- `committed`, the on-shelf quantity and `v_variant_stock` come with orders (Phase 11).
 
 **Why "stock" is sellable stock**: an order decrements stock when it is placed (`SALE`),
 which *is* the reservation; Redis holds the reservation's expiry. Physical on-shelf
@@ -506,7 +542,7 @@ line), `total_before`, `total_after`, `balance_action` (`NONE`, `REFUND_DUE`,
 | Column | Notes |
 |---|---|
 | id bigint | |
-| entity_type | `ORDER`, `PAYMENT`, `SHIPMENT`, `RETURN`, `FULFILLMENT_TASK`, `REFUND`, `STAFF_USER`, `CATEGORY` |
+| entity_type | `ORDER`, `PAYMENT`, `SHIPMENT`, `RETURN`, `FULFILLMENT_TASK`, `REFUND`, `STAFF_USER`, `CATEGORY`, `PRODUCT`, `PRODUCT_VARIANT` |
 | entity_id | uuid |
 | order_id | denormalized for the order timeline |
 | field | `status`, `payment_status` |
@@ -786,5 +822,8 @@ Index `(provider, provider_message_id)`, `(order_id)`, `(recipient, created_at)`
   (VARIANT), Color (VARIANT, swatch), Fabric (SPEC), Fit (SPEC).
 - **Perfume demo**: Fragrance > Eau de Parfum; Volume (VARIANT, number ml), Bottle Type
   (VARIANT), Fragrance Notes (SPEC, multi), Concentration (SPEC).
+- The demo catalogs are a command of their own, `pnpm db:seed:demo` (Phase 7): a real store
+  runs `pnpm db:seed` too and must not get them. They go through the services as the first
+  active SUPER_ADMIN, with drawn placeholder pictures, and are skipped where present.
 - All demo catalog content in English and Urdu; sample coupons, banners, content pages,
   message templates (en/ur).

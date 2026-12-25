@@ -14,6 +14,7 @@ import { Brackets, DataSource, type EntityManager, In } from 'typeorm';
 import { Audience } from '../../../core/auth/auth.constants';
 import { SessionStore } from '../../../core/auth/session.store';
 import { StaffAccessService } from '../../../core/auth/staff-access.service';
+import { likeTerm } from '../../../core/database/like';
 import { DomainError } from '../../../core/http/domain-error';
 import { Paginated } from '../../../core/http/paginated';
 import { StateMachineService } from '../../../core/state-machine/state-machine.service';
@@ -97,7 +98,7 @@ export class StaffService {
       .take(query.pageSize);
     if (query.status) qb.andWhere('u.status = :status', { status: query.status });
     if (query.search) {
-      const term = `%${query.search.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+      const term = likeTerm(query.search);
       qb.andWhere(
         new Brackets((w) => {
           w.where('u.fullName ILIKE :term', { term }).orWhere('u.email ILIKE :term', { term });

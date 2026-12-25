@@ -53,7 +53,7 @@
     "URDU_REQUIRED": "Fill in the Urdu fields before publishing.",
     "CATEGORY_HAS_CHILDREN": "This category has subcategories. Move or delete them first.",
     "CATEGORY_MOVE_INVALID": "The category can't go there: it would be inside itself or too many levels deep.",
-    "ATTRIBUTE_IN_USE": "Categories still use this attribute. Remove it there first.",
+    "ATTRIBUTE_IN_USE": "Categories or products still use this. Remove it there first.",
     "ATTRIBUTE_ROLE_CONFLICT": "An attribute must have the same role in a category and everything below it.",
     "IMAGE_TYPE_UNSUPPORTED": "This file isn't a JPEG, PNG or WebP image we can read.",
     "IMAGE_DIMENSIONS_INVALID": "The image has too few or too many pixels. Choose another size.",
@@ -64,7 +64,13 @@
     "SERVICE_UNAVAILABLE": "The service is temporarily unavailable. Please try again shortly.",
     "INTERNAL_ERROR": "Something went wrong on our side. Please try again.",
     "NETWORK_ERROR": "Couldn't reach the server. Check your connection and try again.",
-    "UNKNOWN_ERROR": "Something went wrong. Please try again."
+    "UNKNOWN_ERROR": "Something went wrong. Please try again.",
+    "CATEGORY_HAS_PRODUCTS": "This category has products. Move them to another category first.",
+    "PRODUCT_NOT_READY": "Something needed for publishing is missing.",
+    "PRODUCT_PUBLISHED": "This product is published. Unpublish it first.",
+    "PRODUCT_HAS_VARIANTS": "The existing variants depend on this. Delete them first.",
+    "VARIANT_HAS_STOCK": "There is still stock. Bring it to zero first.",
+    "INSUFFICIENT_STOCK": "There is not enough stock for this."
   },
   "validation": {
     "required": "Required",
@@ -98,7 +104,15 @@
     "attributeCode": "Lowercase letters, digits and underscores, starting with a letter (e.g. bottle_type)",
     "valueCode": "Lowercase letters, digits, hyphens and underscores, e.g. navy-blue",
     "hexColor": "Enter a colour like #1F6FBF",
-    "decimals": "Use at most {max} decimal places"
+    "decimals": "Use at most {max} decimal places",
+    "aboveZero": "Enter an amount above zero",
+    "abovePrice": "Must be higher than the price",
+    "leafCategory": "Choose a category without subcategories",
+    "tooMany": "Too many",
+    "sku": "Letters and digits joined by - _ . or /, e.g. KURTA-NAVY-M",
+    "barcode": "4 to 48 letters, digits or hyphens",
+    "notInStock": "Only {stock} in stock",
+    "notZero": "Enter a number other than 0"
   },
   "store": {
     "layout": {
@@ -139,6 +153,8 @@
     },
     "nav": {
       "home": "Home",
+      "products": "Products",
+      "inventory": "Inventory",
       "categories": "Categories",
       "attributes": "Attributes",
       "staff": "Staff",
@@ -167,7 +183,9 @@
         "staff": "Invite staff, assign roles, deactivate accounts.",
         "roles": "Decide what each role can do.",
         "settings": "Shipping, cash on delivery, brand and theme.",
-        "auditLogs": "Who changed what, and when."
+        "auditLogs": "Who changed what, and when.",
+        "products": "Create, price and publish what the store sells.",
+        "inventory": "Stock levels, corrections and history."
       }
     },
     "login": {
@@ -234,7 +252,8 @@
       "hint": "JPEG, PNG or WebP, up to {megabytes} MB. Long side {min} to {max} pixels.",
       "uploading": "Uploading…",
       "processing": "Preparing sizes… You can save now.",
-      "failed": "This image couldn't be processed. Choose another one."
+      "failed": "This image couldn't be processed. Choose another one.",
+      "minWidth": "At least {min} pixels wide."
     },
     "categories": {
       "title": "Categories",
@@ -702,6 +721,287 @@
         "after": "After",
         "noChanges": "No field changes recorded.",
         "metadata": "Details"
+      }
+    },
+    "stockLevel": {
+      "IN_STOCK": "In stock",
+      "LOW": "Low stock",
+      "OUT": "Out of stock"
+    },
+    "products": {
+      "title": "Products",
+      "description": "Everything the store sells. Drafts are visible to staff only.",
+      "empty": "No products found",
+      "status": {
+        "DRAFT": "Draft",
+        "PUBLISHED": "Published",
+        "ARCHIVED": "Archived"
+      },
+      "tags": {
+        "missingUrdu": "Urdu missing",
+        "featured": "Featured"
+      },
+      "columns": {
+        "name": "Name",
+        "category": "Category",
+        "status": "Status",
+        "price": "Price",
+        "variants": "Variants",
+        "stock": "Stock",
+        "updated": "Last change"
+      },
+      "filters": {
+        "search": "Search name, SKU or web address",
+        "status": "Status",
+        "category": "Category",
+        "stock": "Stock",
+        "missingUrdu": "Urdu missing"
+      },
+      "create": {
+        "open": "New product",
+        "submit": "Create product",
+        "cancel": "Cancel",
+        "created": "Draft created. Fill in the rest here."
+      },
+      "editor": {
+        "back": "All products",
+        "tabs": {
+          "details": "Details",
+          "specifications": "Specifications",
+          "variants": "Variants",
+          "images": "Images"
+        },
+        "events": {
+          "PUBLISH": "Publish",
+          "UNPUBLISH": "Unpublish",
+          "ARCHIVE": "Archive",
+          "RESTORE": "Restore as draft"
+        },
+        "done": {
+          "PUBLISH": "Product published",
+          "UNPUBLISH": "Product is a draft again",
+          "ARCHIVE": "Product archived",
+          "RESTORE": "Product is a draft again"
+        },
+        "confirmArchive": "Archive {name}? Customers will no longer see it.",
+        "delete": "Delete",
+        "cancel": "Cancel",
+        "deleted": "Product deleted",
+        "confirmDelete": "Delete {name} and its variants?",
+        "issues": {
+          "title": "Before this product can be published",
+          "publishedTitle": "This published product is missing something",
+          "open": "Open {tab}",
+          "URDU_REQUIRED": "Add the Urdu text: {field}",
+          "SPECIFICATION_REQUIRED": "Fill in the specification {attribute}",
+          "SPECIFICATION_URDU_REQUIRED": "Add the Urdu text of the specification {attribute}",
+          "AXIS_REQUIRED": "Offer a choice of {attribute} in the variants",
+          "ACTIVE_VARIANT_REQUIRED": "Add at least one variant that is for sale"
+        }
+      },
+      "form": {
+        "name": "Name",
+        "slug": "Web address name",
+        "slugHint": "Used in links in both languages, e.g. linen-kurta.",
+        "slugPublished": "This product is published: changing this breaks existing links to it.",
+        "category": "Main category",
+        "categoryHint": "Decides which specifications and choices the product has.",
+        "categoryChange": "Specifications the new category does not have are removed when you save.",
+        "otherCategories": "Also listed in",
+        "shortDescription": "Short description",
+        "text": "Description",
+        "returnable": "Returns",
+        "returnableChoice": {
+          "inherit": "Same as the category",
+          "yes": "Returnable",
+          "no": "Not returnable"
+        },
+        "isFeatured": "Featured",
+        "isFeaturedHint": "Featured products can be shown on the home page.",
+        "seo": "Search engines",
+        "seoTitle": "Page title",
+        "seoDescription": "Page description",
+        "save": "Save",
+        "saved": "Changes saved"
+      },
+      "specifications": {
+        "hint": "What the product is made of or like. The main category decides the list.",
+        "empty": "The main category has no specifications.",
+        "required": "Needed to publish",
+        "choose": "Choose",
+        "save": "Save specifications",
+        "saved": "Specifications saved"
+      },
+      "axes": {
+        "title": "What customers choose",
+        "hint": "Choose what the variants differ in, e.g. size and colour. Leave empty for a product with one version.",
+        "fixed": "To change this, delete the variants first.",
+        "none": "Nothing: the product has one version.",
+        "label": "Choices",
+        "save": "Save choices",
+        "saved": "Choices saved"
+      },
+      "variants": {
+        "title": "Variants",
+        "empty": "No variants yet",
+        "add": "Add variants",
+        "single": "The product itself",
+        "options": "Options",
+        "sku": "SKU",
+        "barcode": "Barcode",
+        "price": "Price (Rs)",
+        "oldPrice": "Old price (Rs)",
+        "oldPriceHint": "Shown crossed out. Leave empty when there is no offer.",
+        "weight": "Weight (grams)",
+        "stock": "Stock",
+        "lowStock": "Low-stock level",
+        "lowStockHint": "Empty uses the store default.",
+        "status": "Status",
+        "statuses": {
+          "ACTIVE": "For sale",
+          "DISABLED": "Disabled"
+        },
+        "images": "Images",
+        "actions": "Actions",
+        "events": {
+          "DISABLE": "Disable",
+          "ENABLE": "Enable"
+        },
+        "edit": "Edit",
+        "adjust": "Stock",
+        "delete": "Delete",
+        "cancel": "Cancel",
+        "save": "Save",
+        "editLabel": "Edit {name}",
+        "imagesLabel": "Images of {name}",
+        "adjustLabel": "Change the stock of {name}",
+        "deleteLabel": "Delete {name}",
+        "statusLabel": "{action}: {name}",
+        "confirmDelete": "Delete the variant {name}?",
+        "saved": "Variant saved",
+        "deleted": "Variant deleted",
+        "selected": "{count, plural, one {# variant selected} other {# variants selected}}",
+        "bulkEdit": "Edit selected",
+        "bulk": {
+          "title": "{count, plural, one {Edit # variant} other {Edit # variants}}",
+          "hint": "Only the fields you fill in change.",
+          "removeOldPrice": "Remove the old price",
+          "saved": "{count, plural, one {# variant changed} other {# variants changed}}"
+        },
+        "generate": {
+          "title": "Add variants",
+          "hint": "Choose the values to combine, then check the list before creating anything.",
+          "all": "All",
+          "allOf": "Choose all values of {name}",
+          "preview": "Show combinations",
+          "tooMany": "That makes {count} combinations. A product can have at most {max} variants.",
+          "exists": "Already added",
+          "allExist": "The product already has all of these.",
+          "include": "Create {name}",
+          "cell": "{field}: {name}",
+          "fill": "Fill in for all rows",
+          "fillLabel": "{field} for all rows",
+          "apply": "Apply to all",
+          "submit": "{count, plural, one {Create # variant} other {Create # variants}}",
+          "created": "{count, plural, one {# variant created} other {# variants created}}",
+          "includeAll": "Create all combinations"
+        },
+        "imagePicker": {
+          "title": "Images of {name}",
+          "hint": "Tick the pictures that show this variant. They appear in the order you tick them.",
+          "empty": "Add pictures in the Images tab first.",
+          "image": "Image {number}",
+          "applyTo": "Use them for",
+          "onlyThis": "Only this variant",
+          "sameValue": "Every variant with {value}",
+          "saved": "Images saved"
+        },
+        "selectAll": "Select all variants",
+        "select": "Select {name}"
+      },
+      "gallery": {
+        "hint": "The first picture is the one shown in product lists.",
+        "empty": "No pictures yet",
+        "add": "Add a picture",
+        "first": "Shown in lists",
+        "full": "A product can have at most {max} pictures.",
+        "image": "Image {number}",
+        "earlier": "Move image {number} earlier",
+        "later": "Move image {number} later",
+        "remove": "Remove image {number}",
+        "describe": "Describe image {number}",
+        "unsaved": "Not saved yet",
+        "save": "Save images",
+        "saved": "Images saved",
+        "alt": {
+          "title": "Describe the picture",
+          "hint": "Read aloud to people who cannot see it. Leave empty to use the product name.",
+          "label": "Description",
+          "save": "Save",
+          "cancel": "Cancel",
+          "saved": "Description saved"
+        }
+      }
+    },
+    "inventory": {
+      "title": "Inventory",
+      "description": "How much of each variant can be sold. Every change is kept in its history.",
+      "empty": "Nothing found",
+      "columns": {
+        "product": "Product",
+        "sku": "SKU",
+        "stock": "Stock",
+        "lowStock": "Low-stock level",
+        "level": "Status",
+        "actions": "Actions"
+      },
+      "disabled": "Disabled",
+      "filters": {
+        "search": "Search product, SKU or barcode",
+        "level": "Stock"
+      },
+      "actions": {
+        "adjust": "Adjust",
+        "adjustLabel": "Adjust the stock of {sku}",
+        "history": "History",
+        "historyLabel": "History of {sku}"
+      },
+      "types": {
+        "INITIAL": "Opening stock",
+        "IMPORT": "Import",
+        "SALE": "Sale",
+        "CANCELLATION_RELEASE": "Order cancelled",
+        "ORDER_EDIT": "Order edited",
+        "RETURN_RESTOCK": "Return",
+        "DAMAGED_WRITE_OFF": "Damaged or lost",
+        "MANUAL_ADJUSTMENT": "Correction",
+        "EXCHANGE_OUT": "Exchange"
+      },
+      "adjust": {
+        "title": "Adjust the stock of {sku}",
+        "current": "In stock now: {stock}",
+        "result": "Stock after this: {stock}",
+        "type": "Kind of change",
+        "change": "Units to add or remove",
+        "changeHint": "Use a minus sign to remove, e.g. -3.",
+        "writeOff": "Units damaged or lost",
+        "reason": "Reason",
+        "reasonHint": "Kept in the history, e.g. counted the shelf.",
+        "submit": "Save change",
+        "cancel": "Cancel",
+        "saved": "Stock changed"
+      },
+      "history": {
+        "title": "Stock history of {sku}",
+        "empty": "No changes yet",
+        "time": "Time",
+        "type": "Kind",
+        "change": "Change",
+        "after": "Stock after",
+        "reason": "Reason",
+        "by": "By",
+        "system": "System",
+        "loadMore": "Load more"
       }
     }
   },

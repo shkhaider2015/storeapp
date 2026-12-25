@@ -31,4 +31,14 @@ describe('Worker process (e2e)', () => {
       .process({ name: MaintenanceJob.AUDIT_PARTITIONS } as Job);
     expect(result).toMatchObject({ skipped: [] });
   });
+
+  it('checks the stock ledger every night in Asia/Karachi', async () => {
+    const queue = app.get<Queue>(getQueueToken(QueueName.MAINTENANCE));
+    const scheduler = await queue.getJobScheduler(MaintenanceJob.INVENTORY_LEDGER);
+    expect(scheduler).toMatchObject({ pattern: '0 4 * * *', tz: 'Asia/Karachi' });
+    const result = await app
+      .get(MaintenanceProcessor)
+      .process({ name: MaintenanceJob.INVENTORY_LEDGER } as Job);
+    expect(result).toEqual({ mismatches: [] });
+  });
 });

@@ -18,6 +18,7 @@ pnpm install
 pnpm services:up                        # Postgres, Redis, SeaweedFS (S3), Mailpit
 pnpm db:migrate
 pnpm db:seed                            # default store settings (safe to rerun)
+pnpm db:seed:demo                       # optional: clothing and perfume demo catalogs
 pnpm dev                                # web, API and worker
 ```
 

@@ -53,6 +53,19 @@ export class CategoryAttributesService {
     return this.view(this.dataSource.manager, categoryId);
   }
 
+  /**
+   * The attributes products of this category have, each with the settings of the nearest
+   * category that assigns it. Inherited ones come first.
+   */
+  async effective(manager: EntityManager, categoryId: string): Promise<AssignmentView[]> {
+    const { own, inherited } = await this.view(manager, categoryId);
+    const nearest = new Map(own.map((a) => [a.attributeId, a]));
+    return [
+      ...inherited.map((a) => nearest.get(a.attributeId) ?? a),
+      ...own.filter((a) => !inherited.some((i) => i.attributeId === a.attributeId)),
+    ];
+  }
+
   /** Replaces the category's own assignments; the order given is the display order. */
   replace(
     categoryId: string,
@@ -88,6 +101,7 @@ export class CategoryAttributesService {
         );
       }
       await this.assertRolesConsistent(manager, category.path);
+      await this.assertProductsKeepAttributes(manager, category.path);
       // Assignments are separate rows: bump the category's version so stale edits conflict.
       await manager.query(
         `UPDATE categories SET version = version + 1, updated_at = now() WHERE id = $1`,
@@ -119,6 +133,39 @@ export class CategoryAttributesService {
         field: 'attributes',
         attributeId: c.attribute_id,
         categoryId: c.category_id,
+      })),
+    );
+  }
+
+  /**
+   * Refuses to take an attribute away from products that use it: every axis and
+   * specification of a product must stay assigned, in its role, to the product's category
+   * or one above it. Checks the products in and below the category at `path`.
+   */
+  async assertProductsKeepAttributes(manager: EntityManager, path: string): Promise<void> {
+    const lost = (await manager.query(
+      `SELECT DISTINCT u.attribute_id, d.id AS category_id
+         FROM categories d
+         JOIN products p ON p.primary_category_id = d.id AND p.deleted_at IS NULL
+         JOIN (SELECT product_id, attribute_id, 'VARIANT' AS role FROM product_variant_axes
+               UNION
+               SELECT product_id, attribute_id, 'SPECIFICATION' FROM product_specifications) u
+              ON u.product_id = p.id
+        WHERE d.path <@ $1::ltree
+          AND NOT EXISTS (
+            SELECT 1 FROM category_attributes a
+              JOIN categories c ON c.id = a.category_id
+             WHERE c.path @> d.path AND a.attribute_id = u.attribute_id AND a.role = u.role)`,
+      [path],
+    )) as { attribute_id: string; category_id: string }[];
+    if (!lost.length) return;
+    throw DomainError.conflict(
+      ErrorCode.ATTRIBUTE_IN_USE,
+      'Products in this category use these attributes',
+      lost.map((l) => ({
+        field: 'attributes',
+        attributeId: l.attribute_id,
+        categoryId: l.category_id,
       })),
     );
   }

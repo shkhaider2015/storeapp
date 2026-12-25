@@ -341,3 +341,22 @@ invite link from "Send access link".
 `catalog.manage`. **Built in Phase 5** (`category.machine.ts`, `entity_type = CATEGORY`).
 Guard in `CategoriesService`: publishing needs the required Urdu fields (`URDU_REQUIRED`),
 and a published category cannot lose them.
+
+---
+
+## 9. Products and variants
+
+**Built in Phase 7** (`product.machine.ts`). All transitions are by `STAFF` with
+`catalog.manage`.
+
+| Product (`entity_type = PRODUCT`) | Event | Guard |
+|---|---|---|
+| `DRAFT → PUBLISHED` | `PUBLISH` | `productIssues()` is empty (`PRODUCT_NOT_READY`) |
+| `PUBLISHED → DRAFT` | `UNPUBLISH` | |
+| `DRAFT`, `PUBLISHED → ARCHIVED` | `ARCHIVE` | |
+| `ARCHIVED → DRAFT` | `RESTORE` | |
+
+| Variant (`entity_type = PRODUCT_VARIANT`) | Event | Guard |
+|---|---|---|
+| `ACTIVE → DISABLED` | `DISABLE` | A published product keeps an active variant (`PRODUCT_NOT_READY`) |
+| `DISABLED → ACTIVE` | `ENABLE` | |

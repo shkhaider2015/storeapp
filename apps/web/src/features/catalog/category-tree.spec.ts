@@ -1,4 +1,4 @@
-import { shifted, siblingOrder, subtreeIds, toTree } from './category-tree';
+import { categoryOptions, shifted, siblingOrder, subtreeIds, toTree } from './category-tree';
 
 const CATEGORIES = [
   { id: 'clothing', parentId: null },
@@ -31,4 +31,18 @@ it('shifted does not change its input', () => {
   expect(shifted(items, 0, 1)).toEqual(['b', 'a']);
   expect(shifted(items, 1, 1)).toBeNull();
   expect(items).toEqual(['a', 'b']);
+});
+
+it('categoryOptions names categories and closes the ones that cannot be chosen', () => {
+  const named = CATEGORIES.map((c) => ({
+    ...c,
+    nameEn: c.id,
+    nameUr: c.id === 'men' ? 'مرد' : null,
+  }));
+  const [clothing, perfume] = categoryOptions(named, 'ur', { leavesOnly: true });
+  expect(clothing).toMatchObject({ value: 'clothing', title: 'clothing', disabled: true });
+  expect(clothing!.children![0]).toMatchObject({ title: 'مرد', disabled: true });
+  expect(clothing!.children![1]).toMatchObject({ value: 'women', disabled: false });
+  expect(perfume!.disabled).toBe(false);
+  expect(categoryOptions(named, 'en', { excludeId: 'perfume' })[1]!.disabled).toBe(true);
 });

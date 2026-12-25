@@ -23,10 +23,16 @@ export const imagesApi = baseApi.injectEndpoints({
       },
       transformResponse: (r: Envelope<Image>) => unwrap(r),
     }),
+    /** The text read out for people who cannot see the image. */
+    updateImage: build.mutation<Image, { id: string } & Schema<'UpdateImageDto'>>({
+      query: ({ id, ...body }) => ({ url: `/admin/images/${id}`, method: 'PATCH', body }),
+      transformResponse: (r: Envelope<Image>) => unwrap(r),
+      invalidatesTags: ['Product'],
+    }),
   }),
 });
 
-export const { useImageQuery, useUploadImageMutation } = imagesApi;
+export const { useImageQuery, useUploadImageMutation, useUpdateImageMutation } = imagesApi;
 
 export const isProcessing = (image: Image) =>
   image.status === ImageStatus.PENDING || image.status === ImageStatus.PROCESSING;

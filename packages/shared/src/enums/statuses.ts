@@ -112,6 +112,22 @@ export const CategoryStatus = {
 } as const;
 export type CategoryStatus = (typeof CategoryStatus)[keyof typeof CategoryStatus];
 
+/** Product publishing status (`products.status`). */
+export const ProductStatus = {
+  DRAFT: 'DRAFT',
+  PUBLISHED: 'PUBLISHED',
+  /** Kept for old orders and reports; not for sale. */
+  ARCHIVED: 'ARCHIVED',
+} as const;
+export type ProductStatus = (typeof ProductStatus)[keyof typeof ProductStatus];
+
+/** Whether a variant is for sale (`product_variants.status`). */
+export const VariantStatus = {
+  ACTIVE: 'ACTIVE',
+  DISABLED: 'DISABLED',
+} as const;
+export type VariantStatus = (typeof VariantStatus)[keyof typeof VariantStatus];
+
 /** Image processing status (`images.status`). */
 export const ImageStatus = {
   PENDING: 'PENDING',
@@ -132,5 +148,7 @@ export const StatusEntityType = {
   STAFF_USER: 'STAFF_USER',
   CATEGORY: 'CATEGORY',
   IMAGE: 'IMAGE',
+  PRODUCT: 'PRODUCT',
+  PRODUCT_VARIANT: 'PRODUCT_VARIANT',
 } as const;
 export type StatusEntityType = (typeof StatusEntityType)[keyof typeof StatusEntityType];

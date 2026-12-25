@@ -19,6 +19,8 @@ export const baseApi = createApi({
     'CategoryAttributes',
     'Attribute',
     'AttributeValue',
+    'Product',
+    'Inventory',
   ],
   endpoints: () => ({}),
 });
@@ -27,6 +29,13 @@ export const baseApi = createApi({
 export interface Envelope<T, M = undefined> {
   data: T;
   meta: M;
+}
+
+/** `meta` of a numbered page. */
+export interface PageMeta {
+  page: number;
+  pageSize: number;
+  total: number;
 }
 
 export const unwrap = <T>(response: Envelope<T, unknown>): T => response.data;

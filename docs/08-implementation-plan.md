@@ -109,6 +109,14 @@ phases **L1–L3** at the end; everything before them runs on mock providers.
 - Seed script: clothing + perfume demo data (en/ur).
 - **Done when**: seeded store has both demo catalogs; concurrent stock decrement test
   never goes below zero.
+- **Built**: products and variants in `modules/catalog` and `modules/inventory` (details in
+  doc 02 §4 and §5), the `product` and `product_variant` state machines, the
+  `inventory-ledger` job, alt text editing, and the admin screens
+  `/admin/catalog/products`, `/admin/catalog/products/:id` and `/admin/inventory`.
+  `pnpm db:seed:demo` adds the clothing and perfume catalogs (12 products). Tests:
+  `apps/api/test/products.e2e-spec.ts`, `inventory.e2e-spec.ts` (40 sales of 10 units at
+  once leave exactly 0), `demo-seed.e2e-spec.ts` and `e2e/tests/products.spec.ts` (draft to
+  published from the UI). Later: search columns (Phase 8), committed stock (Phase 11).
 
 ### Phase 8 · Storefront catalog
 - Home (banners placeholder), category listing with **dynamic filters + facet counts**,

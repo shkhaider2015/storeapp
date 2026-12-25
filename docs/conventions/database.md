@@ -67,6 +67,9 @@ changes. Corrections are new rows, never edits.
 - Required seeds: SUPER_ADMIN, permissions and default roles, cities and zones,
   couriers, store settings with the default theme, and clothing **and** perfume demo
   catalogs in English and Urdu.
+- The demo catalogs run separately (`pnpm db:seed:demo`, `src/database/seeds/demo/`),
+  through the real services in `DemoSeedModule`. A module those services need must be
+  imported there too; `demo-seed.e2e-spec.ts` boots that module.
 - Seed credentials come from env vars, never hard-coded.
 - Seeds insert what is missing and never overwrite edited rows (`INSERT … ON CONFLICT DO
   NOTHING`); `runSeeds()` in `src/database/seeds/run-seeds.ts` lists them in order and

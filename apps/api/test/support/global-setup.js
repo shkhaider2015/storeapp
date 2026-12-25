@@ -14,7 +14,19 @@ module.exports = async function globalSetup() {
   await dataSource.initialize();
   await dataSource.runMigrations();
   // Catalog, staff, roles and link tokens start fresh each run; the seed recreates the defaults.
+  // The stock ledger refuses DELETE; only the schema owner can lift that, and only here.
   await dataSource.query(`
+    ALTER TABLE inventory_movements DISABLE TRIGGER trg_inventory_movements_append_only;
+    DELETE FROM inventory_movements;
+    ALTER TABLE inventory_movements ENABLE TRIGGER trg_inventory_movements_append_only;
+    DELETE FROM variant_images;
+    DELETE FROM product_images;
+    DELETE FROM variant_attribute_values;
+    DELETE FROM product_variants;
+    DELETE FROM product_specifications;
+    DELETE FROM product_variant_axes;
+    DELETE FROM product_categories;
+    DELETE FROM products;
     DELETE FROM category_attributes;
     DELETE FROM attribute_values;
     DELETE FROM attributes;

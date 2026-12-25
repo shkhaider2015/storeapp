@@ -142,6 +142,8 @@ Node 24.15+ and pnpm (via `corepack enable pnpm`). Run from the repo root:
 - `pnpm db:seed` inserts base data that is missing (store settings, permissions, system
   roles, and the first SUPER_ADMIN from `SEED_SUPERADMIN_*`, who must change the
   temporary password at first sign-in). Idempotent; it never overwrites edited data.
+- `pnpm db:seed:demo` (after `db:seed`) adds the clothing and perfume demo catalogs. Never
+  for a real store. Run the worker (`pnpm dev`) to get the picture sizes.
 
 ## Workflow
 

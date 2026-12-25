@@ -1,0 +1,18 @@
+@use 'tokens' as *;
+
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-3;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.option {
+  display: flex;
+  flex-direction: column;
+  gap: $space-1;
+  align-items: center;
+  cursor: pointer;
+}

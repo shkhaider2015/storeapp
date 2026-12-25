@@ -33,23 +33,33 @@ interface ImagePurposeRules {
   uploadPermission: Permission | null;
   /** Smallest allowed long side in pixels. */
   minLongSide: number;
+  /** Smallest allowed width: renditions are made by width. */
+  minWidth: number;
 }
 
 const CATALOG_MIN_LONG_SIDE = 600;
+/** Wide enough for the `small` rendition, so a narrow portrait is not shown blurry. */
+const PRODUCT_MIN_WIDTH = 480;
 
 export const IMAGE_PURPOSE_RULES: Readonly<Record<ImagePurpose, ImagePurposeRules>> = {
   CATALOG: {
     uploadPermission: Permission.CATALOG_MANAGE,
     minLongSide: CATALOG_MIN_LONG_SIDE,
+    minWidth: PRODUCT_MIN_WIDTH,
   },
   CATEGORY: {
     uploadPermission: Permission.CATALOG_MANAGE,
     minLongSide: CATALOG_MIN_LONG_SIDE,
+    minWidth: 1,
   },
-  BANNER: { uploadPermission: Permission.CONTENT_MANAGE, minLongSide: CATALOG_MIN_LONG_SIDE },
+  BANNER: {
+    uploadPermission: Permission.CONTENT_MANAGE,
+    minLongSide: CATALOG_MIN_LONG_SIDE,
+    minWidth: 1,
+  },
   // Favicons are small.
-  BRAND: { uploadPermission: Permission.SETTINGS_STORE, minLongSide: 1 },
-  RETURN_EVIDENCE: { uploadPermission: null, minLongSide: 1 },
+  BRAND: { uploadPermission: Permission.SETTINGS_STORE, minLongSide: 1, minWidth: 1 },
+  RETURN_EVIDENCE: { uploadPermission: null, minLongSide: 1, minWidth: 1 },
 };
 
 /** Purposes staff can upload through the admin endpoint. */

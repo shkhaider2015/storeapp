@@ -62,6 +62,14 @@ export class ImageDto {
   createdAt!: Date;
 }
 
+export class UpdateImageDto {
+  @NullableTextField(ImageLimits.ALT_MAX, 'Describes the image for people who cannot see it')
+  altEn?: string | null;
+
+  @NullableTextField(ImageLimits.ALT_MAX)
+  altUr?: string | null;
+}
+
 /** The form fields sent with the file. */
 export class UploadImageDto {
   @ApiProperty({ enum: STAFF_IMAGE_PURPOSES })

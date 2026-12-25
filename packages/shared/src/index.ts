@@ -1,6 +1,7 @@
 export * from './audit/audit';
 export * from './audit/redaction';
 export * from './catalog/catalog';
+export * from './catalog/products';
 export * from './constants/limits';
 export * from './constants/locales';
 export * from './constants/regex';
@@ -9,6 +10,7 @@ export * from './enums/actor-type';
 export * from './enums/error-code';
 export * from './enums/statuses';
 export * from './format';
+export * from './inventory/inventory';
 export * from './media/images';
 export * from './permissions';
 export * from './settings/operational-settings';
