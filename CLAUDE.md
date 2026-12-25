@@ -124,7 +124,7 @@ Node 24.15+ and pnpm (via `corepack enable pnpm`). Run from the repo root:
 - `cp .env.example .env` and `cp apps/api/.env.example apps/api/.env`, then
   `pnpm services:up` / `pnpm services:down`: Postgres, Redis, SeaweedFS (S3), Mailpit.
   Change ports in both `.env` files if they clash with local services.
-- `pnpm install`, `pnpm db:migrate`, then `pnpm dev`: web http://localhost:3000, API
+- `pnpm install`, `pnpm db:migrate`, `pnpm db:seed`, then `pnpm dev`: web http://localhost:3000, API
   http://localhost:3001/api/v1 (Swagger at /api/docs), worker http://localhost:3002
   (Bull Board at /queues in development).
 - `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:e2e`, `pnpm build`, `pnpm format`.
@@ -135,8 +135,8 @@ Node 24.15+ and pnpm (via `corepack enable pnpm`). Run from the repo root:
 - API e2e tests use the `storeapp_test` database and Redis DB 15, never development data.
 - New dependency build scripts must be approved in `pnpm-workspace.yaml` (`allowBuilds`).
   pnpm refuses packages published less than a day ago; pin an older version, don't bypass it.
-
-Seed commands arrive in Phase 2/3; list them here when they exist.
+- `pnpm db:seed` inserts base data that is missing (store settings now; roles, permissions
+  and SUPER_ADMIN in Phase 3). Idempotent; it never overwrites edited data.
 
 ## Workflow
 

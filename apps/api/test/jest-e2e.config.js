@@ -5,7 +5,8 @@ module.exports = {
   rootDir: '..',
   roots: ['<rootDir>/test'],
   testRegex: '.*\\.e2e-spec\\.ts$',
-  transform: { '^.+\\.ts$': 'ts-jest' },
+  // TS151002: ts-jest notes that nodenext prefers isolatedModules; full type-checking is wanted here.
+  transform: { '^.+\\.ts$': ['ts-jest', { diagnostics: { ignoreCodes: [151002] } }] },
   testEnvironment: 'node',
   setupFiles: ['<rootDir>/test/support/test-env.js'],
   globalSetup: '<rootDir>/test/support/global-setup.js',

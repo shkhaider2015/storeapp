@@ -6,6 +6,7 @@ import {
   type StateMachineDefinition,
   type StatusEntityType,
 } from '@storeapp/shared';
+import { AuditService } from '../audit/audit.service';
 import { DomainError } from '../http/domain-error';
 import { StatusHistory } from './status-history.entity';
 import { type DomainEvent, type Tx } from './transaction.service';
@@ -62,10 +63,13 @@ export class StatusChangedEvent<S extends string = string> implements DomainEven
  * transaction it checks the transition table, updates the row only if its status
  * (and version) are unchanged, writes status_history, and queues a StatusChangedEvent
  * published after commit. Business guards (permissions, serviceability, separation of
- * duties) are checked by the calling service before this.
+ * duties) are checked by the calling service before this. The raw UPDATE bypasses the
+ * AuditSubscriber, so the change is audited here, in the same transaction.
  */
 @Injectable()
 export class StateMachineService {
+  constructor(private readonly audit: AuditService) {}
+
   async transition<S extends string>(
     tx: Tx,
     req: TransitionRequest<S>,
@@ -132,6 +136,24 @@ export class StateMachineService {
         note: req.note ?? null,
         metadata: req.metadata ?? {},
       }),
+    );
+
+    await this.audit.record(
+      {
+        action: `${req.entityType.toLowerCase()}.status_change`,
+        entityType: req.entityType.toLowerCase(),
+        entityId: target.id,
+        before: { [statusColumn]: from },
+        after: { [statusColumn]: transition.to },
+        metadata: {
+          event,
+          ...(req.reasonCode && { reasonCode: req.reasonCode }),
+          ...(req.orderId && { orderId: req.orderId }),
+        },
+        // The actor the transition was checked against; IP and request ID come from context.
+        actor: { type: actor.type, id: actor.id ?? null },
+      },
+      tx.manager,
     );
 
     tx.publishAfterCommit(

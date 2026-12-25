@@ -6,6 +6,7 @@ import { SentryModule } from '@sentry/nestjs/setup';
 import { CoreModule } from './core/core.module';
 import { ALL_QUEUES } from './core/queues/queue-names';
 import { HealthModule } from './modules/health/health.module';
+import { MaintenanceModule } from './modules/maintenance/maintenance.module';
 
 /** Queue dashboard, development only (it has no authentication). */
 function bullBoard(): DynamicModule[] {
@@ -21,6 +22,12 @@ function bullBoard(): DynamicModule[] {
  * small HTTP server for health checks (and Bull Board in development).
  */
 @Module({
-  imports: [SentryModule.forRoot(), CoreModule.forRoot('worker'), HealthModule, ...bullBoard()],
+  imports: [
+    SentryModule.forRoot(),
+    CoreModule.forRoot('worker'),
+    HealthModule,
+    MaintenanceModule,
+    ...bullBoard(),
+  ],
 })
 export class WorkerModule {}

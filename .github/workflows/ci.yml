@@ -90,6 +90,11 @@ jobs:
           pnpm --filter @storeapp/api db:migrate:revert
           pnpm --filter @storeapp/api db:migrate
 
+      - name: Seeds run and are idempotent
+        run: |
+          pnpm --filter @storeapp/api db:seed
+          pnpm --filter @storeapp/api db:seed | grep -q 'already present'
+
       - name: API e2e tests
         run: pnpm --filter @storeapp/api test:e2e
 

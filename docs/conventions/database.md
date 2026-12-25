@@ -36,7 +36,10 @@ Design background: [02-data-model.md](../02-data-model.md),
 - Use partial indexes for queue-style queries (e.g. `WHERE status = 'PENDING_PAYMENT'`).
 - Full-text search uses generated `tsvector` columns with GIN indexes (`english` for EN,
   `simple` + `pg_trgm` for UR after Urdu normalization).
-- `audit_logs` is partitioned by month; a monthly job creates the next partition.
+- `audit_logs` is partitioned by month (UTC). The worker's daily `maintenance` job calls
+  `ensure_audit_log_partitions()` (owner rights, SECURITY DEFINER) to keep 3 months ready;
+  rows without a partition land in `audit_logs_default`. Its entity is
+  `synchronize: false`, so schema changes to it are hand-written migrations.
 
 ## Append-only tables
 
@@ -65,6 +68,9 @@ changes. Corrections are new rows, never edits.
   couriers, store settings with the default theme, and clothing **and** perfume demo
   catalogs in English and Urdu.
 - Seed credentials come from env vars, never hard-coded.
+- Seeds insert what is missing and never overwrite edited rows (`INSERT … ON CONFLICT DO
+  NOTHING`); `runSeeds()` in `src/database/seeds/run-seeds.ts` lists them in order and
+  the e2e global setup runs them on the test database.
 
 ## Queries
 
