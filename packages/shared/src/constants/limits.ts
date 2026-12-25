@@ -11,6 +11,8 @@ export const Limits = {
   ROLE_CODE_MAX: 40,
   ROLE_NAME_MAX: 80,
   ROLE_DESCRIPTION_MAX: 500,
+  /** Roles one staff user may hold. */
+  STAFF_ROLES_MAX: 20,
   /** Opaque tokens from email links (base64url of 32 random bytes is 43 characters). */
   LINK_TOKEN_MAX: 128,
   PAGE_SIZE_DEFAULT: 20,
@@ -20,6 +22,23 @@ export const Limits = {
   AUDIT_PAGE_SIZE_MAX: 200,
   /** Rows in one audit CSV export; narrow the filters for more. */
   AUDIT_EXPORT_MAX_ROWS: 100_000,
+} as const;
+
+/** Store settings (`PATCH /admin/settings/*`). Money values are paisa. */
+export const SettingsLimits = {
+  BRAND_NAME_MAX: 120,
+  ADDRESS_MAX: 500,
+  MONEY_MAX: Number.MAX_SAFE_INTEGER,
+  MAX_DELIVERY_ATTEMPTS_MIN: 1,
+  MAX_DELIVERY_ATTEMPTS_MAX: 10,
+  COD_AUTO_CANCEL_HOURS_MAX: 24 * 30,
+  RETURN_WINDOW_DAYS_MAX: 365,
+  LOW_STOCK_MAX: 1_000_000,
+  /** Online payment window and checkout stock reservation, in minutes. */
+  TIMER_MINUTES_MIN: 5,
+  TIMER_MINUTES_MAX: 24 * 60,
+  SOCIAL_LINKS_MAX: 20,
+  URL_MAX: 500,
 } as const;
 
 /** Staff sign-in and session rules (docs/01-architecture.md §5). */

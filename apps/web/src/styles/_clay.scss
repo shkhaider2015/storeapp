@@ -1,0 +1,145 @@
+// Claymorphism mixins (docs/10 §4). Customer-facing screens only; admin uses plain AntD.
+// Shadows and tints are CSS variables generated from the theme, already mirrored for RTL
+// through --sa-dir. Every mixin drops motion under prefers-reduced-motion.
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+@mixin clay-focus {
+  &:focus-visible {
+    outline: 3px solid var(--sa-link);
+    outline-offset: 2px;
+  }
+}
+
+@mixin clay-surface($elevation: 1, $tint: none) {
+  border-radius: $radius-lg;
+  box-shadow: var(--sa-clay-shadow-#{$elevation});
+
+  @if $tint == none {
+    background: $color-surface;
+  } @else {
+    background: var(--sa-clay-tint-#{$tint});
+  }
+
+  color: $color-text;
+}
+
+@mixin clay-disabled {
+  &:disabled,
+  &[aria-disabled='true'] {
+    background: var(--sa-clay-disabled);
+    color: $color-text-muted;
+    box-shadow: none;
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+}
+
+@mixin clay-button($variant: primary) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space-2;
+  min-block-size: 44px;
+  padding-inline: $space-5;
+  border: 0;
+  border-radius: $radius-pill;
+  font-family: $font-heading;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--sa-clay-shadow-2);
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease;
+
+  @if $variant == primary {
+    background: $color-primary-strong;
+    color: $color-on-primary;
+  } @else if $variant == accent {
+    background: $color-accent-strong;
+    color: $color-on-accent;
+  } @else {
+    background: $color-surface;
+    color: $color-text;
+  }
+
+  &:hover:not(:disabled, [aria-disabled='true']) {
+    transform: translateY(-1px);
+  }
+
+  &:active:not(:disabled, [aria-disabled='true']) {
+    transform: scale(0.98);
+    box-shadow: var(--sa-clay-shadow-pressed);
+  }
+
+  @include clay-focus;
+  @include clay-disabled;
+
+  @include reduced-motion {
+    transition: none;
+
+    &:hover:not(:disabled, [aria-disabled='true']),
+    &:active:not(:disabled, [aria-disabled='true']) {
+      transform: none;
+    }
+  }
+}
+
+// Inset look with a visible border, so a field never looks disabled.
+@mixin clay-input {
+  min-block-size: 44px;
+  padding-inline: $space-4;
+  border: 1px solid $color-input-border;
+  border-radius: $radius-md;
+  background: $color-surface;
+  color: $color-text;
+  font-family: $font-body;
+  box-shadow: var(--sa-clay-shadow-pressed);
+
+  &::placeholder {
+    color: $color-text-muted;
+  }
+
+  :lang(ur) & {
+    min-block-size: 48px;
+    line-height: 1.9;
+  }
+
+  @include clay-focus;
+  @include clay-disabled;
+}
+
+@mixin clay-chip($tint: primary) {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1;
+  min-block-size: 32px;
+  padding-inline: $space-3;
+  border: 0;
+  border-radius: $radius-pill;
+  background: var(--sa-clay-tint-#{$tint});
+  color: $color-text;
+  font-family: $font-body;
+  box-shadow: var(--sa-clay-shadow-2);
+
+  @include clay-focus;
+}
+
+@mixin clay-badge($tint: accent) {
+  display: inline-flex;
+  align-items: center;
+  padding-inline: $space-2;
+  border-radius: $radius-pill;
+  background: var(--sa-clay-tint-#{$tint});
+  color: $color-text;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+@mixin clay-icon-button {
+  @include clay-button(neutral);
+
+  inline-size: 44px;
+  padding-inline: 0;
+}

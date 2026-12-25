@@ -1,0 +1,78 @@
+// Global base styles. Colours come from the theme <style> rendered by the root layout.
+@use 'tokens' as *;
+
+:root {
+  // Light comes from the reading-start side; flipped in RTL (docs/10 §4).
+  --sa-dir: 1;
+  --sa-clay-radius-sm: 12px;
+  --sa-clay-radius-md: 20px;
+  --sa-clay-radius-lg: 28px;
+  --sa-clay-radius-pill: 999px;
+  --sa-font-heading: var(--font-poppins), var(--font-nunito), system-ui, sans-serif;
+  --sa-font-body: var(--font-nunito), system-ui, sans-serif;
+
+  // Latin in Nunito, Urdu script in Nastaliq (theme/fonts.ts explains the order).
+  --sa-font-urdu: var(--font-nunito-latin), var(--font-nastaliq);
+
+  // Never switched to Nastaliq, even under [lang='ur']: for the language switch's "اردو" on
+  // English pages, so they don't download the Urdu font for one word.
+  --sa-font-latin: var(--font-nunito), system-ui, sans-serif;
+  --sa-font-mono: ui-monospace, 'SFMono-Regular', menlo, consolas, monospace;
+
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+[dir='rtl'] {
+  --sa-dir: -1;
+}
+
+// Urdu everywhere (decided: Nastaliq only); Latin text falls back to Nunito.
+[lang='ur'] {
+  --sa-font-heading: var(--sa-font-urdu);
+  --sa-font-body: var(--sa-font-urdu);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: $color-background;
+  color: $color-text;
+  font-family: $font-body;
+}
+
+body {
+  min-block-size: 100vh;
+  line-height: 1.6;
+}
+
+:lang(ur) body,
+body:lang(ur) {
+  line-height: 2;
+}
+
+a {
+  color: $color-link;
+}
+
+// Directional icons (chevrons, arrows) flip in RTL.
+[dir='rtl'] .sa-mirror {
+  transform: scaleX(-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,36 @@
+// SCSS names for the theme's CSS variables (docs/10 §5). Values come from
+// store_settings.theme through theme/css-vars.ts; never write a colour here.
+
+$color-background: var(--sa-background);
+$color-surface: var(--sa-surface);
+$color-text: var(--sa-text);
+$color-text-muted: var(--sa-text-muted);
+$color-primary: var(--sa-primary);
+$color-primary-strong: var(--sa-primary-strong);
+$color-on-primary: var(--sa-on-primary);
+$color-accent: var(--sa-accent);
+$color-accent-strong: var(--sa-accent-strong);
+$color-on-accent: var(--sa-on-accent);
+$color-link: var(--sa-link);
+$color-success: var(--sa-success);
+$color-warning: var(--sa-warning);
+$color-warning-text: var(--sa-warning-text);
+$color-error: var(--sa-error);
+$color-border: var(--sa-border);
+$color-input-border: var(--sa-input-border);
+$font-heading: var(--sa-font-heading);
+$font-body: var(--sa-font-body);
+$font-latin: var(--sa-font-latin);
+$font-mono: var(--sa-font-mono);
+$radius-sm: var(--sa-clay-radius-sm);
+$radius-md: var(--sa-clay-radius-md);
+$radius-lg: var(--sa-clay-radius-lg);
+$radius-pill: var(--sa-clay-radius-pill);
+$space-1: 4px;
+$space-2: 8px;
+$space-3: 12px;
+$space-4: 16px;
+$space-5: 24px;
+$space-6: 32px;
+$space-7: 48px;
+$space-8: 64px;

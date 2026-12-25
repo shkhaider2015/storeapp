@@ -1,0 +1,29 @@
+@use 'clay' as *;
+
+.button {
+  font-size: 1rem;
+}
+
+.primary {
+  @include clay-button(primary);
+}
+
+.accent {
+  @include clay-button(accent);
+}
+
+.neutral {
+  @include clay-button(neutral);
+}
+
+.block {
+  inline-size: 100%;
+}
+
+.icon {
+  display: inline-flex;
+}
+
+.link {
+  text-decoration: none;
+}

@@ -129,6 +129,10 @@ Node 24.15+ and pnpm (via `corepack enable pnpm`). Run from the repo root:
   (Bull Board at /queues in development).
 - `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:e2e`, `pnpm build`, `pnpm format`.
 - One package only: `pnpm --filter @storeapp/api test` (or `@storeapp/web`, `@storeapp/shared`).
+- Browser e2e (Playwright, test DB): `pnpm build`, then `pnpm test:browser`. Where
+  Playwright's Chromium is unsupported (macOS 12), prefix `E2E_BROWSER_CHANNEL=chrome`.
+- After changing an API DTO or endpoint: `pnpm api-client:generate` (CI fails if stale).
+- Storybook: `pnpm --filter @storeapp/web storybook` (port 6006).
 - Migrations (in `apps/api`): `pnpm db:migration:generate src/database/migrations/<Name>`,
   `pnpm db:migrate`, `pnpm db:migrate:revert`, `pnpm db:migrations:show`, and
   `pnpm db:migration:check` (fails if entities and schema differ).

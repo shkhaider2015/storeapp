@@ -20,7 +20,6 @@ import {
 import { PageQueryDto } from '../../../core/http/page-query.dto';
 
 const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
-const MAX_ROLES = 20;
 
 export class RoleRefDto {
   @ApiProperty({ format: 'uuid' })
@@ -125,7 +124,7 @@ export class InviteStaffDto {
   @ApiProperty({ type: [String], format: 'uuid', minItems: 1 })
   @IsArray()
   @ArrayMinSize(1)
-  @ArrayMaxSize(MAX_ROLES)
+  @ArrayMaxSize(Limits.STAFF_ROLES_MAX)
   @IsUUID('all', { each: true })
   roleIds!: string[];
 }
@@ -163,7 +162,7 @@ export class UpdateStaffDto {
   @IsOptional()
   @IsArray()
   @ArrayMinSize(1)
-  @ArrayMaxSize(MAX_ROLES)
+  @ArrayMaxSize(Limits.STAFF_ROLES_MAX)
   @IsUUID('all', { each: true })
   roleIds?: string[];
 }

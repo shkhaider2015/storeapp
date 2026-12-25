@@ -1,0 +1,43 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+@use 'breakpoints' as *;
+
+.skipLink {
+  @include visually-hidden;
+  @include focus-ring;
+
+  &:focus-visible {
+    position: fixed;
+    inset-block-start: $space-2;
+    inset-inline-start: $space-2;
+    z-index: 10;
+    inline-size: auto;
+    block-size: auto;
+    padding: $space-2 $space-4;
+    overflow: visible;
+    clip-path: none;
+    color: $color-text;
+    white-space: normal;
+    background: $color-background;
+    border-radius: $radius-sm;
+  }
+}
+
+.main {
+  inline-size: 100%;
+  max-inline-size: 72rem;
+  min-block-size: 70vh;
+  padding-block: $space-5;
+  padding-inline: $space-4;
+  margin-inline: auto;
+
+  @include from(md) {
+    padding-block: $space-7;
+  }
+}
+
+.footer {
+  padding: $space-5 $space-4;
+  color: $color-text-muted;
+  text-align: center;
+}

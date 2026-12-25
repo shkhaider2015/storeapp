@@ -1,0 +1,582 @@
+{
+  "common": {
+    "theme": {
+      "switchToDark": "Switch to dark theme",
+      "switchToLight": "Switch to light theme"
+    },
+    "locale": {
+      "switchTo": "Switch to {language}",
+      "name": {
+        "en": "English",
+        "ur": "اردو"
+      }
+    },
+    "notFound": {
+      "title": "Page not found",
+      "description": "The page you're looking for doesn't exist or has moved.",
+      "home": "Go to the home page"
+    },
+    "error": {
+      "title": "Something went wrong",
+      "description": "We couldn't show this page. Please try again.",
+      "retry": "Try again"
+    },
+    "requestId": "Reference:"
+  },
+  "errors": {
+    "VALIDATION_FAILED": "Some fields need attention.",
+    "BAD_REQUEST": "The request couldn't be processed.",
+    "UNAUTHENTICATED": "Please sign in to continue.",
+    "FORBIDDEN": "You don't have permission to do this.",
+    "NOT_FOUND": "We couldn't find what you were looking for.",
+    "CONFLICT": "This conflicts with existing data.",
+    "VERSION_CONFLICT": "Someone else changed this in the meantime. Reload to see the latest version.",
+    "PAYLOAD_TOO_LARGE": "That's too large to upload.",
+    "RATE_LIMITED": "Too many attempts. Please wait a moment and try again.",
+    "IDEMPOTENCY_KEY_REQUIRED": "The request was missing a safety key. Please try again.",
+    "IDEMPOTENCY_KEY_INVALID": "The request had an invalid safety key. Please try again.",
+    "IDEMPOTENCY_KEY_REUSED": "This request was already sent with different details.",
+    "IDEMPOTENCY_REQUEST_IN_PROGRESS": "This request is still being processed. Please wait.",
+    "INVALID_CREDENTIALS": "The email or password is incorrect.",
+    "ACCOUNT_LOCKED": "Too many failed attempts. The account is locked for a while; try again later or reset your password.",
+    "SESSION_EXPIRED": "Your session has ended. Please sign in again.",
+    "CSRF_TOKEN_INVALID": "Your session check failed. Reload the page and try again.",
+    "PASSWORD_CHANGE_REQUIRED": "Please change your password before continuing.",
+    "PASSWORD_REUSED": "Choose a password you haven't used here before.",
+    "LINK_INVALID": "This link is invalid or has expired.",
+    "SELF_ACTION_FORBIDDEN": "You can't do this to your own account.",
+    "LAST_SUPER_ADMIN": "There must always be at least one active super admin.",
+    "ROLE_NOT_EDITABLE": "This role can't be changed.",
+    "ROLE_IN_USE": "This role is still assigned to staff. Remove it from them first.",
+    "PERMISSION_NOT_GRANTABLE": "Only the super admin can hold that permission.",
+    "EXPORT_TOO_LARGE": "Too many rows to export. Narrow the filters and try again.",
+    "INVALID_STATUS_TRANSITION": "That status change isn't allowed right now.",
+    "STATUS_ACTOR_NOT_ALLOWED": "You can't make that status change.",
+    "STATUS_CHANGED_CONCURRENTLY": "The status changed in the meantime. Reload and try again.",
+    "NOT_CONFIGURED": "This feature isn't set up yet.",
+    "SERVICE_UNAVAILABLE": "The service is temporarily unavailable. Please try again shortly.",
+    "INTERNAL_ERROR": "Something went wrong on our side. Please try again.",
+    "NETWORK_ERROR": "Couldn't reach the server. Check your connection and try again.",
+    "UNKNOWN_ERROR": "Something went wrong. Please try again."
+  },
+  "validation": {
+    "required": "Required",
+    "maxLength": "Use at most {max} characters",
+    "email": "Enter a valid email address",
+    "phone": "Enter the number in international format, e.g. +923001234567",
+    "passwordLength": "Use {min} to {max} characters",
+    "passwordMismatch": "The passwords don't match",
+    "passwordSame": "Choose a password different from your current one",
+    "roleCode": "Capital letters, digits and underscores, starting with a letter (e.g. WAREHOUSE_LEAD)",
+    "money": "Enter an amount in rupees, e.g. 250 or 250.50",
+    "wholeNumber": "Enter a whole number",
+    "range": "Enter a number from {min} to {max}",
+    "min": "Enter {min} or more",
+    "chooseAtLeastOne": "Choose at least one",
+    "chooseAtMost": "Choose at most {max}",
+    "invalid": "This value isn't valid",
+    "tooShort": "Too short",
+    "tooLong": "Too long",
+    "format": "Check the format",
+    "outOfRange": "Out of the allowed range",
+    "orderNumberPrefix": "1 to 10 capital letters or digits",
+    "ga4MeasurementId": "Looks like G-ABC123XYZ9",
+    "metaPixelId": "5 to 20 digits",
+    "socialNetwork": "Lowercase letters, digits and underscores, e.g. instagram",
+    "httpsUrl": "Enter a link starting with https://",
+    "duplicateNetwork": "Each network can be listed once"
+  },
+  "store": {
+    "layout": {
+      "skipToContent": "Skip to content",
+      "footer": "© {year} {brand}"
+    },
+    "home": {
+      "hero": {
+        "badge": "Opening soon",
+        "title": "Welcome to {brand}",
+        "description": "We're getting our shelves ready. Our online store opens soon, in English and Urdu."
+      },
+      "contact": {
+        "whatsapp": "Message us on WhatsApp",
+        "email": "Email us"
+      },
+      "features": {
+        "title": "Shopping with us",
+        "languages": {
+          "title": "English or Urdu",
+          "description": "Browse and check out in the language you prefer."
+        },
+        "payments": {
+          "title": "Pay your way",
+          "description": "Pay online or with cash on delivery."
+        },
+        "tracking": {
+          "title": "Track every order",
+          "description": "Follow your parcel from our warehouse to your door."
+        }
+      }
+    }
+  },
+  "admin": {
+    "forbidden": {
+      "title": "No access",
+      "description": "Your role doesn't include this section. Ask a super admin if you need it."
+    },
+    "nav": {
+      "home": "Home",
+      "staff": "Staff",
+      "roles": "Roles",
+      "settings": "Settings",
+      "auditLogs": "Audit log"
+    },
+    "shell": {
+      "loadFailed": "Couldn't load your account",
+      "retry": "Try again",
+      "loading": "Loading…",
+      "changePassword": "Change password",
+      "signOut": "Sign out",
+      "menuLabel": "Admin sections",
+      "area": "Store admin",
+      "userMenu": "Your account"
+    },
+    "home": {
+      "title": "Admin",
+      "welcome": "Welcome, {name}",
+      "description": "Choose a section to get started.",
+      "noSections": "Your role doesn't include any admin sections yet.",
+      "sections": {
+        "staff": "Invite staff, assign roles, deactivate accounts.",
+        "roles": "Decide what each role can do.",
+        "settings": "Shipping, cash on delivery, brand and theme.",
+        "auditLogs": "Who changed what, and when."
+      }
+    },
+    "login": {
+      "title": "Staff sign in",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Sign in",
+      "forgotPassword": "Forgot your password?"
+    },
+    "forgotPassword": {
+      "title": "Reset your password",
+      "description": "Enter your work email. If it belongs to an active account, we'll send a link to choose a new password.",
+      "email": "Email",
+      "submit": "Send reset link",
+      "backToSignIn": "Back to sign in",
+      "sentTitle": "Check your email",
+      "sentDescription": "If that address belongs to an active account, a reset link is on its way. It works for {minutes} minutes."
+    },
+    "setPassword": {
+      "reused": "Choose a password you haven't used here before",
+      "invalidTitle": "This link doesn't work",
+      "requestNew": "Request a new link",
+      "signIn": "Go to sign in",
+      "rules": "Use {min} or more characters. A short sentence is easy to remember and hard to guess.",
+      "password": "New password",
+      "confirmPassword": "Repeat the new password",
+      "reset": {
+        "title": "Choose a new password",
+        "invalidDescription": "It may have expired or been used already. Reset links work once, for {minutes} minutes.",
+        "doneTitle": "Password changed",
+        "doneDescription": "You've been signed out everywhere. Sign in with your new password.",
+        "submit": "Save password"
+      },
+      "invite": {
+        "title": "Set up your account",
+        "invalidDescription": "It may have expired or been used already. Invites work for {hours} hours; ask a super admin to send a new one.",
+        "doneTitle": "Your account is ready",
+        "doneDescription": "Sign in with your email and the password you just chose.",
+        "submit": "Create account"
+      }
+    },
+    "changePassword": {
+      "title": "Change password",
+      "description": "Changing your password signs you out on every other device.",
+      "required": "An administrator set a temporary password. Choose your own to continue.",
+      "currentPassword": "Current password",
+      "newPassword": "New password",
+      "confirmPassword": "Repeat the new password",
+      "rules": "{min} or more characters.",
+      "submit": "Change password",
+      "wrongCurrent": "The current password is incorrect",
+      "reused": "Choose a password you haven't used here before",
+      "changed": "Password changed"
+    },
+    "staff": {
+      "title": "Staff",
+      "description": "Everyone who can sign in to the admin. Deactivating someone ends their access at once.",
+      "never": "Never",
+      "deactivated": "Staff member deactivated",
+      "reactivated": "Staff member reactivated",
+      "linkSent": "Email sent",
+      "status": {
+        "INVITED": "Invited",
+        "ACTIVE": "Active",
+        "DEACTIVATED": "Deactivated"
+      },
+      "columns": {
+        "name": "Name",
+        "roles": "Roles",
+        "status": "Status",
+        "lastLogin": "Last sign-in",
+        "actions": "Actions"
+      },
+      "actions": {
+        "invite": "Invite staff",
+        "edit": "Edit",
+        "deactivate": "Deactivate",
+        "reactivate": "Reactivate",
+        "cancel": "Cancel",
+        "resendInvite": "Resend invite",
+        "sendReset": "Send reset link"
+      },
+      "confirmDeactivate": {
+        "title": "Deactivate {name}?",
+        "description": "They are signed out at once and can't sign in until reactivated."
+      },
+      "filters": {
+        "search": "Search name or email",
+        "status": "Status",
+        "role": "Role"
+      },
+      "form": {
+        "inviteTitle": "Invite staff",
+        "editTitle": "Edit staff member",
+        "fullName": "Full name",
+        "email": "Email",
+        "emailFixed": "The email can't be changed.",
+        "phone": "Phone",
+        "phoneHint": "Optional. International format, e.g. +923001234567",
+        "preferredLocale": "Language",
+        "preferredLocaleHint": "Used for their emails.",
+        "roles": "Roles",
+        "ownRolesFixed": "You can't change your own roles.",
+        "sendInvite": "Send invite",
+        "save": "Save",
+        "cancel": "Cancel",
+        "invited": "Invite sent",
+        "saved": "Changes saved",
+        "reloadHint": "Close this panel and open it again to load the latest details."
+      }
+    },
+    "roles": {
+      "title": "Roles",
+      "description": "A role is a set of permissions. Changes apply to everyone with the role on their next request.",
+      "system": "System",
+      "permissionCount": "{count, plural, one {# permission} other {# permissions}}",
+      "confirmDelete": "Delete the role {name}?",
+      "deleted": "Role deleted",
+      "columns": {
+        "name": "Name",
+        "code": "Code",
+        "description": "Description",
+        "permissions": "Permissions",
+        "staff": "Staff",
+        "actions": "Actions"
+      },
+      "actions": {
+        "create": "New role",
+        "edit": "Edit",
+        "view": "View",
+        "delete": "Delete",
+        "cancel": "Cancel"
+      },
+      "form": {
+        "createTitle": "New role",
+        "editTitle": "Edit role",
+        "viewTitle": "Role",
+        "readOnly": "The super admin role always has every permission and can't be changed.",
+        "code": "Code",
+        "codeHint": "Capital letters, digits and underscores, e.g. WAREHOUSE_LEAD. Can't be changed later.",
+        "codeFixed": "The code can't be changed.",
+        "name": "Name",
+        "description": "Description",
+        "permissions": "Permissions",
+        "superAdminOnly": "Super admin only",
+        "superAdminOnlyHint": "Only the super admin role can hold this permission.",
+        "create": "Create role",
+        "save": "Save",
+        "cancel": "Cancel",
+        "close": "Close",
+        "created": "Role created",
+        "saved": "Changes saved"
+      }
+    },
+    "settings": {
+      "title": "Settings",
+      "description": "You see the settings your role can change.",
+      "tabs": {
+        "operational": "Operations",
+        "store": "Store",
+        "theme": "Theme"
+      },
+      "operational": {
+        "shipping": "Shipping",
+        "defaultShippingFee": "Default shipping fee (Rs)",
+        "freeShippingThreshold": "Free shipping from (Rs)",
+        "emptyMeansNone": "Leave empty for no free shipping.",
+        "maxDeliveryAttempts": "Delivery attempts",
+        "cod": "Cash on delivery",
+        "codEnabled": "Offer cash on delivery",
+        "codFee": "COD fee (Rs)",
+        "codMaxOrderValue": "Largest COD order (Rs)",
+        "emptyMeansNoLimit": "Leave empty for no limit.",
+        "codAutoCancelHours": "Cancel unconfirmed COD orders after (hours)",
+        "general": "Returns and stock",
+        "returnWindowDays": "Return window (days)",
+        "lowStockDefault": "Low stock warning at (units)",
+        "sla": "Time limits per order stage",
+        "slaDescription": "Minutes an order may stay in a stage before it shows as stuck. Leave empty for no limit.",
+        "slaStatus": {
+          "PENDING_CONFIRMATION": "Awaiting confirmation",
+          "CONFIRMED": "Confirmed",
+          "PICKING": "Picking",
+          "PICKED": "Picked",
+          "VERIFYING": "Verifying",
+          "VERIFIED": "Verified",
+          "PACKING": "Packing",
+          "READY_FOR_COURIER": "Ready for courier",
+          "DELIVERY_FAILED": "Delivery failed",
+          "ON_HOLD": "On hold"
+        },
+        "save": "Save",
+        "saved": "Settings saved"
+      },
+      "store": {
+        "brand": "Brand",
+        "brandNameEn": "Store name (English)",
+        "brandNameUr": "Store name (Urdu)",
+        "defaultLocale": "Default language",
+        "contact": "Contact",
+        "contactEmail": "Contact email",
+        "contactPhone": "Contact phone",
+        "whatsapp": "WhatsApp number",
+        "phoneHint": "International format, e.g. +923001234567",
+        "addressEn": "Address (English)",
+        "addressUr": "Address (Urdu)",
+        "socialLinks": "Social links",
+        "network": "Network",
+        "networkPlaceholder": "instagram",
+        "url": "Link",
+        "addLink": "Add link",
+        "removeLink": "Remove link",
+        "orders": "Orders and checkout",
+        "orderNumberPrefix": "Order number prefix",
+        "orderNumberPrefixHint": "e.g. ORD gives ORD-000123",
+        "onlinePaymentWindowMinutes": "Online payment window (minutes)",
+        "checkoutReservationMinutes": "Stock hold at checkout (minutes)",
+        "analytics": "Analytics",
+        "analyticsDescription": "Tracking runs on the storefront only, never in the admin.",
+        "ga4MeasurementId": "Google Analytics 4 measurement ID",
+        "metaPixelId": "Meta Pixel ID",
+        "save": "Save",
+        "saved": "Settings saved"
+      },
+      "theme": {
+        "presets": "Colours",
+        "primary": "Primary colour",
+        "accent": "Accent colour",
+        "choices": {
+          "skyBlue": "Sky blue",
+          "sunshineYellow": "Sunshine yellow",
+          "coral": "Coral",
+          "tangerine": "Tangerine",
+          "custom": "Custom"
+        },
+        "preview": "Preview",
+        "modes": {
+          "light": "Light",
+          "dark": "Dark"
+        },
+        "sample": {
+          "primaryButton": "Primary button",
+          "ctaButton": "Add to cart",
+          "text": "Body text",
+          "link": "A link"
+        },
+        "allColours": "All colours: {mode} theme",
+        "tokens": {
+          "background": "Background",
+          "surface": "Surface",
+          "text": "Text",
+          "textMuted": "Secondary text",
+          "primary": "Primary",
+          "primaryStrong": "Primary button",
+          "onPrimary": "Text on primary button",
+          "accent": "Accent",
+          "accentStrong": "Call-to-action button",
+          "onAccent": "Text on call-to-action button",
+          "link": "Links and focus",
+          "success": "Success",
+          "warning": "Warning",
+          "warningText": "Warning text",
+          "error": "Error",
+          "border": "Dividers",
+          "inputBorder": "Input borders"
+        },
+        "contrastOk": "All colour pairs pass WCAG AA contrast.",
+        "contrastWarnings": "Some colour pairs are hard to read",
+        "contrastWarningsHint": "You can still save, but customers may struggle to read these.",
+        "contrastPair": "{mode}: {foreground} on {background} is {ratio}:1, needs {required}:1",
+        "save": "Save theme",
+        "saved": "Theme saved"
+      }
+    },
+    "audit": {
+      "title": "Audit log",
+      "description": "Every change to settings, staff and roles, with who made it. Entries can't be edited or deleted.",
+      "export": "Export CSV",
+      "loadMore": "Load more",
+      "timeZoneNote": "Dates and times are Pakistan time.",
+      "actorType": {
+        "STAFF": "Staff",
+        "CUSTOMER": "Customer",
+        "GUEST": "Guest",
+        "SYSTEM": "System",
+        "WEBHOOK": "Webhook",
+        "JOB": "Background job"
+      },
+      "columns": {
+        "time": "Time",
+        "actor": "By",
+        "action": "Action",
+        "entity": "Record",
+        "ip": "IP address"
+      },
+      "filters": {
+        "dates": "Dates",
+        "actorType": "Done by",
+        "action": "Action, e.g. staff_user.update",
+        "entityType": "Record type",
+        "entityId": "Record ID",
+        "apply": "Apply filters"
+      },
+      "detail": {
+        "title": "Audit entry",
+        "actorType": "Actor type",
+        "roles": "Roles",
+        "entityType": "Record type",
+        "entityId": "Record ID",
+        "userAgent": "Browser",
+        "requestId": "Request ID",
+        "changes": "Changes",
+        "field": "Field",
+        "before": "Before",
+        "after": "After",
+        "noChanges": "No field changes recorded.",
+        "metadata": "Details"
+      }
+    }
+  },
+  "permissions": {
+    "groups": {
+      "dashboard": "Dashboard and reports",
+      "catalog": "Catalogue and stock",
+      "orders": "Orders",
+      "fulfillment": "Warehouse",
+      "shipping": "Shipping",
+      "payments": "Payments and risk",
+      "returns": "Returns and refunds",
+      "marketing": "Marketing and customers",
+      "super_admin": "Super admin"
+    },
+    "codes": {
+      "dashboard": {
+        "view": "View the dashboard"
+      },
+      "reports": {
+        "view": "Sales, COD and returns reports"
+      },
+      "catalog": {
+        "view": "View the catalogue",
+        "manage": "Edit and publish the catalogue",
+        "import_export": "Import and export the catalogue"
+      },
+      "inventory": {
+        "view": "View stock and movements",
+        "adjust": "Adjust stock"
+      },
+      "orders": {
+        "view": "View orders and customer details",
+        "confirm": "Confirm orders",
+        "confirm_flagged": "Confirm orders flagged by risk rules",
+        "edit": "Edit orders",
+        "edit_discount": "Change discounts on orders",
+        "cancel": "Cancel orders",
+        "hold": "Put orders on hold",
+        "assign_tasks": "Assign warehouse tasks"
+      },
+      "fulfillment": {
+        "pick": "Pick orders",
+        "verify": "Verify picked items",
+        "pack": "Pack and book parcels",
+        "handover": "Hand parcels to couriers"
+      },
+      "shipments": {
+        "view": "View shipments and tracking",
+        "manage": "Retry, cancel or rebook shipments",
+        "delivery_decisions": "Decide on failed deliveries"
+      },
+      "shipping": {
+        "manage": "Shipping fees and free shipping"
+      },
+      "couriers": {
+        "coverage": "Courier city coverage",
+        "config": "Courier setup"
+      },
+      "payments": {
+        "view": "View payments",
+        "cod_override": "Mark COD collected or settled by hand"
+      },
+      "cod": {
+        "reconcile": "Reconcile courier COD settlements",
+        "rules": "Cash on delivery rules"
+      },
+      "risk": {
+        "manage": "Block or flag phone numbers"
+      },
+      "returns": {
+        "view": "View returns",
+        "manage": "Approve or reject returns",
+        "receive": "Receive returned goods"
+      },
+      "refunds": {
+        "manage": "Create and complete refunds"
+      },
+      "coupons": {
+        "manage": "Manage coupons"
+      },
+      "content": {
+        "manage": "Manage pages and banners"
+      },
+      "customers": {
+        "view": "View customers",
+        "manage": "Suspend or reactivate customers"
+      },
+      "staff": {
+        "manage": "Manage staff"
+      },
+      "roles": {
+        "manage": "Manage roles"
+      },
+      "settings": {
+        "store": "Brand, theme and store settings"
+      },
+      "templates": {
+        "manage": "SMS, WhatsApp and email templates"
+      },
+      "integrations": {
+        "view": "View integration status"
+      },
+      "audit": {
+        "view": "View the audit log",
+        "export": "Export the audit log"
+      },
+      "system": {
+        "view": "Queue health and failed jobs"
+      }
+    }
+  }
+}

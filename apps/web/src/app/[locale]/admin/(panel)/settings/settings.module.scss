@@ -1,0 +1,106 @@
+@use 'tokens' as *;
+@use 'breakpoints' as *;
+
+.alert {
+  margin-block-end: $space-4;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: $space-5;
+  max-inline-size: 56rem;
+}
+
+.actions {
+  display: flex;
+  gap: $space-2;
+}
+
+.fieldset {
+  min-inline-size: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+
+  & + & {
+    margin-block-start: $space-4;
+  }
+}
+
+.legend {
+  margin-block-end: $space-2;
+  font-weight: 600;
+}
+
+.pair {
+  display: grid;
+  gap: 0 $space-4;
+
+  @include from(md) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.triple {
+  display: grid;
+  gap: 0 $space-4;
+
+  @include from(md) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.fullWidth {
+  inline-size: 100%;
+}
+
+.socialRow {
+  display: grid;
+  grid-template-columns: 10rem 1fr auto;
+  gap: $space-2;
+  align-items: start;
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-3;
+  margin-block: $space-3;
+}
+
+.swatch {
+  padding-block: $space-2;
+  padding-inline: $space-4;
+  border: 1px solid $color-border;
+  border-radius: $radius-sm;
+}
+
+.tokenGrid {
+  display: grid;
+  gap: $space-3;
+
+  @include from(md) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.tokenRow {
+  display: flex;
+  gap: $space-3;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.warnings {
+  display: grid;
+  gap: $space-2;
+}
+
+.removeButton {
+  margin-block-start: $space-6;
+}
+
+.listError {
+  color: $color-error;
+}

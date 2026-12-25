@@ -1,0 +1,29 @@
+@use 'tokens' as *;
+@use 'clay' as *;
+
+.chip {
+  cursor: pointer;
+  font-size: 0.875rem;
+}
+
+.primary {
+  @include clay-chip(primary);
+}
+
+.accent {
+  @include clay-chip(accent);
+}
+
+.success {
+  @include clay-chip(success);
+}
+
+.selected {
+  outline: 2px solid $color-primary-strong;
+  outline-offset: 1px;
+  font-weight: 700;
+}
+
+.icon {
+  display: inline-flex;
+}

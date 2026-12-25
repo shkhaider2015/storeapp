@@ -13,10 +13,10 @@ Swagger documents the new endpoints; new reusable components have Storybook stor
 
 | Layer | Tool | Where | Covers |
 |---|---|---|---|
-| Unit | Jest | `*.spec.ts` next to the service; `packages/shared` | Services, pricing/coupon/refund maths, state-machine tables, helpers |
+| Unit | Jest | `*.spec.ts` next to the code; `packages/shared`; `apps/web/src` | Services, pricing/coupon/refund maths, state-machine tables, helpers; on the web: theme maths, base query, Yup schemas, message parity |
 | API e2e | Jest + supertest | `apps/api/test/` | Endpoints against real Postgres and Redis (Docker), mock providers |
 | Component | Storybook | `*.stories.tsx` next to the component | Visual states; light/dark × LTR/RTL × en/ur |
-| Browser e2e | Playwright | `e2e/` | Checkout (ONLINE with mock gateway, COD with OTP), fulfillment, re-delivery, returns |
+| Browser e2e | Playwright | `e2e/` | SSR without flicker, admin sign-in and staff management; later checkout (ONLINE with mock gateway, COD with OTP), fulfillment, re-delivery, returns |
 
 ## Rules
 
@@ -53,20 +53,37 @@ Swagger documents the new endpoints; new reusable components have Storybook stor
   invite and reset links) and `auditEntries`. Use a fresh staff user per test.
 - External services are never called. Sentry tests use a capturing transport.
 
+## Browser e2e harness (e2e/)
+
+- `pnpm test:browser` from the root, after `pnpm build` (it runs the **built** API and web
+  app). `global-setup.ts` runs the API's e2e global setup first (test database, Redis DB
+  15, seeds), then Playwright starts the API on port 3101 and `next start` on 3100.
+- Tests run in order with one worker: they share one database. A suite that changes data
+  other runs depend on uses `test.describe.configure({ mode: 'serial' })`, and values it
+  saves are unique per run (settings persist between runs).
+- Locally on a machine Playwright's Chromium doesn't support (e.g. macOS 12), run with
+  `E2E_BROWSER_CHANNEL=chrome` to use the installed Google Chrome. CI uses Chromium.
+- Ant Design and Next.js both render `role="alert"` elements (Next's route announcer):
+  filter alert locators by text.
+
 ## Fixtures and data
 
 - Use the seed scripts plus small factories for test data; no shared mutable fixtures.
-- Playwright uses per-role staff logins from `e2e/fixtures/` and the test-only mock
-  endpoints (last OTP, gateway result, courier events).
+- Playwright signs in as the seeded SUPER_ADMIN (`e2e/tests/support.ts`); per-role staff
+  logins and the test-only mock endpoints (last OTP, gateway result, courier events) come
+  with the phases that need them.
 
 ## UI checks
 
 - Playwright screenshot tests for SSR without style flicker in light/dark and RTL.
 - axe accessibility checks on key storefront pages.
-- "Nastaliq stress" stories for text-heavy components.
+- "Nastaliq stress" stories for text-heavy components (`Foundations/Nastaliq stress`).
+- Web unit tests run in Jest's node environment; `src/lib/api/base-query.spec.ts` shows
+  how to fake `fetch` and relative `Request` URLs.
 
 ## CI
 
 Pipeline order: lint → type-check → unit → build → migration check (empty DB and previous
 release schema) → API e2e → Playwright e2e. Also checks that generated API types are not
-stale and that `en.json` / `ur.json` keys match.
+stale (`pnpm api-client:generate` + `git diff --exit-code`), that Storybook builds, and
+that `en.json` / `ur.json` keys match (a web unit test).

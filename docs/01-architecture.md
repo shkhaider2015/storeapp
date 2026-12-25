@@ -136,11 +136,20 @@ endpoints and vice versa.
 - **Transport**: tokens live in httpOnly cookies (`Secure` outside development/test,
   `COOKIE_SECURE`). Staff: `sa_staff_access` (Path `/api`), `sa_staff_refresh` (Path
   `/api/v1/auth/staff`, so it is sent only to refresh/logout), and `sa_csrf` (Path `/`,
-  readable by JS, rotated at sign-in). The browser calls the API through a Next.js rewrite
-  (`/api/*`) so everything is same-origin (no CORS, no tokens in JS). Cookies are
-  `SameSite=Lax`; mutating requests that carry an auth cookie must send `X-CSRF-Token`
-  equal to the CSRF cookie (double submit, checked before authentication). Server
-  components forward the cookie to the API on the internal network.
+  readable by JS, rotated at sign-in). The browser calls the API at `/api/v1/*` on the
+  web origin, and the web's `proxy.ts` forwards those requests to `API_INTERNAL_URL`
+  (read at runtime, not baked in at build), so everything is same-origin (no CORS, no
+  tokens in JS). That proxy is one hop for the API's `TRUST_PROXY_HOPS` (client IPs for
+  rate limits and audit entries). Cookies are `SameSite=Lax`; mutating requests that
+  carry an auth cookie must send `X-CSRF-Token` equal to the CSRF cookie (double submit,
+  checked before authentication). Server components forward the cookie to the API on the
+  internal network.
+- **Web side** (Phase 4): `proxy.ts` sends admin page requests without the `sa_csrf`
+  cookie to `/{locale}/admin/login?next=…` (an optimistic hint only; the API enforces
+  every permission, and `next` is accepted only for same-locale admin paths). The RTK
+  Query base query sends the CSRF header, and on a 401 makes **one** shared refresh call
+  for all requests that failed together (rotation is single-use), retries them, and
+  signs the browser out if the refresh fails.
 - Email links (staff invite, password reset) carry the token in the URL **fragment**
   (`/{locale}/admin/accept-invite#token=…`), so it never reaches server logs or Referer
   headers.
@@ -178,6 +187,13 @@ Rendering:
 - Product, category, content pages: **ISR** with tags (`product:{id}`, `category:{id}`).
   The API calls a secret-protected web route `POST /api/revalidate` with the tags after a
   change (via a BullMQ job so failures retry).
+- Store settings for rendering (brand, theme, contact) are fetched by the root layout with
+  the `settings` tag and a 10-minute revalidate, falling back to the seeded defaults if
+  the API is unreachable. After staff save the brand or theme, the admin calls the web
+  route `POST /api/revalidate/settings` (staff session with `settings.store`, CSRF
+  header), which expires the tag at once. **Per web instance**: with more than one web
+  instance, other instances catch up within 10 minutes, until the API's revalidation job
+  (Phase 8) calls every instance or a shared cache handler is used.
 - Public tracking page `/[locale]/track/[token]`: **dynamic SSR**, `no-store`, `noindex`.
 - Cart, checkout, account: SSR shell + client components.
 - Admin: client-heavy, rendered dynamically, never cached, no analytics scripts.

@@ -1,0 +1,27 @@
+@use 'tokens' as *;
+@use 'typography' as *;
+
+.page {
+  display: grid;
+  place-content: center;
+  gap: $space-3;
+  min-block-size: 70vh;
+  padding: $space-5;
+  text-align: center;
+}
+
+.title {
+  @include heading(2rem);
+
+  margin: 0;
+}
+
+.description {
+  margin: 0;
+  color: $color-text-muted;
+}
+
+.link {
+  color: $color-link;
+  font-weight: 600;
+}

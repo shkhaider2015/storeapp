@@ -1,0 +1,19 @@
+{
+  "name": "@storeapp/e2e",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:browser": "playwright test",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@storeapp/config": "workspace:*",
+    "@types/node": "^24.19.5",
+    "@types/pngjs": "6.0.5",
+    "pixelmatch": "8.0.0",
+    "pngjs": "7.0.0",
+    "typescript": "~6.0.3"
+  }
+}

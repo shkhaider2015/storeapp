@@ -1,12 +1,12 @@
 import type { INestApplication } from '@nestjs/common';
-import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { DocumentBuilder, type OpenAPIObject, SwaggerModule } from '@nestjs/swagger';
 import { CSRF_HEADER, StaffCookie } from '../auth/auth.constants';
 import { CSRF_SCHEME, STAFF_COOKIE_SCHEME } from '../auth/auth.decorators';
 
 export const SWAGGER_PATH = 'api/docs';
 
-/** OpenAPI document for the HTTP API; Swagger UI at /api/docs, JSON at /api/docs-json. */
-export function setupSwagger(app: INestApplication): void {
+/** The OpenAPI document for the HTTP API (also written to packages/api-client by `openapi`). */
+export function createOpenApiDocument(app: INestApplication): OpenAPIObject {
   const config = new DocumentBuilder()
     .setTitle('Storeapp API')
     .setDescription(
@@ -22,6 +22,11 @@ export function setupSwagger(app: INestApplication): void {
     .addApiKey({ type: 'apiKey', in: 'header', name: CSRF_HEADER }, CSRF_SCHEME)
     .setVersion('v1')
     .build();
-  const document = SwaggerModule.createDocument(app, config);
+  return SwaggerModule.createDocument(app, config);
+}
+
+/** Swagger UI at /api/docs, JSON at /api/docs-json. */
+export function setupSwagger(app: INestApplication): void {
+  const document = createOpenApiDocument(app);
   SwaggerModule.setup(SWAGGER_PATH, app, document, { jsonDocumentUrl: `${SWAGGER_PATH}-json` });
 }
