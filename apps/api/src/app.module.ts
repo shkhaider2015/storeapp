@@ -4,6 +4,7 @@ import { CoreModule } from './core/core.module';
 import { ThrottlingModule } from './core/throttling/throttling.module';
 import { AuditViewerModule } from './modules/audit/audit-viewer.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { CatalogAdminModule } from './modules/catalog/catalog-admin.module';
 import { HealthModule } from './modules/health/health.module';
 import { SettingsHttpModule } from './modules/settings/settings-http.module';
 import { StaffAdminModule } from './modules/staff/staff-admin.module';
@@ -19,6 +20,7 @@ import { StaffAdminModule } from './modules/staff/staff-admin.module';
     AuthModule,
     StaffAdminModule,
     AuditViewerModule,
+    CatalogAdminModule,
   ],
 })
 export class AppModule {}

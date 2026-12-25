@@ -1,3 +1,4 @@
+import { categoryMachine } from './category.machine';
 import { fulfillmentTaskMachine } from './fulfillment-task.machine';
 import { orderMachine } from './order.machine';
 import { paymentAttemptMachine, paymentMachine } from './payment.machine';
@@ -7,6 +8,7 @@ import { staffUserMachine } from './staff-user.machine';
 
 export * from './types';
 export {
+  categoryMachine,
   fulfillmentTaskMachine,
   orderMachine,
   paymentAttemptMachine,
@@ -27,4 +29,5 @@ export const STATE_MACHINES = [
   reverseShipmentMachine,
   returnMachine,
   staffUserMachine,
+  categoryMachine,
 ] as const;

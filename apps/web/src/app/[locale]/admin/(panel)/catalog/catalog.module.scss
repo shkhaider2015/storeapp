@@ -1,0 +1,76 @@
+@use 'tokens' as *;
+@use 'breakpoints' as *;
+
+.alert {
+  margin-block-end: $space-4;
+}
+
+.muted {
+  color: $color-text-muted;
+}
+
+.name {
+  display: inline-flex;
+  flex-direction: column;
+  vertical-align: middle;
+}
+
+.pair {
+  display: grid;
+  gap: 0 $space-4;
+
+  @include from(md) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.fullWidth.fullWidth {
+  inline-size: 100%;
+}
+
+.section {
+  margin-block-end: $space-5;
+}
+
+.sectionTitle.sectionTitle {
+  margin-block: 0 $space-1;
+}
+
+.seo.seo {
+  margin-block-end: $space-5;
+}
+
+.add.add {
+  inline-size: 100%;
+  margin-block-start: $space-3;
+}
+
+.role.role {
+  min-inline-size: 10rem;
+}
+
+.valueForm {
+  padding: $space-4;
+  margin-block-end: $space-5;
+  border: 1px solid $color-border;
+  border-radius: $radius-sm;
+}
+
+.value {
+  display: inline-flex;
+  gap: $space-2;
+  align-items: center;
+}
+
+.colorRow {
+  display: flex;
+  gap: $space-2;
+}
+
+.swatch {
+  flex: none;
+  inline-size: $space-5;
+  block-size: $space-5;
+  border: 1px solid $color-input-border;
+  border-radius: $radius-sm;
+}

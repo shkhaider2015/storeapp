@@ -50,6 +50,11 @@
     "ROLE_IN_USE": "This role is still assigned to staff. Remove it from them first.",
     "PERMISSION_NOT_GRANTABLE": "Only the super admin can hold that permission.",
     "EXPORT_TOO_LARGE": "Too many rows to export. Narrow the filters and try again.",
+    "URDU_REQUIRED": "Fill in the Urdu fields before publishing.",
+    "CATEGORY_HAS_CHILDREN": "This category has subcategories. Move or delete them first.",
+    "CATEGORY_MOVE_INVALID": "The category can't go there: it would be inside itself or too many levels deep.",
+    "ATTRIBUTE_IN_USE": "Categories still use this attribute. Remove it there first.",
+    "ATTRIBUTE_ROLE_CONFLICT": "An attribute must have the same role in a category and everything below it.",
     "INVALID_STATUS_TRANSITION": "That status change isn't allowed right now.",
     "STATUS_ACTOR_NOT_ALLOWED": "You can't make that status change.",
     "STATUS_CHANGED_CONCURRENTLY": "The status changed in the meantime. Reload and try again.",
@@ -84,7 +89,14 @@
     "metaPixelId": "5 to 20 digits",
     "socialNetwork": "Lowercase letters, digits and underscores, e.g. instagram",
     "httpsUrl": "Enter a link starting with https://",
-    "duplicateNetwork": "Each network can be listed once"
+    "duplicateNetwork": "Each network can be listed once",
+    "urduRequired": "Urdu is needed to publish",
+    "taken": "Already in use",
+    "slug": "Lowercase letters and digits joined by hyphens, e.g. mens-shirts",
+    "attributeCode": "Lowercase letters, digits and underscores, starting with a letter (e.g. bottle_type)",
+    "valueCode": "Lowercase letters, digits, hyphens and underscores, e.g. navy-blue",
+    "hexColor": "Enter a colour like #1F6FBF",
+    "decimals": "Use at most {max} decimal places"
   },
   "store": {
     "layout": {
@@ -125,6 +137,8 @@
     },
     "nav": {
       "home": "Home",
+      "categories": "Categories",
+      "attributes": "Attributes",
       "staff": "Staff",
       "roles": "Roles",
       "settings": "Settings",
@@ -146,6 +160,8 @@
       "description": "Choose a section to get started.",
       "noSections": "Your role doesn't include any admin sections yet.",
       "sections": {
+        "categories": "Organise the catalog and choose what each category's products have.",
+        "attributes": "Size, colour, volume and other product details.",
         "staff": "Invite staff, assign roles, deactivate accounts.",
         "roles": "Decide what each role can do.",
         "settings": "Shipping, cash on delivery, brand and theme.",
@@ -203,6 +219,212 @@
       "wrongCurrent": "The current password is incorrect",
       "reused": "Choose a password you haven't used here before",
       "changed": "Password changed"
+    },
+    "bilingual": {
+      "label": "{label} ({language})",
+      "missingUrdu": "Urdu is missing: needed to publish"
+    },
+    "categories": {
+      "title": "Categories",
+      "description": "Subcategories inherit the attributes and return rule of the categories above them.",
+      "empty": "No categories yet",
+      "topLevel": "Top level",
+      "status": {
+        "DRAFT": "Draft",
+        "PUBLISHED": "Published"
+      },
+      "tags": {
+        "inactive": "Hidden",
+        "hiddenByParent": "Hidden by a category above",
+        "missingUrdu": "Urdu missing"
+      },
+      "returnable": {
+        "yes": "Returnable",
+        "no": "Not returnable",
+        "inherit": "Same as the category above"
+      },
+      "columns": {
+        "name": "Name",
+        "status": "Status",
+        "returns": "Returns",
+        "actions": "Actions"
+      },
+      "actions": {
+        "create": "New category",
+        "edit": "Edit",
+        "attributes": "Attributes",
+        "publish": "Publish",
+        "unpublish": "Unpublish",
+        "more": "More actions for {name}",
+        "addChild": "Add subcategory",
+        "move": "Move to…",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "delete": "Delete",
+        "cancel": "Cancel"
+      },
+      "published": "Category published",
+      "unpublished": "Category is a draft again",
+      "deleted": "Category deleted",
+      "confirmDelete": "Delete the category {name}?",
+      "form": {
+        "createTitle": "New category",
+        "createChildTitle": "New category in {parent}",
+        "editTitle": "Edit category",
+        "name": "Name",
+        "slug": "Web address name",
+        "slugHint": "Used in links in both languages, e.g. mens-shirts.",
+        "slugPublished": "This category is published: changing this breaks existing links to it.",
+        "text": "Description",
+        "returnable": "Returns",
+        "returnableHint": "Whether customers can return products in this category.",
+        "isActive": "Shown in the store",
+        "isActiveHint": "Turn off to hide a published category and everything below it.",
+        "seo": "Search engines",
+        "seoTitle": "Page title",
+        "seoDescription": "Page description",
+        "create": "Create category",
+        "save": "Save",
+        "cancel": "Cancel",
+        "created": "Category created",
+        "saved": "Changes saved"
+      },
+      "moveForm": {
+        "title": "Move {name}",
+        "parent": "New place",
+        "submit": "Move",
+        "cancel": "Cancel",
+        "moved": "Category moved"
+      },
+      "assign": {
+        "title": "Attributes of {name}",
+        "inherited": "From categories above",
+        "inheritedEmpty": "Nothing inherited.",
+        "own": "This category",
+        "ownHint": "Subcategories get these too.",
+        "ownEmpty": "No attributes assigned here.",
+        "from": "From",
+        "override": "Change here",
+        "overridden": "Changed below",
+        "attribute": "Attribute",
+        "role": "Role",
+        "roleLocked": "The role is set by a category above.",
+        "roles": {
+          "VARIANT": "Variant",
+          "SPECIFICATION": "Specification"
+        },
+        "roleHint": "Variants are what customers choose, like size. Specifications describe the product, like fabric.",
+        "required": "Required",
+        "filterable": "Filter",
+        "noFilter": "This attribute has no filter display.",
+        "inactive": "Inactive",
+        "add": "Add an attribute",
+        "remove": "Remove {name}",
+        "moveUp": "Move {name} up",
+        "moveDown": "Move {name} down",
+        "requiredFor": "{name} is required",
+        "filterableFor": "Filter by {name}",
+        "roleFor": "Role of {name}",
+        "save": "Save",
+        "close": "Close",
+        "saved": "Attributes saved",
+        "yes": "Yes",
+        "no": "No"
+      }
+    },
+    "attributes": {
+      "title": "Attributes",
+      "description": "Create attributes and their values here, then assign them to categories.",
+      "empty": "No attributes yet",
+      "active": "Active",
+      "inactive": "Inactive",
+      "type": {
+        "SELECT": "List",
+        "COLOR_SWATCH": "Colour",
+        "TEXT": "Free text",
+        "NUMBER": "Number"
+      },
+      "typeHint": {
+        "SELECT": "Choices from a list, e.g. size or fragrance notes.",
+        "COLOR_SWATCH": "A list of colours shown as swatches.",
+        "TEXT": "Written for each product. Specification only.",
+        "NUMBER": "Numbers with an optional unit, e.g. 50 ml."
+      },
+      "filterDisplay": {
+        "CHECKBOX": "Checkboxes",
+        "SWATCH": "Colour swatches",
+        "RANGE": "Range",
+        "NONE": "Not a filter"
+      },
+      "columns": {
+        "name": "Name",
+        "code": "Code",
+        "type": "Type",
+        "filter": "Filter",
+        "values": "Values",
+        "categories": "Categories",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "actions": {
+        "create": "New attribute",
+        "edit": "Edit",
+        "values": "Values",
+        "delete": "Delete",
+        "cancel": "Cancel"
+      },
+      "confirmDelete": "Delete the attribute {name}?",
+      "deleted": "Attribute deleted",
+      "form": {
+        "createTitle": "New attribute",
+        "editTitle": "Edit attribute",
+        "name": "Name",
+        "code": "Code",
+        "codeHint": "Used in filter links, e.g. bottle_type. Can't be changed later.",
+        "codeFixed": "The code and type can't be changed.",
+        "type": "Type",
+        "unit": "Unit",
+        "unitHint": "E.g. ml or cm. Not translated.",
+        "filterDisplay": "Filter shown as",
+        "sortOrder": "Position",
+        "sortOrderHint": "Lower numbers come first.",
+        "isActive": "Active",
+        "isActiveHint": "Only active attributes appear in the store. Needs the Urdu name.",
+        "create": "Create attribute",
+        "save": "Save",
+        "cancel": "Cancel",
+        "created": "Attribute created",
+        "saved": "Changes saved"
+      },
+      "values": {
+        "title": "Values of {name}",
+        "empty": "No values yet",
+        "addTitle": "Add a value",
+        "editTitle": "Edit {name}",
+        "label": "Label",
+        "code": "Code",
+        "codeHint": "Used in filter links. Can't be changed later.",
+        "color": "Colour",
+        "pickColor": "Pick a colour",
+        "number": "Number",
+        "numberUnit": "Number ({unit})",
+        "numberFixed": "The number can't be changed. Delete the value and add another.",
+        "isActive": "Active",
+        "status": "Status",
+        "actions": "Actions",
+        "add": "Add value",
+        "save": "Save",
+        "cancel": "Cancel",
+        "edit": "Edit {name}",
+        "delete": "Delete {name}",
+        "moveUp": "Move {name} up",
+        "moveDown": "Move {name} down",
+        "confirmDelete": "Delete the value {name}?",
+        "deleteOk": "Delete",
+        "added": "Value added",
+        "saved": "Changes saved",
+        "deleted": "Value deleted"
+      }
     },
     "staff": {
       "title": "Staff",

@@ -10,6 +10,13 @@ export const Patterns = {
   ORDER_NUMBER_PREFIX: /^[A-Z0-9]{1,10}$/,
   GA4_MEASUREMENT_ID: /^G-[A-Z0-9]{4,20}$/,
   META_PIXEL_ID: /^\d{5,20}$/,
+  /** Category (and later product) slugs: ASCII, shared by both languages. */
+  SLUG: /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+  /** Attribute codes, used in filter URLs: lower snake case, e.g. `bottle_type`. */
+  ATTRIBUTE_CODE: /^[a-z][a-z0-9_]{0,39}$/,
+  /** Attribute value codes, e.g. `xl`, `navy-blue`, `2_5`. */
+  ATTRIBUTE_VALUE_CODE: /^[a-z0-9][a-z0-9_-]{0,39}$/,
+  HEX_COLOR: /^#[0-9a-fA-F]{6}$/,
   /** Keys of `socialLinks`, e.g. `instagram`. */
   SOCIAL_NETWORK: /^[a-z][a-z0-9_]{0,29}$/,
 } as const;

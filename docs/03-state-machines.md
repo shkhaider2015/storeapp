@@ -332,3 +332,12 @@ super admins deactivating each other at once leave one active). Entering `DEACTI
 revokes every session and bumps `perms_version` in the same request, so access ends at
 the next request. Reactivating needs a fresh sign-in; a reactivated invitee gets a new
 invite link from "Send access link".
+
+---
+
+## 8. Categories
+
+`DRAFT → PUBLISHED` (`PUBLISH`) and `PUBLISHED → DRAFT` (`UNPUBLISH`), by `STAFF` with
+`catalog.manage`. **Built in Phase 5** (`category.machine.ts`, `entity_type = CATEGORY`).
+Guard in `CategoriesService`: publishing needs the required Urdu fields (`URDU_REQUIRED`),
+and a published category cannot lose them.

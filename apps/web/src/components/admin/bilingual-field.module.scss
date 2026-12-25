@@ -1,0 +1,11 @@
+@use 'tokens' as *;
+@use 'breakpoints' as *;
+
+.pair {
+  display: grid;
+  gap: 0 $space-4;
+
+  @include from(md) {
+    grid-template-columns: 1fr 1fr;
+  }
+}

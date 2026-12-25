@@ -69,8 +69,9 @@ apps/api/
 │  │  ├─ settings/
 │  │  ├─ audit/
 │  │  ├─ catalog/
-│  │  │  ├─ categories/  attributes/  products/  variants/
-│  │  │  ├─ catalog.module.ts
+│  │  │  ├─ controllers/  dto/  entities/  services/   categories, attributes (Phase 5);
+│  │  │  │                          products, variants (Phase 7)
+│  │  │  ├─ catalog.module.ts  catalog-admin.module.ts
 │  │  ├─ media/
 │  │  ├─ inventory/
 │  │  ├─ search/
@@ -200,6 +201,8 @@ e2e/                                workspace package @storeapp/e2e
    ├─ admin-staff.spec.ts           Phase 4: sign in, forced password change, staff,
    │                                roles, settings, audit log, Urdu RTL
    ├─ theme-switch.spec.ts          Phase 4
+   ├─ catalog.spec.ts               Phase 5: clothing and perfume attributes, category
+   │                                trees, inheritance, publishing, order and moves
    ├─ checkout-online.spec.ts       later: OTP + mock gateway: success, failure → retry, COD
    ├─ checkout-cod.spec.ts          later: OTP flow (mock SMS reads code from test endpoint)
    ├─ fulfillment.spec.ts           later: confirm → pick → verify → pack → handover

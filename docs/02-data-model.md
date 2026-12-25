@@ -201,6 +201,26 @@ TEXT attributes have no predefined values (free text per product, spec only).
 cannot change the role of an inherited attribute (validated). Products use the effective
 attributes of their **primary category**.
 
+**Built in Phase 5** (`modules/catalog`), with these details:
+- `categories`, `attributes` and `attribute_values` carry `version` and `deleted_at`
+  (soft delete); slugs and codes are unique among rows that are not deleted.
+- `path` labels are the ids without hyphens; `depth` is 0 at the top level, at most 5
+  levels. Changes to the tree and to assignments run under one advisory lock, and moving a
+  category rewrites the paths below it.
+- `status` changes through the `category` state machine. A category is **visible** only
+  when it and every ancestor are published and active, so publishing order doesn't matter.
+- Attributes and values have no draft status: `is_active` is their published state and
+  needs the Urdu name or label. Optional category text needs Urdu once English is filled.
+- An attribute's `code` and `type`, and a value's `code` and `numeric_value`, never change.
+  NUMBER values get code and labels from the number (`2.5` → `2_5`, "2.5").
+- Allowed `filter_display` and roles per type are in `ATTRIBUTE_TYPE_RULES`
+  (`packages/shared`); TEXT is specification only and never a filter.
+- A subcategory may assign an inherited attribute again to change `is_required` or
+  `is_filterable`; the nearest assignment wins. The role must match along every branch,
+  also checked when a category moves.
+- A category moved to the top level keeps the `is_returnable` value it inherited.
+- `categories.image_id` is added with the `images` table in Phase 6.
+
 ### `products`
 | Column | Notes |
 |---|---|
@@ -474,7 +494,7 @@ line), `total_before`, `total_after`, `balance_action` (`NONE`, `REFUND_DUE`,
 | Column | Notes |
 |---|---|
 | id bigint | |
-| entity_type | `ORDER`, `PAYMENT`, `SHIPMENT`, `RETURN`, `FULFILLMENT_TASK`, `REFUND`, `STAFF_USER` |
+| entity_type | `ORDER`, `PAYMENT`, `SHIPMENT`, `RETURN`, `FULFILLMENT_TASK`, `REFUND`, `STAFF_USER`, `CATEGORY` |
 | entity_id | uuid |
 | order_id | denormalized for the order timeline |
 | field | `status`, `payment_status` |

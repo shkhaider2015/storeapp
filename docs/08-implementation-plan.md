@@ -78,6 +78,13 @@ phases **L1–L3** at the end; everything before them runs on mock providers.
   (VARIANT/SPEC, inheritance rules), bilingual fields, publish rules.
 - Admin screens with side-by-side EN/UR fields.
 - **Done when**: clothing and perfume attribute sets can be modelled from the UI.
+- **Built**: `modules/catalog` (tree, attributes, values, assignment, publish rules; details
+  in doc 02 §4), the `category` state machine, admin screens
+  `/admin/catalog/categories` and `/admin/catalog/attributes`, and `BilingualField`. Tests:
+  `apps/api/test/catalog.e2e-spec.ts` (tree, moves at once, Urdu rule, role conflicts,
+  permissions) and `e2e/tests/catalog.spec.ts` (models both sets from the UI). Later:
+  category images (Phase 6), demo catalog seeds (Phase 7), `/store/categories` and its
+  cache (Phase 8).
 
 ### Phase 6 · Media pipeline
 - Upload endpoint (magic bytes, limits), private originals, `images` processing job

@@ -105,6 +105,13 @@ export const StaffUserStatus = {
 } as const;
 export type StaffUserStatus = (typeof StaffUserStatus)[keyof typeof StaffUserStatus];
 
+/** Category publishing status (`categories.status`). */
+export const CategoryStatus = {
+  DRAFT: 'DRAFT',
+  PUBLISHED: 'PUBLISHED',
+} as const;
+export type CategoryStatus = (typeof CategoryStatus)[keyof typeof CategoryStatus];
+
 /** Entities whose status changes are recorded in `status_history`. */
 export const StatusEntityType = {
   ORDER: 'ORDER',
@@ -114,5 +121,6 @@ export const StatusEntityType = {
   FULFILLMENT_TASK: 'FULFILLMENT_TASK',
   REFUND: 'REFUND',
   STAFF_USER: 'STAFF_USER',
+  CATEGORY: 'CATEGORY',
 } as const;
 export type StatusEntityType = (typeof StatusEntityType)[keyof typeof StatusEntityType];

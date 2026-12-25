@@ -70,7 +70,8 @@ in [i18n-and-theming.md](i18n-and-theming.md).
   `serverFieldErrors()` (`forms/server-errors.ts`), which translates the class-validator
   rule name (`isEmail` → `validation.email`), never the server's text.
 - Bilingual admin forms use `BilingualField` (EN and UR side by side, UR input `dir="rtl"`
-  in the Urdu font).
+  in the Urdu font). Show records with `localName()` (`features/catalog/localized.ts`),
+  which falls back to English while the Urdu is missing.
 
 ## Permissions in the UI
 
