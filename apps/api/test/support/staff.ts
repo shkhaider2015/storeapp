@@ -125,6 +125,10 @@ export class StaffSession {
     return this.agent.patch(`${API}${path}`).set('X-CSRF-Token', this.csrf).send(body);
   }
 
+  put(path: string, body?: object) {
+    return this.agent.put(`${API}${path}`).set('X-CSRF-Token', this.csrf).send(body);
+  }
+
   delete(path: string) {
     return this.agent.delete(`${API}${path}`).set('X-CSRF-Token', this.csrf);
   }

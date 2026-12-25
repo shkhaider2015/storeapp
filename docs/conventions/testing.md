@@ -45,7 +45,7 @@ Swagger documents the new endpoints; new reusable components have Storybook stor
 - `createTestApp(config?)` boots the real `AppModule` with `configureApp()`, plus
   test-only routes in `test/support/e2e-test.controller.ts`; `config` overrides env values
   for one suite (e.g. a low `AUTH_THROTTLE_LIMIT`).
-- The global setup also clears staff, roles and link tokens and re-runs the seeds, so every
+- The global setup also clears the catalog, staff, roles and link tokens and re-runs the seeds, so every
   run starts from the seeded permissions, system roles and SUPER_ADMIN.
 - Staff helpers live in `test/support/staff.ts`: `createStaff` / `createRole` (SQL
   fixtures, so they write no audit entries), `signIn` → a `StaffSession` that keeps the
@@ -69,7 +69,8 @@ Swagger documents the new endpoints; new reusable components have Storybook stor
 ## Fixtures and data
 
 - Use the seed scripts plus small factories for test data; no shared mutable fixtures.
-- Playwright signs in as the seeded SUPER_ADMIN (`e2e/tests/support.ts`); per-role staff
+- Playwright signs in as the seeded SUPER_ADMIN (`signInAsSuperAdmin()` in
+  `e2e/tests/support.ts`); per-role staff
   logins and the test-only mock endpoints (last OTP, gateway result, courier events) come
   with the phases that need them.
 

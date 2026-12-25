@@ -2843,6 +2843,2320 @@
           ]
         }
       }
+    },
+    "/api/v1/admin/categories": {
+      "get": {
+        "description": "A flat list in display order: each category comes right before its children.",
+        "operationId": "AdminCategoriesController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CategoryDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "The whole category tree",
+        "tags": [
+          "admin: catalog"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "catalog.view"
+          ]
+        }
+      },
+      "post": {
+        "description": "Starts as DRAFT, last among its siblings.",
+        "operationId": "AdminCategoriesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCategoryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CategoryDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Create a category",
+        "tags": [
+          "admin: catalog"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "catalog.manage"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/categories/{id}": {
+      "get": {
+        "operationId": "AdminCategoriesController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CategoryDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "One category",
+        "tags": [
+          "admin: catalog"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "catalog.view"
+          ]
+        }
+      },
+      "patch": {
+        "description": "A published category must keep its Urdu fields (400 URDU_REQUIRED).",
+        "operationId": "AdminCategoriesController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCategoryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CategoryDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Edit a category",
+        "tags": [
+          "admin: catalog"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "catalog.manage"
+          ]
+        }
+      },
+      "delete": {
+        "operationId": "AdminCategoriesController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "required": true,
+            "in": "query",
+            "description": "The version you loaded",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Delete a category without subcategories",
+        "tags": [
+          "admin: catalog"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "catalog.manage"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/categories/reorder": {
+      "patch": {
+        "description": "409 VERSION_CONFLICT when `ids` is not exactly the current children.",
+        "operationId": "AdminCategoriesController_reorder",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderCategoriesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CategoryDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Order the children of one category (or the top level)",
+        "tags": [
+          "admin: catalog"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "catalog.manage"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/categories/{id}/move": {
+      "patch": {
+        "description": "409 CATEGORY_MOVE_INVALID into itself or too deep; 409 ATTRIBUTE_ROLE_CONFLICT when an attribute has another role above the new place.",
+        "operationId": "AdminCategoriesController_move",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoveCategoryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CategoryDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Move a category and everything below it to another parent",
+        "tags": [
+          "admin: catalog"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "catalog.manage"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/categories/{id}/publish": {
+      "post": {
+        "description": "400 URDU_REQUIRED lists the Urdu fields still missing in `details`.",
+        "operationId": "AdminCategoriesController_publish",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CategoryDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Publish a category",
+        "tags": [
+          "admin: catalog"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "catalog.manage"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/categories/{id}/unpublish": {
+      "post": {
+        "operationId": "AdminCategoriesController_unpublish",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CategoryDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Take a category back to draft (hides everything below it too)",
+        "tags": [
+          "admin: catalog"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "catalog.manage"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/categories/{id}/attributes": {
+      "get": {
+        "operationId": "AdminCategoriesController_getAttributes",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CategoryAttributesDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Attributes of a category: its own and the inherited ones",
+        "tags": [
+          "admin: catalog"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "catalog.view"
+          ]
+        }
+      },
+      "put": {
+        "description": "Subcategories inherit them. An inherited attribute may be listed to change required or filterable, but not its role (409 ATTRIBUTE_ROLE_CONFLICT).",
+        "operationId": "AdminCategoriesController_replaceAttributes",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplaceCategoryAttributesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CategoryAttributesDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Replace the attributes assigned to a category",
+        "tags": [
+          "admin: catalog"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "catalog.manage"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/attributes": {
+      "get": {
+        "operationId": "AdminAttributesController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AttributeDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Every attribute",
+        "tags": [
+          "admin: catalog"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "catalog.view"
+          ]
+        }
+      },
+      "post": {
+        "description": "The code and type cannot be changed later.",
+        "operationId": "AdminAttributesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAttributeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AttributeDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Create an attribute",
+        "tags": [
+          "admin: catalog"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "catalog.manage"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/attributes/{id}": {
+      "get": {
+        "operationId": "AdminAttributesController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AttributeDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "One attribute",
+        "tags": [
+          "admin: catalog"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "catalog.view"
+          ]
+        }
+      },
+      "patch": {
+        "description": "400 URDU_REQUIRED when it is (or becomes) active without its Urdu name.",
+        "operationId": "AdminAttributesController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAttributeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AttributeDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Edit an attribute",
+        "tags": [
+          "admin: catalog"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "catalog.manage"
+          ]
+        }
+      },
+      "delete": {
+        "operationId": "AdminAttributesController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "required": true,
+            "in": "query",
+            "description": "The version you loaded",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Delete an attribute no category uses",
+        "tags": [
+          "admin: catalog"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "catalog.manage"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/attributes/{id}/values": {
+      "get": {
+        "operationId": "AdminAttributesController_listValues",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AttributeValueDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Values of an attribute, in order",
+        "tags": [
+          "admin: catalog"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "catalog.view"
+          ]
+        }
+      },
+      "post": {
+        "description": "NUMBER attributes take only `numericValue`; others take `code` and labels, and COLOR_SWATCH also `colorHex`. The code and number cannot be changed later.",
+        "operationId": "AdminAttributesController_createValue",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAttributeValueDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AttributeValueDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Add a value",
+        "tags": [
+          "admin: catalog"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "catalog.manage"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/attributes/{id}/values/reorder": {
+      "patch": {
+        "operationId": "AdminAttributesController_reorderValues",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderedIdsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AttributeValueDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Order the values; `ids` must list all of them",
+        "tags": [
+          "admin: catalog"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "catalog.manage"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/attributes/{id}/values/{valueId}": {
+      "patch": {
+        "operationId": "AdminAttributesController_updateValue",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "valueId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAttributeValueDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AttributeValueDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Edit a value",
+        "tags": [
+          "admin: catalog"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "catalog.manage"
+          ]
+        }
+      },
+      "delete": {
+        "operationId": "AdminAttributesController_removeValue",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "valueId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "required": true,
+            "in": "query",
+            "description": "The version you loaded",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Delete a value",
+        "tags": [
+          "admin: catalog"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "catalog.manage"
+          ]
+        }
+      }
     }
   },
   "info": {
@@ -2921,6 +5235,11 @@
               "ROLE_IN_USE",
               "PERMISSION_NOT_GRANTABLE",
               "EXPORT_TOO_LARGE",
+              "URDU_REQUIRED",
+              "CATEGORY_HAS_CHILDREN",
+              "CATEGORY_MOVE_INVALID",
+              "ATTRIBUTE_IN_USE",
+              "ATTRIBUTE_ROLE_CONFLICT",
               "INVALID_STATUS_TRANSITION",
               "STATUS_ACTOR_NOT_ALLOWED",
               "STATUS_CHANGED_CONCURRENTLY",
@@ -4790,6 +7109,843 @@
           "diff",
           "metadata",
           "userAgent"
+        ]
+      },
+      "CategoryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "parentId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "depth": {
+            "type": "number",
+            "description": "0 for a top-level category"
+          },
+          "slug": {
+            "type": "string",
+            "example": "mens-shirts"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "nameUr": {
+            "type": "string",
+            "nullable": true
+          },
+          "descriptionEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "descriptionUr": {
+            "type": "string",
+            "nullable": true
+          },
+          "seoTitleEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "seoTitleUr": {
+            "type": "string",
+            "nullable": true
+          },
+          "seoDescriptionEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "seoDescriptionUr": {
+            "type": "string",
+            "nullable": true
+          },
+          "isReturnable": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "Null = same as the parent"
+          },
+          "effectiveReturnable": {
+            "type": "boolean",
+            "description": "After inheritance"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "PUBLISHED"
+            ]
+          },
+          "visible": {
+            "type": "boolean",
+            "description": "Published and active, and so is every category above it"
+          },
+          "urduComplete": {
+            "type": "boolean",
+            "description": "Every Urdu field needed to publish is filled"
+          },
+          "version": {
+            "type": "number"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "parentId",
+          "depth",
+          "slug",
+          "nameEn",
+          "nameUr",
+          "descriptionEn",
+          "descriptionUr",
+          "seoTitleEn",
+          "seoTitleUr",
+          "seoDescriptionEn",
+          "seoDescriptionUr",
+          "isReturnable",
+          "effectiveReturnable",
+          "isActive",
+          "status",
+          "visible",
+          "urduComplete",
+          "version",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "CreateCategoryDto": {
+        "type": "object",
+        "properties": {
+          "nameUr": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 120
+          },
+          "descriptionEn": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 2000,
+            "description": "Plain text"
+          },
+          "descriptionUr": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 2000,
+            "description": "Plain text"
+          },
+          "seoTitleEn": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 120
+          },
+          "seoTitleUr": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 120
+          },
+          "seoDescriptionEn": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 320
+          },
+          "seoDescriptionUr": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 320
+          },
+          "isReturnable": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "Null = same as the parent. A top-level category needs a value (default true)"
+          },
+          "isActive": {
+            "type": "boolean",
+            "default": true
+          },
+          "parentId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "slug": {
+            "type": "string",
+            "example": "mens-shirts",
+            "maxLength": 100
+          },
+          "nameEn": {
+            "type": "string",
+            "maxLength": 120
+          }
+        },
+        "required": [
+          "slug",
+          "nameEn"
+        ]
+      },
+      "ReorderCategoriesDto": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "description": "Every id, in the new order",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "parentId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Null = top level"
+          }
+        },
+        "required": [
+          "ids",
+          "parentId"
+        ]
+      },
+      "UpdateCategoryDto": {
+        "type": "object",
+        "properties": {
+          "nameUr": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 120
+          },
+          "descriptionEn": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 2000,
+            "description": "Plain text"
+          },
+          "descriptionUr": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 2000,
+            "description": "Plain text"
+          },
+          "seoTitleEn": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 120
+          },
+          "seoTitleUr": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 120
+          },
+          "seoDescriptionEn": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 320
+          },
+          "seoDescriptionUr": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 320
+          },
+          "isReturnable": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "Null = same as the parent. A top-level category needs a value (default true)"
+          },
+          "isActive": {
+            "type": "boolean",
+            "default": true
+          },
+          "version": {
+            "type": "number",
+            "description": "The version you loaded"
+          },
+          "slug": {
+            "type": "string",
+            "example": "mens-shirts",
+            "maxLength": 100
+          },
+          "nameEn": {
+            "type": "string",
+            "maxLength": 120
+          }
+        },
+        "required": [
+          "version"
+        ]
+      },
+      "MoveCategoryDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "The version you loaded"
+          },
+          "parentId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Null = top level"
+          }
+        },
+        "required": [
+          "version",
+          "parentId"
+        ]
+      },
+      "VersionDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "The version you loaded"
+          }
+        },
+        "required": [
+          "version"
+        ]
+      },
+      "AssignedAttributeDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string",
+            "example": "size"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "nameUr": {
+            "type": "string",
+            "nullable": true
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "SELECT",
+              "COLOR_SWATCH",
+              "TEXT",
+              "NUMBER"
+            ]
+          },
+          "unit": {
+            "type": "string",
+            "nullable": true
+          },
+          "filterDisplay": {
+            "type": "string",
+            "enum": [
+              "CHECKBOX",
+              "SWATCH",
+              "RANGE",
+              "NONE"
+            ]
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "nameEn",
+          "nameUr",
+          "type",
+          "unit",
+          "filterDisplay",
+          "isActive"
+        ]
+      },
+      "CategoryAttributeDto": {
+        "type": "object",
+        "properties": {
+          "attribute": {
+            "$ref": "#/components/schemas/AssignedAttributeDto"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "VARIANT",
+              "SPECIFICATION"
+            ]
+          },
+          "isRequired": {
+            "type": "boolean"
+          },
+          "isFilterable": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "attribute",
+          "role",
+          "isRequired",
+          "isFilterable"
+        ]
+      },
+      "CategoryRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "nameUr": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "nameEn",
+          "nameUr"
+        ]
+      },
+      "InheritedCategoryAttributeDto": {
+        "type": "object",
+        "properties": {
+          "attribute": {
+            "$ref": "#/components/schemas/AssignedAttributeDto"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "VARIANT",
+              "SPECIFICATION"
+            ]
+          },
+          "isRequired": {
+            "type": "boolean"
+          },
+          "isFilterable": {
+            "type": "boolean"
+          },
+          "from": {
+            "description": "The category that assigns it",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CategoryRefDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "attribute",
+          "role",
+          "isRequired",
+          "isFilterable",
+          "from"
+        ]
+      },
+      "CategoryAttributesDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "The category’s version; send it with PUT"
+          },
+          "own": {
+            "description": "Assigned to this category",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoryAttributeDto"
+            }
+          },
+          "inherited": {
+            "description": "From the categories above it. An `own` entry for the same attribute wins",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InheritedCategoryAttributeDto"
+            }
+          }
+        },
+        "required": [
+          "version",
+          "own",
+          "inherited"
+        ]
+      },
+      "AssignAttributeDto": {
+        "type": "object",
+        "properties": {
+          "attributeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "VARIANT",
+              "SPECIFICATION"
+            ],
+            "description": "Must match the role used above and below this category. TEXT: SPECIFICATION only"
+          },
+          "isRequired": {
+            "type": "boolean",
+            "description": "Needed before a product can be published"
+          },
+          "isFilterable": {
+            "type": "boolean",
+            "description": "Offer it as a storefront filter"
+          }
+        },
+        "required": [
+          "attributeId",
+          "role",
+          "isRequired",
+          "isFilterable"
+        ]
+      },
+      "ReplaceCategoryAttributesDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "The version you loaded"
+          },
+          "attributes": {
+            "description": "All own attributes, in order",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AssignAttributeDto"
+            }
+          }
+        },
+        "required": [
+          "version",
+          "attributes"
+        ]
+      },
+      "AttributeDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string",
+            "example": "size"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "nameUr": {
+            "type": "string",
+            "nullable": true
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "SELECT",
+              "COLOR_SWATCH",
+              "TEXT",
+              "NUMBER"
+            ]
+          },
+          "unit": {
+            "type": "string",
+            "nullable": true
+          },
+          "filterDisplay": {
+            "type": "string",
+            "enum": [
+              "CHECKBOX",
+              "SWATCH",
+              "RANGE",
+              "NONE"
+            ]
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "sortOrder": {
+            "type": "number",
+            "description": "Order where attributes are listed together"
+          },
+          "valueCount": {
+            "type": "number"
+          },
+          "categoryCount": {
+            "type": "number",
+            "description": "Categories that assign it directly"
+          },
+          "version": {
+            "type": "number"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "nameEn",
+          "nameUr",
+          "type",
+          "unit",
+          "filterDisplay",
+          "isActive",
+          "sortOrder",
+          "valueCount",
+          "categoryCount",
+          "version",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "CreateAttributeDto": {
+        "type": "object",
+        "properties": {
+          "nameUr": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 120,
+            "description": "Needed while the attribute is active"
+          },
+          "unit": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 12,
+            "description": "NUMBER only, e.g. `ml`"
+          },
+          "filterDisplay": {
+            "type": "string",
+            "enum": [
+              "CHECKBOX",
+              "SWATCH",
+              "RANGE",
+              "NONE"
+            ],
+            "description": "SELECT: CHECKBOX, NONE. COLOR_SWATCH: SWATCH, CHECKBOX, NONE. NUMBER: CHECKBOX, RANGE, NONE. TEXT: NONE. Default: the first of these"
+          },
+          "sortOrder": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "Default false. Active needs the Urdu name"
+          },
+          "code": {
+            "type": "string",
+            "example": "bottle_type",
+            "pattern": "^[a-z][a-z0-9_]{0,39}$"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "SELECT",
+              "COLOR_SWATCH",
+              "TEXT",
+              "NUMBER"
+            ]
+          },
+          "nameEn": {
+            "type": "string",
+            "maxLength": 120
+          }
+        },
+        "required": [
+          "code",
+          "type",
+          "nameEn"
+        ]
+      },
+      "UpdateAttributeDto": {
+        "type": "object",
+        "properties": {
+          "nameUr": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 120,
+            "description": "Needed while the attribute is active"
+          },
+          "unit": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 12,
+            "description": "NUMBER only, e.g. `ml`"
+          },
+          "filterDisplay": {
+            "type": "string",
+            "enum": [
+              "CHECKBOX",
+              "SWATCH",
+              "RANGE",
+              "NONE"
+            ],
+            "description": "SELECT: CHECKBOX, NONE. COLOR_SWATCH: SWATCH, CHECKBOX, NONE. NUMBER: CHECKBOX, RANGE, NONE. TEXT: NONE. Default: the first of these"
+          },
+          "sortOrder": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "Default false. Active needs the Urdu name"
+          },
+          "version": {
+            "type": "number",
+            "description": "The version you loaded"
+          },
+          "nameEn": {
+            "type": "string",
+            "maxLength": 120
+          }
+        },
+        "required": [
+          "version"
+        ]
+      },
+      "AttributeValueDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string",
+            "example": "navy-blue"
+          },
+          "labelEn": {
+            "type": "string"
+          },
+          "labelUr": {
+            "type": "string",
+            "nullable": true
+          },
+          "colorHex": {
+            "type": "string",
+            "nullable": true,
+            "example": "#1F2A44"
+          },
+          "numericValue": {
+            "type": "number",
+            "nullable": true,
+            "example": 50
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "labelEn",
+          "labelUr",
+          "colorHex",
+          "numericValue",
+          "isActive",
+          "version"
+        ]
+      },
+      "CreateAttributeValueDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "navy-blue",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,39}$",
+            "description": "Required, except for NUMBER attributes (made from the number)"
+          },
+          "labelEn": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "labelUr": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 80,
+            "description": "Needed while the value is active"
+          },
+          "colorHex": {
+            "type": "string",
+            "nullable": true,
+            "description": "COLOR_SWATCH: required"
+          },
+          "numericValue": {
+            "type": "number",
+            "minimum": 0,
+            "description": "NUMBER: required"
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "Default false. Active needs the Urdu label"
+          }
+        }
+      },
+      "OrderedIdsDto": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "description": "Every id, in the new order",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "ids"
+        ]
+      },
+      "UpdateAttributeValueDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "The version you loaded"
+          },
+          "labelEn": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "labelUr": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 80,
+            "description": "Needed while the value is active"
+          },
+          "colorHex": {
+            "type": "string",
+            "description": "COLOR_SWATCH only"
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "version"
         ]
       }
     }

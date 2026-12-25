@@ -13,8 +13,12 @@ module.exports = async function globalSetup() {
   const dataSource = require('../../dist/database/data-source.js').default;
   await dataSource.initialize();
   await dataSource.runMigrations();
-  // Staff, roles and link tokens start fresh each run; the seed recreates the defaults.
+  // Catalog, staff, roles and link tokens start fresh each run; the seed recreates the defaults.
   await dataSource.query(`
+    DELETE FROM category_attributes;
+    DELETE FROM attribute_values;
+    DELETE FROM attributes;
+    DELETE FROM categories;
     DELETE FROM staff_user_roles;
     DELETE FROM role_permissions;
     DELETE FROM roles;

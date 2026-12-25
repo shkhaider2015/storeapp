@@ -1,7 +1,8 @@
 import { ActorType } from '../enums/actor-type';
-import { OrderStatus, PaymentStatus, StaffUserStatus } from '../enums/statuses';
+import { CategoryStatus, OrderStatus, PaymentStatus, StaffUserStatus } from '../enums/statuses';
 import {
   availableTransitions,
+  categoryMachine,
   findTransition,
   orderMachine,
   paymentMachine,
@@ -120,5 +121,16 @@ describe('staff user machine rules', () => {
 
   it('is changed by staff only', () => {
     for (const t of staffUserMachine.transitions) expect(t.actors).toEqual([ActorType.STAFF]);
+  });
+});
+
+describe('category machine', () => {
+  it('publishes and unpublishes, by staff only', () => {
+    const S = CategoryStatus;
+    expect(findTransition(categoryMachine, S.DRAFT, 'PUBLISH')?.to).toBe(S.PUBLISHED);
+    expect(findTransition(categoryMachine, S.PUBLISHED, 'UNPUBLISH')?.to).toBe(S.DRAFT);
+    expect(findTransition(categoryMachine, S.DRAFT, 'UNPUBLISH')).toBeUndefined();
+    expect(findTransition(categoryMachine, S.PUBLISHED, 'PUBLISH')).toBeUndefined();
+    for (const t of categoryMachine.transitions) expect(t.actors).toEqual([ActorType.STAFF]);
   });
 });

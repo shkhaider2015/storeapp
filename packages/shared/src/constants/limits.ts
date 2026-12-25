@@ -24,6 +24,28 @@ export const Limits = {
   AUDIT_EXPORT_MAX_ROWS: 100_000,
 } as const;
 
+/** Categories and attributes (docs/02-data-model.md §4). */
+export const CatalogLimits = {
+  NAME_MAX: 120,
+  SLUG_MAX: 100,
+  /** Attribute and value codes (`Patterns.ATTRIBUTE_CODE`, `ATTRIBUTE_VALUE_CODE`). */
+  CODE_MAX: 40,
+  CATEGORY_DESCRIPTION_MAX: 2000,
+  SEO_TITLE_MAX: 120,
+  SEO_DESCRIPTION_MAX: 320,
+  /** Levels in the category tree, top level included. */
+  CATEGORY_LEVELS_MAX: 5,
+  CATEGORY_SIBLINGS_MAX: 500,
+  /** Attributes assigned directly to one category. */
+  CATEGORY_ATTRIBUTES_MAX: 50,
+  ATTRIBUTE_UNIT_MAX: 12,
+  ATTRIBUTE_VALUES_MAX: 300,
+  VALUE_LABEL_MAX: 80,
+  NUMERIC_VALUE_MAX: 999_999,
+  NUMERIC_VALUE_DECIMALS: 3,
+  SORT_ORDER_MAX: 10_000,
+} as const;
+
 /** Store settings (`PATCH /admin/settings/*`). Money values are paisa. */
 export const SettingsLimits = {
   BRAND_NAME_MAX: 120,

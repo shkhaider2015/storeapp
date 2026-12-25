@@ -14,3 +14,10 @@ export const bigintNumber: ValueTransformer = {
     return n;
   },
 };
+
+/** numeric columns with a small, fixed scale (never money) as JS numbers; pg returns strings. */
+export const numericNumber: ValueTransformer = {
+  to: (value: number | null | undefined) => value,
+  from: (value: string | null): number | null =>
+    value === null || value === undefined ? value : Number(value),
+};

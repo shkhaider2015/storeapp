@@ -155,7 +155,8 @@ export prints `created_at` in UTC and Asia/Karachi and prefixes cells starting w
 |---|---|---|
 | CRUD | `/admin/categories` (+ PATCH `/:id/move`, `/reorder`) | `catalog.manage` (GET: `catalog.view`) |
 | GET/PUT | `/admin/categories/:id/attributes` (assign with role VARIANT/SPEC, required, filterable) | `catalog.manage` |
-| CRUD | `/admin/attributes`, `/admin/attributes/:id/values` | `catalog.manage` |
+| POST | `/admin/categories/:id/publish`, `/unpublish` | `catalog.manage` |
+| CRUD | `/admin/attributes`, `/admin/attributes/:id/values` (+ PATCH `values/reorder`) | `catalog.manage` (GET: `catalog.view`) |
 | GET | `/admin/products` (filters: status, category, `missingUrdu`, stock, q) | `catalog.view` |
 | POST/GET/PATCH/DELETE | `/admin/products`, `/admin/products/:id` | `catalog.manage` |
 | PUT | `/admin/products/:id/specifications` | `catalog.manage` |
@@ -168,6 +169,14 @@ export prints `created_at` in UTC and Asia/Karachi and prefixes cells starting w
 | GET | `/admin/images/:id` (status, renditions) | staff |
 | POST | `/admin/imports/products` (upload CSV) → GET `/admin/imports/:id` (preview with per-row errors) → POST `/admin/imports/:id/apply` | `catalog.import_export` |
 | GET | `/admin/exports/products` (CSV) | `catalog.import_export` |
+
+**Built in Phase 5**: categories and attributes. Lists are not paginated: the category list
+is the whole tree in display order (parents before children). Writes send the `version`
+they loaded. Errors: `URDU_REQUIRED` (400, missing fields in `details`),
+`CATEGORY_HAS_CHILDREN`, `CATEGORY_MOVE_INVALID` (into itself, or too deep),
+`ATTRIBUTE_IN_USE`, `ATTRIBUTE_ROLE_CONFLICT` (all 409), and `CONFLICT` with
+`rules: ["unique"]` for a taken slug or code. `/store/categories*` and the Redis cache of
+the tree come with the storefront in Phase 8.
 
 ### Inventory
 | Method | Path | Auth |

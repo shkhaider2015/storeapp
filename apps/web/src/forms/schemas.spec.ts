@@ -1,6 +1,7 @@
-import { Limits, SettingsLimits } from '@storeapp/shared';
+import { AttributeType, CatalogLimits, Limits, SettingsLimits } from '@storeapp/shared';
 import { type AnyObjectSchema, ValidationError } from 'yup';
 import { changePasswordSchema, loginSchema, setPasswordSchema } from './auth';
+import { attributeSchema, attributeValueSchema, categorySchema } from './catalog';
 import { roleSchema } from './role';
 import { operationalSchema, storeSchema } from './settings';
 import { testT } from './test-translator';
@@ -150,5 +151,71 @@ describe('store settings schema', () => {
         ],
       }),
     ).toEqual({ 'socialLinks[0].url': 'httpsUrl', socialLinks: 'duplicateNetwork' });
+  });
+});
+
+describe('catalog schemas', () => {
+  const category = {
+    nameEn: 'Shirts',
+    nameUr: '',
+    slug: 'shirts',
+    descriptionEn: 'Cotton',
+    descriptionUr: '',
+    returnable: 'inherit',
+    isActive: true,
+  };
+
+  it('a draft category may miss Urdu, a published one may not', async () => {
+    expect(await errorsOf(categorySchema(testT, { published: false }), category)).toEqual({});
+    expect(await errorsOf(categorySchema(testT, { published: true }), category)).toEqual({
+      nameUr: 'urduRequired',
+      descriptionUr: 'urduRequired',
+    });
+  });
+
+  it('checks the slug with the shared pattern', async () => {
+    const values = { ...category, slug: 'Mens Shirts' };
+    expect(await errorsOf(categorySchema(testT, { published: false }), values)).toEqual({
+      slug: 'slug',
+    });
+  });
+
+  it('an active attribute needs its Urdu name', async () => {
+    const values = {
+      code: 'size',
+      type: 'SELECT',
+      nameEn: 'Size',
+      nameUr: '',
+      filterDisplay: 'CHECKBOX',
+      sortOrder: 0,
+      isActive: false,
+    };
+    expect(await errorsOf(attributeSchema(testT), values)).toEqual({});
+    expect(await errorsOf(attributeSchema(testT), { ...values, isActive: true })).toEqual({
+      nameUr: 'urduRequired',
+    });
+    expect(await errorsOf(attributeSchema(testT), { ...values, code: 'Size' })).toEqual({
+      code: 'attributeCode',
+    });
+  });
+
+  it('asks each attribute type for its own value fields', async () => {
+    const empty = { code: '', labelEn: '', labelUr: '', colorHex: '', numericValue: null };
+    const errors = async (type: AttributeType, values: object) =>
+      errorsOf(attributeValueSchema(testT, type), { ...empty, isActive: false, ...values });
+
+    expect(await errors(AttributeType.NUMBER, {})).toEqual({ numericValue: 'required' });
+    expect(await errors(AttributeType.NUMBER, { numericValue: 2.5, isActive: true })).toEqual({});
+    expect(await errors(AttributeType.NUMBER, { numericValue: 0.1234 })).toEqual({
+      numericValue: `decimals ${JSON.stringify({ max: CatalogLimits.NUMERIC_VALUE_DECIMALS })}`,
+    });
+    const red = { code: 'red', labelEn: 'Red' };
+    expect(await errors(AttributeType.SELECT, red)).toEqual({});
+    expect(await errors(AttributeType.SELECT, { ...red, isActive: true })).toEqual({
+      labelUr: 'urduRequired',
+    });
+    expect(await errors(AttributeType.COLOR_SWATCH, { ...red, colorHex: 'red' })).toEqual({
+      colorHex: 'hexColor',
+    });
   });
 });
