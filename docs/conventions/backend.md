@@ -36,9 +36,20 @@ events/           domain event classes
 - Base path `/api/v1`. Groups: `/store/*` (public), `/account/*` (customer token),
   `/admin/*` (staff token), `/webhooks/*`, `/health`.
 - Staff and customer tokens have different audiences; a guard rejects the wrong one.
-- Every admin handler has `@RequirePermissions('<code>')` with codes from
-  `packages/shared/permissions`. Customer handlers check ownership in the service.
+- Every admin handler has `@RequirePermissions(Permission.X, …)` (all of) or
+  `@RequireAnyPermission(…)` (any of) with codes from `packages/shared` (`Permission`).
+  `@StaffOnly()` is for staff routes that need no permission (e.g. `/auth/staff/me`).
+  The global `StaffAuthGuard` refuses an `/admin` route with no staff policy (fail
+  closed), and an e2e test fails if an admin operation lacks `x-permissions` in Swagger.
+- Read the signed-in staff member with `@CurrentStaff()`; never trust ids from the body
+  for "who is acting". The guard also sets the cls actor for auditing.
+- Routes a user with a temporary password may call carry `@AllowPasswordChangeRequired()`.
+- Sign-in, password and link endpoints carry `@AuthRateLimit()` (the stricter `auth`
+  throttler).
 - Tokens travel in httpOnly cookies. Mutating requests require the `X-CSRF-Token` header.
+- Keep HTTP controllers out of modules the worker imports: split a service module
+  (`StaffModule`, `SettingsModule`, `EmailModule`) from its HTTP module (`StaffAdminModule`,
+  `SettingsHttpModule`) or worker module (`EmailWorkerModule`).
 
 ## Controllers and DTOs
 

@@ -3,6 +3,7 @@ import { orderMachine } from './order.machine';
 import { paymentAttemptMachine, paymentMachine } from './payment.machine';
 import { returnMachine } from './return.machine';
 import { reverseShipmentMachine, shipmentMachine } from './shipment.machine';
+import { staffUserMachine } from './staff-user.machine';
 
 export * from './types';
 export {
@@ -13,6 +14,7 @@ export {
   returnMachine,
   reverseShipmentMachine,
   shipmentMachine,
+  staffUserMachine,
 };
 
 /** All machines, for tests and for tooling that lists them. */
@@ -24,4 +26,5 @@ export const STATE_MACHINES = [
   shipmentMachine,
   reverseShipmentMachine,
   returnMachine,
+  staffUserMachine,
 ] as const;

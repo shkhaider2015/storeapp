@@ -5,6 +5,7 @@ import { type DynamicModule, Module } from '@nestjs/common';
 import { SentryModule } from '@sentry/nestjs/setup';
 import { CoreModule } from './core/core.module';
 import { ALL_QUEUES } from './core/queues/queue-names';
+import { EmailWorkerModule } from './modules/email/email.module';
 import { HealthModule } from './modules/health/health.module';
 import { MaintenanceModule } from './modules/maintenance/maintenance.module';
 
@@ -27,6 +28,7 @@ function bullBoard(): DynamicModule[] {
     CoreModule.forRoot('worker'),
     HealthModule,
     MaintenanceModule,
+    EmailWorkerModule,
     ...bullBoard(),
   ],
 })

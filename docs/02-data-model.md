@@ -101,7 +101,8 @@ The API splits updates into two endpoints (`PATCH /admin/settings/operational`,
 `PATCH /admin/settings/store`) guarded by different permissions.
 
 **Built in Phase 2** (`modules/settings`): the image columns have no foreign key until the
-`images` table exists (Phase 6), nor `updated_by` until `staff_users` (Phase 3). `theme`
+`images` table exists (Phase 6). `updated_by` references `staff_users` since Phase 3
+(`ON DELETE SET NULL`). `theme`
 holds `{ primaryChoice, accentChoice, light, dark }` (`themeSchema` in
 `packages/shared/theme`); clay radii stay fixed CSS tokens (doc 10 §3), so `radius`/`clay`
 are not stored. Money columns are read as JS numbers through a safe-integer transformer.
@@ -289,16 +290,26 @@ handed to the courier (computed view `v_variant_stock`). Details in
 ## 6. Identity
 
 ### `staff_users`
-`id`, `full_name`, `email` (citext unique), `phone_e164`, `password_hash`, `status`
-(`ACTIVE`, `DEACTIVATED`), `perms_version` int, `last_login_at`, `failed_login_count`,
-`locked_until`, `preferred_locale`, `created_by`, timestamps.
+| Column | Notes |
+|---|---|
+| id uuid | UUIDv7 |
+| full_name, email (citext, unique), phone_e164 NULL | |
+| password_hash NULL | scrypt, `scrypt$N$r$p$salt$hash`. NULL until an invite is accepted; `CHECK (status <> 'ACTIVE' OR password_hash IS NOT NULL)` |
+| status | `INVITED`, `ACTIVE`, `DEACTIVATED`; changes only through the `staff-user` machine ([03 §9](03-state-machines.md#7-staff-users)) |
+| password_change_required | true for the seeded SUPER_ADMIN's temporary password; every route but `password/change` and `me` answers 403 `PASSWORD_CHANGE_REQUIRED` until it is changed |
+| perms_version int | Copied into access tokens as `pv`. Bumped on deactivation, role change, a role's permission edit and password change; a token with an old `pv` is refused at once |
+| last_login_at, failed_login_count, locked_until | Lockout: 5 wrong passwords lock the account for 15 minutes (`StaffAuthRules`). Updated with one atomic SQL statement and not audited as entity changes (`auth.login_failed` / `auth.locked` record them) |
+| preferred_locale | `en`/`ur`: language of invite and reset emails |
+| created_by NULL, version, timestamps | |
 
 ### `roles`, `permissions`, `role_permissions`, `staff_user_roles`
-- `roles`: `id`, `code` (unique: `SUPER_ADMIN`, `ADMIN`, `PICKER`, `VERIFIER`, `PACKER`, custom…), `name`, `description`, `is_system` (system roles can't be deleted; SUPER_ADMIN can't be edited).
+- `roles`: `id`, `code` (unique, `^[A-Z][A-Z0-9_]{1,39}$`: `SUPER_ADMIN`, `ADMIN`, `PICKER`, `VERIFIER`, `PACKER`, custom…), `name`, `description`, `is_system` (system roles can't be deleted; SUPER_ADMIN can't be edited), `version`, timestamps.
 - `permissions`: `code` PK (e.g. `orders.confirm`), `group`, `description`. Seeded from `packages/shared`; never edited in UI.
-- `role_permissions`: `role_id`, `permission_code`.
-- `staff_user_roles`: `staff_user_id`, `role_id`, `assigned_by`, `assigned_at`.
+- `role_permissions`: `role_id` (cascade), `permission_code` (restrict). SUPER_ADMIN has **no rows**: it holds every permission implicitly (`effectivePermissions`), so new permissions never need a grant. SUPER_ADMIN-only permissions can never be inserted for another role (`isGrantablePermission`).
+- `staff_user_roles`: `staff_user_id` (cascade), `role_id` (restrict: a role in use can't be deleted), `assigned_by`, `assigned_at`.
 
+Role and assignment changes are audited centrally (`role.*`, `role_permission.create/delete`
+with entity id `role_id:code`, `staff_user_role.create/delete` with `staff_user_id:role_id`).
 ### `customers`
 | Column | Notes |
 |---|---|
@@ -321,8 +332,11 @@ handed to the courier (computed view `v_variant_stock`). Details in
 
 ### `auth_tokens` (email links)
 `id`, `subject_type` (`CUSTOMER`|`STAFF`), `subject_id`, `purpose` (`EMAIL_VERIFY`,
-`PASSWORD_RESET`, `STAFF_INVITE`), `token_hash` (SHA-256), `target` (email being
-verified), `expires_at`, `used_at`, `created_at`. Single-use.
+`PASSWORD_RESET`, `STAFF_INVITE`), `token_hash` (SHA-256, unique), `target` (email being
+verified), `expires_at`, `used_at`, `created_at`. Single-use: consumed with one
+`UPDATE … WHERE used_at IS NULL AND expires_at > now() RETURNING`, and issuing a new link
+voids the subject's older unused links of the same purpose. Staff invites last 72 hours,
+password resets 60 minutes. The raw token travels only in the emailed link's URL fragment.
 OTPs and refresh tokens live in **Redis** (see [01 §5](01-architecture.md#5-authentication-and-sessions)).
 
 ---
@@ -460,7 +474,7 @@ line), `total_before`, `total_after`, `balance_action` (`NONE`, `REFUND_DUE`,
 | Column | Notes |
 |---|---|
 | id bigint | |
-| entity_type | `ORDER`, `PAYMENT`, `SHIPMENT`, `RETURN`, `FULFILLMENT_TASK`, `REFUND` |
+| entity_type | `ORDER`, `PAYMENT`, `SHIPMENT`, `RETURN`, `FULFILLMENT_TASK`, `REFUND`, `STAFF_USER` |
 | entity_id | uuid |
 | order_id | denormalized for the order timeline |
 | field | `status`, `payment_status` |
@@ -727,8 +741,12 @@ Index `(provider, provider_message_id)`, `(order_id)`, `(recipient, created_at)`
 
 ## 17. Seed data
 
-- SUPER_ADMIN from env (`SEED_SUPERADMIN_EMAIL`, temporary password forced to change).
-- System roles + permissions.
+- SUPER_ADMIN from env (`SEED_SUPERADMIN_EMAIL`, `SEED_SUPERADMIN_NAME`,
+  `SEED_SUPERADMIN_PASSWORD`; `password_change_required = true`). Skipped once any
+  SUPER_ADMIN exists, so the env values never overwrite a real account.
+- System roles + permissions. New permission codes are inserted on every run; existing
+  system roles receive only permissions that are new in this run, so a SUPER_ADMIN's
+  edits to ADMIN/PICKER/VERIFIER/PACKER are never undone (built in Phase 3).
 - Cities of Pakistan (major ~150) with Urdu names and default zones (e.g. Karachi,
   Lahore, Islamabad/Rawalpindi, Other).
 - Mock courier with full coverage; PostEx/TCS rows inactive.

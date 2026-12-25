@@ -1,7 +1,9 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
+import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import { Logger } from 'nestjs-pino';
 import { AppConfig } from './core/config/app-config.service';
+import { swaggerGate } from './core/swagger/swagger-gate';
 import { setupSwagger, SWAGGER_PATH } from './core/swagger/setup-swagger';
 
 export const API_PREFIX = 'api/v1';
@@ -19,6 +21,12 @@ export function configureApp(app: NestExpressApplication): void {
       contentSecurityPolicy: config.get('SWAGGER_ENABLED') ? false : undefined,
     }),
   );
+  app.use(cookieParser());
   app.enableShutdownHooks();
-  if (config.get('SWAGGER_ENABLED')) setupSwagger(app);
+  if (config.get('SWAGGER_ENABLED')) {
+    // Production: only signed-in SUPER_ADMIN users see the API docs (A20).
+    if (config.isProduction)
+      app.use([`/${SWAGGER_PATH}`, `/${SWAGGER_PATH}-json`], swaggerGate(app));
+    setupSwagger(app);
+  }
 }

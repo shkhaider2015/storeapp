@@ -61,3 +61,12 @@ export class E2eTestController {
     return { ok: true };
   }
 }
+
+/** An /admin route that forgot its permission decorator: the guard must refuse it. */
+@Controller('admin/e2e-unguarded')
+export class E2eAdminUnguardedController {
+  @Get()
+  open() {
+    return { leaked: true };
+  }
+}

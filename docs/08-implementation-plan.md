@@ -41,6 +41,10 @@ phases **L1–L3** at the end; everything before them runs on mock providers.
 - Audit viewer API (filter, diff, CSV export).
 - **Done when**: API e2e proves deactivation kills access immediately and permission
   guards reject; audit entries for login/failed login/logout.
+- **Built**: `test/staff-admin.e2e-spec.ts` (deactivation, role and permission changes,
+  guards, roles), `test/staff-auth.e2e-spec.ts` (sign-in, lockout, refresh, logout, CSRF,
+  password flows and their audits), `test/admin-settings.e2e-spec.ts`,
+  `test/audit-viewer.e2e-spec.ts`. Admin screens for these APIs come in Phase 4.
 
 ### Phase 4 · Web foundations
 - Next.js App Router, `next-intl` (`/en`, `/ur`), AntD registry SSR, theme cookie,

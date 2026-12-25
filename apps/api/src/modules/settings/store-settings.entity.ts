@@ -1,7 +1,18 @@
 import { type Theme } from '@storeapp/shared';
-import { Check, Column, Entity, PrimaryColumn, UpdateDateColumn, VersionColumn } from 'typeorm';
+import {
+  Check,
+  Column,
+  Entity,
+  Index,
+  JoinColumn,
+  ManyToOne,
+  PrimaryColumn,
+  UpdateDateColumn,
+  VersionColumn,
+} from 'typeorm';
 import { Audited } from '../../core/audit/audited.decorator';
 import { bigintNumber } from '../../core/database/transformers';
+import { StaffUser } from '../staff/entities/staff-user.entity';
 
 export const STORE_SETTINGS_ID = 1;
 
@@ -18,6 +29,7 @@ export type StageSlaMinutes = Record<string, number>;
 @Entity('store_settings')
 // updatedBy is left out of diffs: the audit entry records the actor.
 @Audited({ entityType: 'store_settings', exclude: ['updatedBy'] })
+@Index('ix_store_settings_updated_by', ['updatedBy'])
 @Check('ck_store_settings_singleton', `"id" = 1`)
 @Check('ck_store_settings_currency_minor_units', `"currency_minor_units" BETWEEN 0 AND 3`)
 @Check(
@@ -147,9 +159,13 @@ export class StoreSettings {
   @VersionColumn({ type: 'int' })
   version!: number;
 
-  /** staff_users.id; the foreign key arrives with staff accounts (Phase 3). */
+  /** The staff user who saved last; null for seeds and system changes. */
   @Column({ name: 'updated_by', type: 'uuid', nullable: true })
   updatedBy!: string | null;
+
+  @ManyToOne(() => StaffUser, { onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'updated_by', foreignKeyConstraintName: 'fk_store_settings_updated_by' })
+  updater?: StaffUser | null;
 
   @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
   updatedAt!: Date;

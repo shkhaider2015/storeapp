@@ -25,7 +25,9 @@ import ownerDataSource from '../src/database/data-source';
 import { SETTINGS_CACHE_KEY, SettingsService } from '../src/modules/settings/settings.service';
 import { createTestApp } from './support/create-test-app';
 
-const STAFF: ContextActor = { type: AuditActorType.STAFF, id: randomUUID(), roles: ['ADMIN'] };
+/** The seeded SUPER_ADMIN, acting as ADMIN: store_settings.updated_by references staff_users. */
+const STAFF: ContextActor = { type: AuditActorType.STAFF, id: '', roles: ['ADMIN'] };
+const OPERATIONAL = ['shipping.manage', 'cod.rules'];
 
 describe('Audit log and store settings (e2e, real Postgres)', () => {
   let app: NestExpressApplication;
@@ -41,6 +43,10 @@ describe('Audit log and store settings (e2e, real Postgres)', () => {
     cls = app.get(ClsService);
     settings = app.get(SettingsService);
     await ownerDataSource.initialize();
+    const [admin] = await db.query(`SELECT id FROM staff_users WHERE email = $1`, [
+      process.env.SEED_SUPERADMIN_EMAIL,
+    ]);
+    STAFF.id = admin.id;
   });
   afterAll(async () => {
     await ownerDataSource.destroy();
@@ -85,6 +91,7 @@ describe('Audit log and store settings (e2e, real Postgres)', () => {
         settings.updateOperational(
           { codFee: newFee, returnWindowDays: before.returnWindowDays },
           before.version,
+          OPERATIONAL,
         ),
       );
       expect(result.settings.codFee).toBe(newFee);
@@ -111,7 +118,9 @@ describe('Audit log and store settings (e2e, real Postgres)', () => {
     it('serves the new values after an update (cache refreshed on write)', async () => {
       const { version, lowStockDefault } = await settings.get();
       const next = lowStockDefault + 1; // always a change, however often the suite runs
-      await asStaff(() => settings.updateOperational({ lowStockDefault: next }, version));
+      await asStaff(() =>
+        settings.updateOperational({ lowStockDefault: next }, version, OPERATIONAL),
+      );
       const cached = JSON.parse((await redis.get(SETTINGS_CACHE_KEY)) as string);
       expect(cached).toMatchObject({ lowStockDefault: next, version: version + 1 });
       expect((await settings.get()).lowStockDefault).toBe(next);
@@ -128,7 +137,7 @@ describe('Audit log and store settings (e2e, real Postgres)', () => {
       const version = await currentVersion();
       const [{ count: before }] = await db.query(`SELECT count(*)::int AS count FROM audit_logs`);
       const err = await errorOf(
-        asStaff(() => settings.updateOperational({ codFee: 1 }, version - 1)),
+        asStaff(() => settings.updateOperational({ codFee: 1 }, version - 1, OPERATIONAL)),
       );
       expect(err.code).toBe(ErrorCode.VERSION_CONFLICT);
       const [{ count: after }] = await db.query(`SELECT count(*)::int AS count FROM audit_logs`);
@@ -142,6 +151,7 @@ describe('Audit log and store settings (e2e, real Postgres)', () => {
         settings.updateOperational(
           { orderNumberPrefix: 'HACK' } as unknown as { codFee: number },
           current.version,
+          OPERATIONAL,
         ),
       );
       expect((await settings.get()).orderNumberPrefix).toBe(current.orderNumberPrefix);

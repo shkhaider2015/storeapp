@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { AuditModule } from './audit/audit.module';
+import { AuthCoreModule } from './auth/auth-core.module';
 import { ConfigModule } from './config/config.module';
 import { ContextModule } from './context/context.module';
 import { DatabaseModule } from './database/database.module';
@@ -24,6 +25,7 @@ export class CoreModule {
         RedisModule,
         EventEmitterModule.forRoot(),
         AuditModule,
+        AuthCoreModule,
         StateMachineModule,
         QueuesModule,
         HttpModule,

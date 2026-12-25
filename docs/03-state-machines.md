@@ -1,6 +1,6 @@
 # 03 · State machines
 
-Five separate machines, each with its own status column and transitions recorded in
+Separate machines, each with its own status column and transitions recorded in
 `status_history` (from, to, actor, reason, timestamp):
 
 | Machine | Column | Lives on |
@@ -11,6 +11,7 @@ Five separate machines, each with its own status column and transitions recorded
 | Fulfillment task | `fulfillment_tasks.status` | task |
 | Shipment | `shipments.status` | shipment (forward and reverse) |
 | Return | `return_requests.status` | return request |
+| Staff user | `staff_users.status` | staff account ([§7](#7-staff-users)) |
 
 **Implementation rule**: every machine is a transition table in `packages/shared`
 (`{ from, to, event, allowedActors, guard }`). A single `StateMachineService.transition()`
@@ -306,3 +307,28 @@ stateDiagram-v2
 | Cancellation | Refund via gateway (or manual if gateway lacks refunds) | No money moved; VOIDED |
 | RTO | Refund (policy decides shipping fee) | VOIDED; risk profile `returned_rto + 1` |
 | Return after delivery | Gateway refund | Manual refund (bank/JazzCash/Easypaisa), after or regardless of settlement |
+
+---
+
+## 7. Staff users
+
+```mermaid
+stateDiagram-v2
+  [*] --> INVITED: invite (no password yet)
+  [*] --> ACTIVE: seeded SUPER_ADMIN
+  INVITED --> ACTIVE: ACCEPT_INVITE (invitee sets a password)
+  INVITED --> DEACTIVATED: DEACTIVATE
+  ACTIVE --> DEACTIVATED: DEACTIVATE
+  DEACTIVATED --> ACTIVE: REACTIVATE (has a password)
+  DEACTIVATED --> INVITED: REACTIVATE_INVITE (never set one)
+```
+
+**Built in Phase 3** (`staff-user.machine.ts`, `entity_type = STAFF_USER`). All actors
+are `STAFF`: SUPER_ADMIN (`staff.manage`) for deactivate/reactivate, the invitee for
+`ACCEPT_INVITE`. Guards in `StaffService`: nobody deactivates themselves
+(`SELF_ACTION_FORBIDDEN`), and the last active SUPER_ADMIN cannot be deactivated or lose
+the role (`LAST_SUPER_ADMIN`, serialized with a transaction-level advisory lock so two
+super admins deactivating each other at once leave one active). Entering `DEACTIVATED`
+revokes every session and bumps `perms_version` in the same request, so access ends at
+the next request. Reactivating needs a fresh sign-in; a reactivated invitee gets a new
+invite link from "Send access link".

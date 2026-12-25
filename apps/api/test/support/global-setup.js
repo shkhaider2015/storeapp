@@ -13,6 +13,14 @@ module.exports = async function globalSetup() {
   const dataSource = require('../../dist/database/data-source.js').default;
   await dataSource.initialize();
   await dataSource.runMigrations();
+  // Staff, roles and link tokens start fresh each run; the seed recreates the defaults.
+  await dataSource.query(`
+    DELETE FROM staff_user_roles;
+    DELETE FROM role_permissions;
+    DELETE FROM roles;
+    DELETE FROM auth_tokens;
+    UPDATE store_settings SET updated_by = NULL;
+    DELETE FROM staff_users;`);
   await require('../../dist/database/seeds/run-seeds.js').runSeeds(dataSource);
   // Fixture table for state machine tests (not part of the app schema).
   await dataSource.query(`

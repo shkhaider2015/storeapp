@@ -1,7 +1,7 @@
 import type { CallHandler, ExecutionContext } from '@nestjs/common';
 import { lastValueFrom, of } from 'rxjs';
 import { EnvelopeInterceptor } from './envelope.interceptor';
-import { Paginated } from './paginated';
+import { CursorPage, Paginated } from './paginated';
 
 const http = { getType: () => 'http' } as unknown as ExecutionContext;
 const handler = (value: unknown): CallHandler => ({ handle: () => of(value) });
@@ -26,6 +26,14 @@ describe('EnvelopeInterceptor', () => {
     await expect(lastValueFrom(interceptor.intercept(http, handler(page)))).resolves.toEqual({
       data: [1, 2],
       meta: { page: 1, pageSize: 2, total: 5 },
+    });
+  });
+
+  it('returns { data, meta: { nextCursor } } for cursor pages', async () => {
+    const page = new CursorPage(['a'], 'next-1');
+    await expect(lastValueFrom(interceptor.intercept(http, handler(page)))).resolves.toEqual({
+      data: ['a'],
+      meta: { nextCursor: 'next-1' },
     });
   });
 });
