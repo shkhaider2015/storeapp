@@ -29,6 +29,8 @@ export const DEFAULT_STORE_SETTINGS: Omit<StoreSettings, 'version' | 'updatedAt'
   codFee: 0,
   codMaxOrderValue: null,
   codAutoCancelHours: 72,
+  // Rs 15,000
+  codReviewOrderValue: 1_500_000,
   returnWindowDays: 7,
   maxDeliveryAttempts: 3,
   lowStockDefault: 5,

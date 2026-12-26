@@ -1,0 +1,50 @@
+@use 'tokens' as *;
+
+.lines {
+  display: grid;
+  gap: $space-4;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.line {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  gap: $space-3;
+}
+
+.picture {
+  position: relative;
+  overflow: hidden;
+  align-self: start;
+  aspect-ratio: 1;
+  background: var(--sa-clay-tint-primary);
+  border-radius: $radius-md;
+
+  img {
+    object-fit: cover;
+  }
+}
+
+.text {
+  display: grid;
+  gap: $space-1;
+  align-content: start;
+  overflow-wrap: anywhere;
+}
+
+.name,
+.amount {
+  font-weight: 600;
+}
+
+.small {
+  font-size: 0.875rem;
+  color: $color-text-muted;
+}
+
+.problem {
+  font-weight: 700;
+  color: $color-error;
+}

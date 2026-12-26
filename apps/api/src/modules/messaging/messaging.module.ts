@@ -4,6 +4,7 @@ import { AppConfig } from '../../core/config/app-config.service';
 import { QueuesModule } from '../../core/queues/queues.module';
 import { Customer } from '../customers/entities/customer.entity';
 import { SmtpEmailProvider } from '../email/providers/smtp/smtp-email.provider';
+import { Order } from '../orders/entities/order.entity';
 import { SettingsModule } from '../settings/settings.module';
 import { WebhooksModule } from '../webhooks/webhooks.module';
 import { AdminMessageTemplatesController } from './controllers/admin-message-templates.controller';
@@ -38,8 +39,8 @@ function createMessagingProvider(config: AppConfig): MessagingProvider {
 /** Queues and logs messages to customers (api and worker). */
 @Module({
   imports: [
-    // Customer too: the worker has no customers module, but message_logs refers to it.
-    TypeOrmModule.forFeature([MessageLog, MessageTemplate, Customer]),
+    // Customer and Order too: message_logs refers to them.
+    TypeOrmModule.forFeature([MessageLog, MessageTemplate, Customer, Order]),
     QueuesModule,
     SettingsModule,
     WebhooksModule,

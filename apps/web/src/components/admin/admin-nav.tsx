@@ -5,6 +5,7 @@ import {
   InboxOutlined,
   MessageOutlined,
   PercentageOutlined,
+  PhoneOutlined,
   SafetyCertificateOutlined,
   SettingOutlined,
   ShoppingOutlined,
@@ -23,6 +24,7 @@ export type AdminSection =
   | 'attributes'
   | 'coupons'
   | 'shipping'
+  | 'phoneRisk'
   | 'staff'
   | 'roles'
   | 'messageTemplates'
@@ -78,6 +80,12 @@ export const ADMIN_NAV: readonly AdminNavItem[] = [
     href: '/admin/shipping',
     icon: <TruckOutlined />,
     any: [P.SHIPPING_MANAGE],
+  },
+  {
+    key: 'phoneRisk',
+    href: '/admin/phone-risk',
+    icon: <PhoneOutlined />,
+    any: [P.RISK_MANAGE],
   },
   { key: 'staff', href: '/admin/staff', icon: <TeamOutlined />, any: [P.STAFF_MANAGE] },
   {

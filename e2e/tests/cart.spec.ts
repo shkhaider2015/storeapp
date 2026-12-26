@@ -1,8 +1,12 @@
 import { type Browser, expect, type Page, test } from '@playwright/test';
 import {
+  addToCart,
   callApi,
   choose,
+  type Created,
+  createProduct,
   expectAccessible,
+  expectNoOverflow,
   lastMessage,
   refreshStorefront,
   setThemeCookie,
@@ -12,39 +16,10 @@ import {
 /** Phase 10: coupons and shipping zones in the admin, and the cart they apply to. */
 test.describe.configure({ mode: 'serial' });
 
-interface Created {
-  id: string;
-  version: number;
-}
-interface Product extends Created {
-  variants: Created[];
-}
-
 const run = String(Date.now()).slice(-6);
 const phone = { typed: `0305 1${run}`, e164: `+923051${run}` };
 const PASSWORD = 'a long customer passphrase';
 let shawl: { id: string; variantId: string };
-
-/** A product with one variant and no options. */
-async function product(
-  page: Page,
-  names: { nameEn: string; nameUr: string; slug: string; primaryCategoryId: string },
-  offer: { price: number; stock: number },
-  isReturnable?: boolean,
-) {
-  const { id } = await callApi<Created>(page, 'POST', '/admin/products', names);
-  let current = await callApi<Product>(page, 'POST', `/admin/products/${id}/variants/generate`, {
-    combinations: [{ valueIds: [], ...offer }],
-  });
-  if (isReturnable !== undefined) {
-    current = await callApi<Product>(page, 'PATCH', `/admin/products/${id}`, {
-      version: current.version,
-      isReturnable,
-    });
-  }
-  await callApi(page, 'POST', `/admin/products/${id}/publish`, { version: current.version });
-  return { id, variantId: current.variants[0]!.id };
-}
 
 async function prepareCatalog(browser: Browser) {
   const page = await browser.newPage();
@@ -57,7 +32,7 @@ async function prepareCatalog(browser: Browser) {
   await callApi(page, 'POST', `/admin/categories/${category.id}/publish`, {
     version: category.version,
   });
-  shawl = await product(
+  shawl = await createProduct(
     page,
     {
       nameEn: 'Pashmina shawl',
@@ -67,7 +42,7 @@ async function prepareCatalog(browser: Browser) {
     },
     { price: 200_000, stock: 4 },
   );
-  await product(
+  await createProduct(
     page,
     {
       nameEn: 'Sample brooch',
@@ -92,12 +67,6 @@ const line = (page: Page, name: string) =>
     hasText: name,
   });
 const summary = (page: Page) => page.getByRole('region', { name: 'Order summary' });
-
-async function addToCart(page: Page, slug: string) {
-  await page.goto(`/en/p/${slug}`);
-  await page.getByRole('button', { name: 'Add to cart' }).click();
-  await expect(page.getByText('Added to your cart.')).toBeVisible();
-}
 
 test('makes a coupon in the admin', async ({ page }) => {
   await signInAsSuperAdmin(page);
@@ -205,7 +174,10 @@ test('keeps a guest’s cart, with the API’s prices, stock and coupon', async 
   await expect(line(page, 'Sample brooch')).toContainText('Final sale');
   await expect(line(page, 'Pashmina shawl')).not.toContainText('Final sale');
   await expect(summary(page)).toContainText('Rs 4,500');
-  await expect(summary(page).getByRole('button', { name: 'Checkout' })).toBeDisabled();
+  await expect(summary(page).getByRole('link', { name: 'Checkout' })).toHaveAttribute(
+    'href',
+    '/en/checkout',
+  );
 
   // Several clicks become one change.
   const more = page.getByRole('button', { name: 'One more of Sample brooch' });
@@ -239,12 +211,7 @@ test('keeps a guest’s cart, with the API’s prices, stock and coupon', async 
   await page.reload();
   await expect(line(page, 'Pashmina shawl')).toContainText('Rs 2,000');
   await expect(page.getByRole('link', { name: 'Cart: 1 item' })).toBeVisible();
-  const overflowing = await page.evaluate(() =>
-    [document.documentElement, ...document.querySelectorAll('header, header > div, main')]
-      .filter((element) => element.scrollWidth > element.clientWidth)
-      .map((element) => element.tagName),
-  );
-  expect(overflowing).toEqual([]);
+  await expectNoOverflow(page);
 });
 
 test('moves the guest’s cart into the account on signing in', async ({

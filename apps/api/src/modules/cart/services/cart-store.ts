@@ -18,4 +18,6 @@ export interface CartStore<Id> {
   read(id: Id): Promise<CartContent>;
   changeQuantity(id: Id, variantId: string, change: ChangeQuantity): Promise<void>;
   setCoupon(id: Id, code: string | null): Promise<void>;
+  /** Takes everything out, the coupon too. */
+  clear(id: Id): Promise<void>;
 }

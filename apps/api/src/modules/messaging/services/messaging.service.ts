@@ -36,7 +36,8 @@ export interface CustomerMessage {
   to: string;
   locale: Locale;
   values: MessageValues;
-  customerId?: string;
+  customerId?: string | null;
+  orderId?: string;
 }
 
 const JOB_OPTIONS = { removeOnComplete: true, removeOnFail: { age: 24 * 3600 } } as const;
@@ -79,7 +80,7 @@ export class MessagingService {
     original: { id: string } & NewMessageLog,
     values: MessageValues,
   ): Promise<string | null> {
-    const { id, recipient, templateEvent, locale, customerId } = original;
+    const { id, recipient, templateEvent, locale, customerId, orderId } = original;
     return this.enqueue(
       {
         channel: MessageChannel.WHATSAPP,
@@ -87,6 +88,7 @@ export class MessagingService {
         templateEvent,
         locale,
         customerId,
+        orderId,
         fallbackOfId: id,
       },
       values,

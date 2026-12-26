@@ -2,10 +2,11 @@ import { type Locale } from '../constants/locales';
 import { BUSINESS_TZ } from '../constants/timezone';
 import { intlLocale } from './money';
 
-export type DateStyle = 'date' | 'dateTime' | 'dateTimeSeconds';
+export type DateStyle = 'date' | 'time' | 'dateTime' | 'dateTimeSeconds';
 
 const OPTIONS: Record<DateStyle, Intl.DateTimeFormatOptions> = {
   date: { year: 'numeric', month: 'short', day: 'numeric' },
+  time: { hour: 'numeric', minute: '2-digit' },
   dateTime: { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' },
   dateTimeSeconds: {
     year: 'numeric',

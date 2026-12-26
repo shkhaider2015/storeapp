@@ -18,16 +18,28 @@ var. No endpoint details are invented for providers whose docs we don't have.
 
 ## 1. Payment gateway (Rapid Gateway — placeholder)
 
-### Interface (design-level)
+### Interface
 
-| Operation | Purpose |
+`PaymentProvider` (`apps/api/src/modules/payments/providers/payment-provider.interface.ts`,
+built in Phase 11). Amounts are paisa.
+
+| Member | Purpose |
 |---|---|
-| `createPayment(order, attempt, returnUrls)` | Returns either a `redirectUrl` (hosted page) or client config for embedded fields, plus `providerPaymentId` |
-| `verifyPayment(providerPaymentId)` | Server-to-server status check → `SUCCEEDED / PENDING / FAILED / EXPIRED` with amount and currency |
-| `parseWebhook(headers, rawBody)` | Verify signature, return normalized event `{eventId, providerPaymentId, status, amount}` |
-| `refund(providerPaymentId, amount, reason)` | Full/partial refund, if supported |
-| `getRefundStatus(refundRef)` | If refunds are asynchronous |
+| `createPayment({reference, orderNumber, amount, currency, locale, returnUrl})` | Returns `{providerPaymentId, redirectUrl}` (hosted page). `reference` is our payment id |
+| `verifyPayment(providerPaymentId)` | Server-to-server check → `PENDING / SUCCEEDED / FAILED / CANCELLED / EXPIRED` with amount and currency. The only thing that makes a payment count |
+| `parseWebhook(headers, rawBody)` | `{eventId, providerPaymentId, status}`, or null when the signature is missing or wrong |
+| `refund({providerPaymentId, amount, currency, idempotencyKey})` | Full or partial refund (used from the refunds phase on) |
+| `getRefundStatus(refundId)` | If refunds are asynchronous |
 | `capabilities` | `{ hostedPage, embeddedFields, webhooks, partialRefunds, paymentLinks }` |
+| `configured` | False without credentials: paying online is then not offered |
+
+`PAYMENT_PROVIDER` chooses the implementation:
+
+- `mock` (default in development and tests, refused in production): a pretend gateway kept in
+  Redis. Its page, `/api/v1/mock-gateway/:id`, has the links "Pay", "Decline the card" and
+  "Cancel and go back", and it sends a signed webhook like a real one.
+- `rapid` (default elsewhere): not built until phase L1. It reports itself as not configured,
+  so checkout offers cash on delivery only.
 
 ### Flow (independent of gateway specifics)
 
@@ -45,10 +57,12 @@ sequenceDiagram
   A-->>C: redirect to hosted page
   C->>G: pays (card data only at gateway)
   G-->>A: webhook (signed) → webhook_events dedupe → queue
-  A->>G: verifyPayment (if docs recommend)
+  A->>G: verifyPayment
   A->>A: attempt SUCCEEDED, order PENDING_CONFIRMATION
-  G-->>C: redirect to /store/payments/return
-  C->>W: "Verifying payment…" page polls order status
+  G-->>C: redirect to /{locale}/checkout/return?order=…
+  C->>A: page polls POST /store/orders/:n/payments/verify
+  A->>G: verifyPayment (at most once per 3 s)
+  C->>W: order page once the result is known
 ```
 
 - **Card data never touches our servers**: hosted page or gateway-hosted fields only.
@@ -58,7 +72,9 @@ sequenceDiagram
   duplicate → 200 and stop. Processing is idempotent too (transition guard: already
   SUCCEEDED → no-op).
 - Missed webhooks: job every 5 min verifies attempts PENDING for > 10 min; one final
-  verify before expiry cancels an order.
+  verify before expiry cancels an order. If the gateway doesn't answer, expiry waits up to 15
+  minutes more, then cancels: a payment found later is a
+  [late payment](03-state-machines.md#late-payments).
 
 ### Questions to answer from the Rapid Gateway docs
 1. Hosted payment page, embedded/iframe fields, or both? Which methods: cards, wallets

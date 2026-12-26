@@ -57,6 +57,9 @@ Swagger documents the new endpoints; new reusable components have Storybook stor
 - Catalog helpers live in `test/support/catalog.ts` (`assignAttributes`,
   `createSimpleProduct`, `createImage`, …). They go through the API where that is cheap, so
   the records are valid.
+- The mock gateway has a payment page: follow `payment.redirectUrl` and its links to pay,
+  decline or cancel. Move an order's `reservation_expires_at` into the past with SQL, then call
+  the expiry service or let the worker suite's job run.
 - External services are never called. Sentry tests use a capturing transport.
 
 ## Browser e2e harness (e2e/)
@@ -71,7 +74,8 @@ Swagger documents the new endpoints; new reusable components have Storybook stor
   `E2E_BROWSER_CHANNEL=chrome` to use the installed Google Chrome. CI uses Chromium.
 - No worker runs: after changing the catalog, call `refreshStorefront()` or the storefront
   shows its cached data. `expectAccessible(page)` runs axe (WCAG 2.1 A and AA); use it on
-  every new customer-facing page, in both languages and themes.
+  every new customer-facing page, in both languages and themes. `expectNoOverflow(page)` checks
+  that nothing is wider than the screen; run it at 360 px.
 - Ant Design and Next.js both render `role="alert"` elements (Next's route announcer):
   filter alert locators by text.
 
@@ -80,9 +84,9 @@ Swagger documents the new endpoints; new reusable components have Storybook stor
 - Use the seed scripts plus small factories for test data; no shared mutable fixtures.
 - Playwright signs in as the seeded SUPER_ADMIN (`signInAsSuperAdmin()` in
   `e2e/tests/support.ts`) and creates records a test needs but does not test with
-  `callApi()`. `lastMessage()` reads the newest queued code or link. Per-role staff logins and
-  the other test-only mock endpoints (gateway result, courier events) come with the phases
-  that need them.
+  `callApi()`. `lastMessage()` reads the newest queued code or link. `createProduct()` and `addToCart()`
+  get a shopper ready to check out. Per-role staff logins and the endpoint for courier events
+  come with the phases that need them.
 
 ## UI checks
 

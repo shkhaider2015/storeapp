@@ -152,6 +152,23 @@ export function EmailField() {
   );
 }
 
+/** An email address that may be left out; blank becomes null. */
+export function NullableEmailField(description?: string) {
+  return applyDecorators(
+    ApiPropertyOptional({
+      type: String,
+      format: 'email',
+      nullable: true,
+      maxLength: Limits.EMAIL_MAX,
+      description,
+    }),
+    IsOptional(),
+    Transform((params: { value: unknown }) => lowerTrim(params) || null),
+    IsEmail(),
+    MaxLength(Limits.EMAIL_MAX),
+  );
+}
+
 /** A Pakistani mobile number as people type it; the handler gets it in E.164. */
 export function PkMobileField(options: { optional?: boolean } = {}) {
   return applyDecorators(

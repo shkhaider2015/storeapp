@@ -10,6 +10,7 @@ import { HealthModule } from './modules/health/health.module';
 import { MaintenanceModule } from './modules/maintenance/maintenance.module';
 import { MediaWorkerModule } from './modules/media/media.module';
 import { MessagingWorkerModule } from './modules/messaging/messaging.module';
+import { OrdersWorkerModule } from './modules/orders/orders.module';
 import { CatalogCacheModule } from './modules/storefront/catalog-cache.module';
 import { WebCacheWorkerModule } from './modules/web-cache/web-cache.module';
 
@@ -37,6 +38,7 @@ function bullBoard(): DynamicModule[] {
     MediaWorkerModule,
     CatalogCacheModule,
     WebCacheWorkerModule,
+    OrdersWorkerModule,
     ...bullBoard(),
   ],
 })

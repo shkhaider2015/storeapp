@@ -78,6 +78,11 @@ describe('formatDateTime', () => {
     expect(formatDateTime(instant, 'en')).toMatch(/1 Jan 2027.*12:30/);
   });
 
+  it('shows the time alone', () => {
+    expect(formatDateTime(instant, 'en', 'time')).toMatch(/^12:30\sam$/i);
+    expect(formatDateTime(instant, 'ur', 'time')).toMatch(/12:30/);
+  });
+
   it('uses Urdu month names with Western digits', () => {
     const text = formatDateTime(instant, 'ur', 'date');
     expect(text).toContain('2027');

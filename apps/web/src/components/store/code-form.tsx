@@ -3,27 +3,18 @@
 import { ErrorCode, Limits, OtpRules } from '@storeapp/shared';
 import { useFormik } from 'formik';
 import { useTranslations } from 'next-intl';
-import { type ReactNode, useEffect, useMemo, useState } from 'react';
+import { type ReactNode, useMemo, useState } from 'react';
 import { ClayButton } from '@/components/clay';
 import { useErrorText } from '@/components/common/use-error-text';
 import { retryAfterSeconds } from '@/features/account/retry-after';
 import { codeSchema } from '@/forms/customer';
 import { isApiError } from '@/lib/api/api-error';
+import { useSecondsLeft } from '@/lib/use-seconds-left';
 import { ErrorNotice } from './error-notice';
 import { TextField } from './form-fields';
 import styles from './store-form.module.scss';
 
 const CODE_ERRORS = [ErrorCode.OTP_INVALID, ErrorCode.OTP_ATTEMPTS_EXCEEDED] as const;
-
-/** Whole seconds left until `until` (ms), counting down once a second. */
-function useSecondsLeft(until: number): number {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, []);
-  return Math.max(0, Math.ceil((until - now) / 1000));
-}
 
 /**
  * Enter the code we texted, ask for another one after a minute, or go back to correct the

@@ -43,7 +43,7 @@ in §4 were each answered or accepted with the recommended option.
 
 ## 3. Assumptions I made (marked [ASSUMPTION] in the docs)
 
-All assumptions A1–A23 are ✅ **accepted**.
+All assumptions A1–A23 are ✅ **accepted**. A24 onwards were added while building.
 
 | # | Assumption | Doc |
 |---|---|---|
@@ -73,6 +73,12 @@ All assumptions A1–A23 are ✅ **accepted**.
 | A24 | Free-shipping threshold is compared with the items after the discount; a coupon's minimum with the whole cart before it | 11 §11–12 |
 | A25 | One coupon per order; percentages round down, once per order | 11 §12 |
 | A26 | Cart limits: 10 units of a variant, 50 variants; a guest cart lasts 30 days after its last use | 11 §11 |
+| A27 | A proved phone number is good for 30 minutes, for any number of quotes and orders from that page | 01 §5 |
+| A28 | Risk weights and the review threshold (50): one strong reason, or two or three weak ones, ask for a review. Never an automatic refusal | 11 §3 |
+| A29 | A first order above Rs 15,000 (setting) counts as a risk signal | 11 §3 |
+| A30 | A guest who proves the number of an existing account gets the order put into that account | 11 §1 |
+| A31 | A paid order a customer cancels keeps the payment status PAID until its refund is recorded | 03 §1 |
+| A32 | If the gateway is unreachable, an unpaid order's expiry waits at most 15 more minutes | 11 §2 |
 
 ## 4. Decisions to make
 

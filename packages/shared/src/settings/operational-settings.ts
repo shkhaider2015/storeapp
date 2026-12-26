@@ -17,6 +17,7 @@ export const OPERATIONAL_SETTING_PERMISSIONS = {
   codFee: [COD_RULES],
   codMaxOrderValue: [COD_RULES],
   codAutoCancelHours: [COD_RULES],
+  codReviewOrderValue: [COD_RULES],
   returnWindowDays: [SHIPPING_MANAGE, COD_RULES],
   lowStockDefault: [SHIPPING_MANAGE, COD_RULES],
   stageSlaMinutes: [SHIPPING_MANAGE, COD_RULES],

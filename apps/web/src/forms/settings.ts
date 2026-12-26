@@ -9,6 +9,15 @@ import {
 import * as yup from 'yup';
 import { optionalText, requiredText, rupees, type ValidationT, wholeNumber } from './validation';
 
+/** Rupees above zero, or empty for "off". */
+function optionalAmount(t: ValidationT) {
+  return rupees(t, { optional: true }).test(
+    'positive',
+    t('min', { min: 1 }),
+    (value) => !value || (parseRupeeInput(value) ?? 0) > 0,
+  );
+}
+
 /** Operational settings (`UpdateOperationalSettingsDto`); amounts in rupees. */
 export function operationalSchema(t: ValidationT) {
   const sla = Object.fromEntries(
@@ -29,11 +38,8 @@ export function operationalSchema(t: ValidationT) {
     maxDeliveryAttempts: wholeNumber(t, L.MAX_DELIVERY_ATTEMPTS_MIN, L.MAX_DELIVERY_ATTEMPTS_MAX),
     codEnabled: yup.boolean().required(),
     codFee: rupees(t, { optional: false }),
-    codMaxOrderValue: rupees(t, { optional: true }).test(
-      'positive',
-      t('min', { min: 1 }),
-      (value) => !value || (parseRupeeInput(value) ?? 0) > 0,
-    ),
+    codMaxOrderValue: optionalAmount(t),
+    codReviewOrderValue: optionalAmount(t),
     codAutoCancelHours: wholeNumber(t, 1, L.COD_AUTO_CANCEL_HOURS_MAX),
     returnWindowDays: wholeNumber(t, 0, L.RETURN_WINDOW_DAYS_MAX),
     lowStockDefault: wholeNumber(t, 0, L.LOW_STOCK_MAX),

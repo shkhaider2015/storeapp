@@ -25,6 +25,7 @@ describe('toPublicSettings', () => {
       'stageSlaMinutes',
       'lowStockDefault',
       'codAutoCancelHours',
+      'codReviewOrderValue',
       'onlinePaymentWindowMinutes',
       'checkoutReservationMinutes',
       'updatedBy',

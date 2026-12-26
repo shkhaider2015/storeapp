@@ -13,14 +13,24 @@ module.exports = async function globalSetup() {
   const dataSource = require('../../dist/database/data-source.js').default;
   await dataSource.initialize();
   await dataSource.runMigrations();
-  // Catalog, carts, coupons, customers, messages, staff, roles and link tokens start fresh each run; the seed recreates the defaults.
+  // Orders, catalog, carts, coupons, customers, messages, staff, roles and link tokens start fresh each run; the seed recreates the defaults.
   // The stock ledger refuses DELETE; only the schema owner can lift that, and only here.
   await dataSource.query(`
     ALTER TABLE inventory_movements DISABLE TRIGGER trg_inventory_movements_append_only;
     DELETE FROM inventory_movements;
     ALTER TABLE inventory_movements ENABLE TRIGGER trg_inventory_movements_append_only;
+    ALTER TABLE payment_transactions DISABLE TRIGGER trg_payment_transactions_append_only;
+    DELETE FROM payment_transactions;
+    ALTER TABLE payment_transactions ENABLE TRIGGER trg_payment_transactions_append_only;
+    DELETE FROM payments;
+    DELETE FROM message_logs;
     DELETE FROM carts;
     DELETE FROM coupon_redemptions;
+    DELETE FROM order_discounts;
+    DELETE FROM order_items;
+    DELETE FROM orders;
+    DELETE FROM order_number_counters;
+    DELETE FROM phone_risk_profiles;
     DELETE FROM coupon_categories;
     DELETE FROM coupon_products;
     DELETE FROM coupons;
@@ -38,7 +48,6 @@ module.exports = async function globalSetup() {
     DELETE FROM categories;
     UPDATE store_settings SET logo_image_id = NULL, logo_dark_image_id = NULL, favicon_image_id = NULL;
     DELETE FROM images;
-    DELETE FROM message_logs;
     DELETE FROM message_templates;
     DELETE FROM webhook_events;
     DELETE FROM customer_addresses;

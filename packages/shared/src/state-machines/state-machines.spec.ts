@@ -16,6 +16,7 @@ import {
   imageMachine,
   messageMachine,
   orderMachine,
+  paymentAttemptMachine,
   paymentMachine,
   productMachine,
   STATE_MACHINES,
@@ -102,6 +103,25 @@ describe('order machine rules', () => {
         (t) => t.event,
       ),
     ).toEqual(['CANCEL_BY_CUSTOMER']);
+  });
+});
+
+describe('late payments', () => {
+  it('restore an order only from CANCELLED, never by staff or the customer', () => {
+    const restores = orderMachine.transitions.filter((t) => t.from === OrderStatus.CANCELLED);
+    expect(restores.map((t) => [t.event, t.to])).toEqual([
+      ['LATE_PAYMENT_RESTORED', OrderStatus.PENDING_CONFIRMATION],
+    ]);
+    expect(restores[0]!.actors).not.toContain(ActorType.STAFF);
+    expect(restores[0]!.actors).not.toContain(ActorType.CUSTOMER);
+  });
+
+  it('count on an attempt we had given up', () => {
+    for (const from of ['FAILED', 'EXPIRED', 'CANCELLED'] as const) {
+      expect(findTransition(paymentAttemptMachine, from, 'LATE_CONFIRMATION')?.to).toBe(
+        'SUCCEEDED',
+      );
+    }
   });
 });
 

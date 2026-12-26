@@ -37,7 +37,19 @@
 }
 
 .footer {
+  display: grid;
+  gap: $space-2;
+  justify-items: center;
   padding: $space-5 $space-4;
   color: $color-text-muted;
   text-align: center;
+}
+
+.footerLink {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 32px;
+  color: $color-link;
+
+  @include focus-ring;
 }

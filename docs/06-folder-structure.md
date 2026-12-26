@@ -12,7 +12,7 @@ storeapp/
 ├─ docker/
 │  ├─ docker-compose.yml           postgres, redis, seaweedfs (S3), mailpit (dev)
 │  └─ postgres/init/               roles: app_owner (migrations), app_rw (runtime)
-├─ e2e/                            Playwright (@storeapp/e2e): admin, SSR, later checkout …
+├─ e2e/                            Playwright (@storeapp/e2e): admin, SSR, storefront, checkout …
 ├─ docs/                           Design docs (this folder) + docs/conventions/
 ├─ .github/workflows/              ci.yml, deploy.yml, restore-test.yml
 ├─ CLAUDE.md                       Project rules for Claude Code (links to docs/conventions/)
@@ -38,6 +38,8 @@ packages/shared/src/
 ├─ phone/                          E.164 normalization (libphonenumber-js)
 ├─ dates/                          Karachi business-day helpers (dayjs)
 ├─ catalog/                        attribute, product and storefront rules, web cache tags
+├─ orders/  payments/  risk/       order limits, numbers and customer-facing statuses; payment
+│                                  timings; COD risk signals, weights and score
 ├─ theme/                          ThemeTokens type + JSON schema, default palettes
 ├─ audit/                          redaction key list
 └─ index.ts
@@ -86,15 +88,16 @@ apps/api/
 │  │  ├─ pricing/                  pricing-engine.ts (pure totals and coupon rules), quote()
 │  │  ├─ coupons/                  coupon CRUD, redemptions
 │  │  ├─ shipping/                 zones, fee of a city
-│  │  ├─ checkout/
-│  │  ├─ orders/
-│  │  ├─ payments/
+│  │  ├─ checkout/                 quote, phone proof, placing an order
+│  │  ├─ orders/                   placement, payment results, cancel, expiry, risk score,
+│  │  │                            tracking, order access cookie, payment webhooks; three
+│  │  │                            modules: shared, HTTP (api) and jobs (worker)
+│  │  ├─ payments/                 attempts, gateway calls and their log
 │  │  │  ├─ providers/
 │  │  │  │  ├─ payment-provider.interface.ts
-│  │  │  │  ├─ mock/                     sandbox provider for dev + e2e
+│  │  │  │  ├─ mock/                     pretend gateway for dev + e2e, with a payment page
 │  │  │  │  └─ rapid/                    placeholder until docs arrive
-│  │  │  └─ …
-│  │  ├─ cod/
+│  │  ├─ cod/                      COD rules, phone risk profiles; later settlements
 │  │  ├─ fulfillment/
 │  │  ├─ couriers/
 │  │  │  └─ providers/  courier-provider.interface.ts, mock/, postex/, tcs/
@@ -143,8 +146,10 @@ apps/web/
 │  │  │  │  ├─ p/[slug]/             product page
 │  │  │  │  ├─ search/
 │  │  │  │  ├─ cart/  checkout/  order/[orderNumber]/
+│  │  │  │  ├─ checkout/return/      back from the payment page: waits for the result
 │  │  │  │  ├─ track/[token]/  track/  (lookup)
-│  │  │  │  ├─ account/              profile, addresses (Phase 9); orders, returns
+│  │  │  │  ├─ account/              profile, addresses (Phase 9), orders (Phase 11);
+│  │  │  │  │                        later returns
 │  │  │  │  ├─ (auth)/               login, register, verify-email, forgot-password,
 │  │  │  │  │                        reset-password
 │  │  │  │  └─ pages/[slug]/         content pages
@@ -155,7 +160,7 @@ apps/web/
 │  │  │     └─ (panel)/              signed in: AdminShell (permission-aware menu),
 │  │  │                              change-password, then the sections below
 │  │  │        dashboard/  orders/  fulfillment/{pick,verify,pack,handover}/
-│  │  │        shipments/  returns/  refunds/  cod/  risk/
+│  │  │        shipments/  returns/  refunds/  cod/  phone-risk/
 │  │  │        catalog/{products,categories,attributes}/  inventory/  imports/
 │  │  │        coupons/  shipping/  content/  customers/
 │  │  │        settings/  message-templates/  staff/  roles/  audit-logs/  system/
@@ -226,11 +231,14 @@ e2e/                                workspace package @storeapp/e2e
    │                                refresh, axe checks (light/dark × en/ur)
    ├─ customer-account.spec.ts      Phase 9: sign up and in, resets, addresses, Urdu, axe
    ├─ message-templates.spec.ts     Phase 9: edit and preview
-   ├─ checkout-online.spec.ts       later: OTP + mock gateway: success, failure → retry, COD
-   ├─ checkout-cod.spec.ts          later: OTP flow (mock SMS reads code from test endpoint)
+   ├─ cart.spec.ts                  Phase 10: cart, coupon, merge on sign-in
+   ├─ checkout.spec.ts              Phase 11: code, online success, failure → retry, switch
+   │                                to COD, COD, cancel, tracking, account orders, axe
    ├─ fulfillment.spec.ts           later: confirm → pick → verify → pack → handover
    ├─ redelivery.spec.ts            later: failed delivery → re-attempt; RTO path
    └─ returns.spec.ts               later: request → approve → receive → inspect → refund
 ```
 Mock providers expose test-only endpoints (enabled only when `NODE_ENV=test`) to read the
-last message (`GET /test/messages/last?to=`, Phase 9), simulate gateway results and push courier tracking events.
+last message (`GET /test/messages/last?to=`, Phase 9), and later push courier
+tracking events. Payments need none: the mock gateway has a payment page with buttons for each
+result.

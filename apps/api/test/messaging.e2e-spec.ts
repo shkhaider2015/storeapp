@@ -255,7 +255,7 @@ describe('Customer messages (e2e)', () => {
       const session = await signIn(app, user.email);
       const all = (await session.get('/admin/message-templates').expect(200)).body
         .data as Template[];
-      expect(all).toHaveLength(10);
+      expect(all).toHaveLength(22);
       const pick = (channel: string) =>
         all.find((t) => t.event === 'OTP' && t.channel === channel && t.locale === 'en')!;
       const template = pick('SMS');

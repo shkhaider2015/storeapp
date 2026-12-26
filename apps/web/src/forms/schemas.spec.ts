@@ -73,6 +73,7 @@ describe('operational settings schema', () => {
     codEnabled: true,
     codFee: '50.50',
     codMaxOrderValue: '',
+    codReviewOrderValue: '',
     codAutoCancelHours: 72,
     returnWindowDays: 7,
     lowStockDefault: 5,

@@ -111,6 +111,7 @@ export class AdminSettingsDto {
   @ApiPropertyOptional() codFee?: number;
   @ApiPropertyOptional({ type: Number, nullable: true }) codMaxOrderValue?: number | null;
   @ApiPropertyOptional() codAutoCancelHours?: number;
+  @ApiPropertyOptional({ type: Number, nullable: true }) codReviewOrderValue?: number | null;
   @ApiPropertyOptional() returnWindowDays?: number;
   @ApiPropertyOptional() lowStockDefault?: number;
   @ApiPropertyOptional({ type: 'object', additionalProperties: { type: 'integer' } })
@@ -223,6 +224,18 @@ export class UpdateOperationalSettingsDto extends VersionedPatch {
   @Min(1)
   @Max(L.COD_AUTO_CANCEL_HOURS_MAX)
   codAutoCancelHours?: number;
+
+  @ApiPropertyOptional({
+    type: Number,
+    nullable: true,
+    description: 'Paisa: the first COD order of a phone above this looks risky; null = off',
+  })
+  @IsOptional()
+  @nullable()
+  @IsInt()
+  @Min(1)
+  @Max(MAX_MONEY)
+  codReviewOrderValue?: number | null;
 
   @ApiPropertyOptional()
   @IsOptional()

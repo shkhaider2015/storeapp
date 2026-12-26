@@ -19,6 +19,7 @@ import {
 } from 'typeorm';
 import { uuidv7 } from '../../../core/database/uuid';
 import { Customer } from '../../customers/entities/customer.entity';
+import { Order } from '../../orders/entities/order.entity';
 
 /**
  * Every SMS, WhatsApp message and email we send (docs/02-data-model.md §15). `status`
@@ -40,7 +41,7 @@ import { Customer } from '../../customers/entities/customer.entity';
 @Check('ck_message_logs_locale', `"locale" IN ('en', 'ur')`)
 @Check(
   'ck_message_logs_event',
-  `"template_event" IN ('OTP', 'EMAIL_VERIFY', 'PASSWORD_RESET', 'ACCOUNT_EXISTS', 'STAFF_INVITE', 'STAFF_PASSWORD_RESET')`,
+  `"template_event" IN ('OTP', 'EMAIL_VERIFY', 'PASSWORD_RESET', 'ACCOUNT_EXISTS', 'ORDER_CONFIRMATION', 'ORDER_CANCELLED', 'STAFF_INVITE', 'STAFF_PASSWORD_RESET')`,
 )
 export class MessageLog {
   @PrimaryColumn({ type: 'uuid', primaryKeyConstraintName: 'pk_message_logs' })
@@ -90,9 +91,12 @@ export class MessageLog {
   })
   fallbackOf?: MessageLog | null;
 
-  /** Gets its foreign key with the orders table (Phase 11). */
   @Column({ name: 'order_id', type: 'uuid', nullable: true })
   orderId!: string | null;
+
+  @ManyToOne(() => Order, { onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'order_id', foreignKeyConstraintName: 'fk_message_logs_order' })
+  order?: Order | null;
 
   @Column({ name: 'customer_id', type: 'uuid', nullable: true })
   customerId!: string | null;

@@ -107,6 +107,14 @@ events/           domain event classes
 - Totals, discounts and fees come only from `PricingService.quote()`; the rules are pure
   functions in `pricing-engine.ts`. A new rule gets a row in the tables of its spec.
 - Stock changes only through `InventoryService` (conditional update + movement row).
+- **Lock order** for everything that touches an order, so that two operations can't block each
+  other: order row → its payments → coupon → variants by id → products → order number counter →
+  phone risk profile. Lock the order first (`FOR UPDATE`) and read its state after that.
+- Never call a payment gateway or another external system inside a transaction: ask first,
+  then open the transaction, lock, and check again whether the answer still fits.
+- An order is moved, paid and cancelled only through the services in `modules/orders/services`
+  (`OrderStatusService`, `OrderPaymentsService`, `OrderCancellationService`). They keep stock,
+  coupon, payments and counters in step.
 
 ## Auditing
 
@@ -128,8 +136,7 @@ events/           domain event classes
 
 ## Queues and jobs
 
-- One queue per concern (messaging, email, images, courier-tracking, courier-city-sync,
-  payment-check, reservation-expiry, revalidate, reports).
+- One queue per concern; the list is in docs/05 ("Background queues").
 - Jobs are idempotent (safe to run twice) and carry IDs, not full payloads.
 - Retries with exponential backoff; failed jobs alert through Sentry.
 - Repeatable jobs set `tz: 'Asia/Karachi'`.

@@ -8,21 +8,30 @@ defaults are marked **[ASSUMPTION]** and repeated in [09](09-risks-and-decisions
 1. Cart page → checkout page (SSR shell). Customer enters contact, address (city from our
    `cities` list), payment method, optional coupon.
 2. `POST /store/checkout/quote` (no side effects) returns server-calculated lines,
-   discount, shipping fee, COD fee, total, and warnings (out of stock, coupon invalid,
-   no courier serves this city, COD not allowed: over max value / phone blocked).
+   discount, shipping fee, COD fee, total, and problems (out of stock, coupon invalid,
+   COD not allowed: over max value / phone blocked; later: no courier serves this city).
    Called on every relevant change; the UI only displays these numbers.
 3. **Phone OTP for every order, ONLINE and COD** (decided): `POST /store/checkout/otp` →
    SMS (WhatsApp fallback) → customer enters code → `POST /store/checkout/otp/verify`
    returns a short-lived `phoneVerificationToken` bound to the phone. Skipped when the
    logged-in customer's verified phone equals the order phone. Placing an order without a
-   valid token for the order phone is rejected by the API.
+   valid token for the order phone is rejected by the API. A guest who proves the number of
+   an existing account gets the order put into that account **[ASSUMPTION]**.
 4. `POST /store/checkout/orders` with `Idempotency-Key`. In **one transaction** the server:
-   recalculates everything (never trusts client prices/discounts), validates coupon,
-   serviceability and COD rules, allocates the order number, inserts order + items
+   recalculates everything (never trusts client prices/discounts; if the total is not the one
+   the customer saw, 409 `TOTAL_CHANGED` and nothing is placed), validates coupon and COD rules, allocates the order number, inserts order + items
    (bilingual snapshots), decrements stock with conditional updates (`SALE` movements),
    records the coupon redemption, computes risk signals.
-   After commit: Redis reservation key + delayed expiry job; cart cleared.
-5. ONLINE → response contains the gateway redirect (hosted page). COD → order page.
+   The cart is emptied. After commit: Redis reservation key + delayed expiry job.
+5. ONLINE → response contains the gateway redirect (hosted page). COD → order page. If the
+   gateway gives no payment page, the order stands and its page offers a retry or COD.
+6. Back from the gateway, `/checkout/return` asks our API to verify, every few seconds for half
+   a minute, and then opens the order page whatever the result. The page never believes the
+   address it was opened with.
+
+The order page (`/order/<number>`) opens for the signed-in owner or the browser that placed the
+order. The confirmation message links to the tracking page, which works anywhere but shows
+masked data only.
 
 Totals: `subtotal − discount + shipping_fee + cod_fee (+ tax_total, 0 now) = total`.
 Rounding: percentage discounts round down to whole minor units; allocation across lines
@@ -34,8 +43,8 @@ uses largest-remainder so line discounts sum exactly to the order discount.
 |---|---|
 | When | At **place order** (step 4). Carts never reserve stock **[ASSUMPTION]** — reserving at cart level lets idle carts lock inventory. |
 | Source of truth | PostgreSQL `product_variants.stock`, changed only via conditional update + movement. Overselling is impossible because the update fails when stock would go negative. |
-| Redis | `resv:order:{orderId}` with TTL = payment window; holds `{variantId: qty}` and expiry. Used for fast checks and the order page countdown. |
-| Expiry | BullMQ delayed job at `reservation_expires_at` + sweeper every 5 min over PG (`status = PENDING_PAYMENT AND reservation_expires_at < now()`) as a safety net (Redis key expiry events are not reliable). Before cancelling, the job calls the gateway verify API once, so a just-paid order is not cancelled. |
+| Redis | `resv:order:{orderId}` with TTL = payment window; holds `{variantId: qty}` and expiry. Informative only: the countdown and every decision use `reservation_expires_at`. |
+| Expiry | BullMQ delayed job at `reservation_expires_at` + sweeper every 5 min over PG (`status = PENDING_PAYMENT AND reservation_expires_at < now()`) as a safety net (Redis key expiry events are not reliable). Before cancelling, the job calls the gateway verify API once, so a just-paid order is not cancelled. If the gateway doesn't answer, it waits up to 15 minutes more. |
 | Release | Cancellation/expiry → `CANCELLATION_RELEASE` movements in the same transaction as the status change. |
 | Proposed timers | **Online payment window: 30 min** from placing the order (gateway sessions are typically 15–30 min; leaves time for one retry or a switch to COD). **COD unconfirmed auto-cancel: 72 h** (ADMIN usually confirms within a working day; protects stock from orders nobody confirms). Both in settings. |
 | Retry / switch | While `reservation_expires_at` is in the future the order page offers "Retry payment" (new attempt, previous PENDING attempt cancelled) and "Pay with COD instead" (no second OTP: the phone was verified at checkout; COD rules re-checked, COD fee added, total recalculated). A retry does **not** extend the window **[ASSUMPTION]**. |
@@ -45,20 +54,25 @@ uses largest-remainder so line discounts sum exactly to the order discount.
 - OTP required for all orders (see checkout step 3). OTP: 6 digits, 5 min TTL, max 5 verify attempts,
   stored hashed in Redis. Request limits: 1 per 60 s, 5 per hour per phone, 20 per hour
   per IP (shared constants).
-- `phone_risk_profiles` updated from order events (delivered, refused, RTO, cancelled).
+- `phone_risk_profiles` updated from order events (placed and cancelled since Phase 11;
+  delivered, refused and RTO with shipments).
 - ADMIN can set a phone to **BLOCKED** (COD hidden at checkout; ONLINE still allowed) or
   **FLAGGED** (order placed with `requires_manual_review = true`).
-- **Additional risk signals proposed** (each adds to `risk_score`; above a threshold the
-  order is flagged, never auto-rejected):
-  - Refusal/RTO ratio for the phone ≥ 30 % with ≥ 2 COD orders.
-  - First order from a new phone **and** total above a configurable value.
-  - ≥ 3 orders from the same phone or IP within 24 h.
-  - Several different names/addresses used with one phone in 30 days.
-  - Very short or low-quality address (few characters, no house/street number).
-  - Ship city where COD refusals are high (city-level stats from our own data).
-  - Disposable email domain.
-  - Phone OTP verified, but the customer could not be reached on the confirmation call
-    (ADMIN marks "unreachable"; counts toward the profile).
+  The page `/admin/phone-risk` finds a number, shows its history and sets the status with a
+  reason. Checkout tells a customer about a block only after the number was proved.
+- **Risk signals** (each adds its weight to `risk_score`; a COD order from score 50 on needs a
+  manual review, never an automatic refusal). Weights and limits are in
+  `packages/shared/src/risk/risk.ts`:
+  - Phone flagged or blocked by staff (100).
+  - Refusal/RTO ratio for the phone ≥ 30 % with ≥ 2 finished COD orders (50).
+  - First order from a new phone **and** total above the setting `cod_review_order_value` (30).
+  - ≥ 3 orders within 24 h from the same phone (40) or IP (20: mobile networks share them).
+  - ≥ 3 different names or addresses used with one phone in 30 days (25).
+  - Very short address or one without any number (20).
+  - Ship city where ≥ 30 % of at least 20 finished COD orders in 90 days were refused (20).
+  - Disposable email domain (20).
+  - With Phase 12: phone OTP verified, but the customer could not be reached on the
+    confirmation call (ADMIN marks "unreachable"; counts toward the profile).
   - Later: device fingerprint, courier-shared blacklist if a courier offers one.
 
 ## 4. Order confirmation (ADMIN)
@@ -260,8 +274,8 @@ choose "keep discount" (requires note) or "remove". Manual discounts need
   phase **[ASSUMPTION]**.
 - **Guest orders**: when a customer verifies a phone (or email), guest orders with the same
   `contact_phone_e164` (or `contact_email`) and `customer_id IS NULL` are attached
-  automatically and shown in their history (ownership is proven by verification). Phase 9
-  publishes `CustomerIdentifierVerifiedEvent`; the linking comes with orders in Phase 11.
+  automatically and shown in their history (ownership is proven by verification), when
+  `CustomerIdentifierVerifiedEvent` is published.
 - **Account deletion**: refused while orders are active or returns/refunds open.
   Otherwise: customer row anonymized (name → "Deleted customer", email/phone/password
   cleared, addresses deleted), orders keep financial data but contact/shipping fields are
@@ -290,8 +304,8 @@ choose "keep discount" (requires note) or "remove". Manual discounts need
   The web app refreshes the session and retries; once the session is over, as a guest.
 
 ### Totals
-`PricingService.quote()` is the only place that works out totals: for the cart now, for the
-checkout quote, order placement and order edits later. In this order:
+`PricingService.quote()` is the only place that works out totals: for the cart, the checkout
+quote, order placement and the switch to COD; for order edits later. In this order:
 
 1. Items: unit price × quantity.
 2. Discount of the coupon (§12), shared out over the covered lines in proportion to their
@@ -327,6 +341,6 @@ An order takes one coupon. Codes are stored in upper case and read in any case.
   works again once the reason is gone.
 - Codes can be guessed, so applying one has the stricter rate limit of sign-in.
 - The code and type cannot change after creation. Deleting is soft and frees the code.
-- Applying a coupon to a cart reserves nothing. Redeeming it (a conditional update of
-  `times_used` and a `coupon_redemptions` row, in the order's transaction) and giving it back
-  (§8) are part of Phase 11.
+- Applying a coupon to a cart reserves nothing. It is redeemed with the order (a conditional
+  update of `times_used` and a `coupon_redemptions` row, in the order's transaction) and given
+  back when the order is cancelled (§8).

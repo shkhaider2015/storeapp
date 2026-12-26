@@ -34,6 +34,10 @@ export interface InventoryItemView {
   product: { id: string; nameEn: string; nameUr: string | null; status: ProductStatus };
   values: InventoryValueView[];
   stock: number;
+  /** Sold, but still on the shelf: of orders the courier does not have yet. */
+  committed: number;
+  /** What a count of the shelf should find: stock + committed. */
+  onHand: number;
   /** The level that applies: the variant's own, or the store's default. */
   lowStockThreshold: number;
   level: StockLevel;
@@ -59,6 +63,8 @@ interface ItemRow {
   barcode: string | null;
   variant_status: VariantStatus;
   stock: number;
+  committed: number;
+  on_hand: number;
   threshold: number;
   product_id: string;
   name_en: string;
@@ -151,6 +157,7 @@ export class InventoryQueryService {
 function itemSql(condition: string): string {
   return `
     SELECT v.id AS variant_id, v.sku, v.barcode, v.status AS variant_status, v.stock,
+           held.committed, held.on_hand,
            ${THRESHOLD} AS threshold, p.id AS product_id, p.name_en, p.name_ur,
            p.status AS product_status,
            COALESCE((
@@ -163,7 +170,9 @@ function itemSql(condition: string): string {
                LEFT JOIN product_variant_axes x
                       ON x.product_id = v.product_id AND x.attribute_id = vv.attribute_id
               WHERE vv.variant_id = v.id), '[]') AS values
-    ${FROM} WHERE ${condition}`;
+    ${FROM}
+    JOIN v_variant_stock held ON held.variant_id = v.id
+   WHERE ${condition}`;
 }
 
 function toItem(row: ItemRow): InventoryItemView {
@@ -180,6 +189,8 @@ function toItem(row: ItemRow): InventoryItemView {
     },
     values: row.values,
     stock: row.stock,
+    committed: row.committed,
+    onHand: row.on_hand,
     lowStockThreshold: row.threshold,
     level: stockLevel(row.stock, row.threshold, row.threshold),
   };

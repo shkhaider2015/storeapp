@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { type ReactNode, useEffect } from 'react';
 import { ClayButton } from '@/components/clay';
 import { useCustomerLogoutMutation, useCustomerProfileQuery } from '@/features/account/account-api';
+import { ACCOUNT_ORDERS_PATH } from '@/features/storefront/store-paths';
 import { Link, usePathname } from '@/i18n/navigation';
 import { isApiError } from '@/lib/api/api-error';
 import { clearCustomerSessionHint, customerLoginPath } from '@/lib/customer-paths';
@@ -15,6 +16,7 @@ import { ErrorNotice } from './error-notice';
 
 const PAGES = [
   { key: 'profile', href: '/account' },
+  { key: 'orders', href: ACCOUNT_ORDERS_PATH },
   { key: 'addresses', href: '/account/addresses' },
 ] as const;
 
@@ -39,6 +41,9 @@ export function AccountShell({ children }: { children: ReactNode }) {
     if (signedOut) leaveTo(customerLoginPath(locale, fullPath));
   }, [signedOut, fullPath, locale]);
 
+  /** Also for the pages below it; every account page is below the profile's. */
+  const isCurrent = (href: string) =>
+    path === href || (href !== '/account' && path.startsWith(`${href}/`));
   const signOut = async () => {
     await logout()
       .unwrap()
@@ -66,7 +71,7 @@ export function AccountShell({ children }: { children: ReactNode }) {
             key={key}
             href={href}
             className={styles.item}
-            aria-current={path === href ? 'page' : undefined}
+            aria-current={isCurrent(href) ? 'page' : undefined}
           >
             {t(key)}
           </Link>

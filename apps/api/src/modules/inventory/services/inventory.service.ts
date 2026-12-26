@@ -97,6 +97,15 @@ export class InventoryService {
     return stocks;
   }
 
+  /** Holds the variants, by id, until the transaction ends. Returns the stock of each. */
+  async lock(manager: EntityManager, variantIds: readonly string[]): Promise<Map<string, number>> {
+    const rows = (await manager.query(
+      `SELECT id, stock FROM product_variants WHERE id = ANY($1::uuid[]) ORDER BY id FOR UPDATE`,
+      [variantIds],
+    )) as { id: string; stock: number }[];
+    return new Map(rows.map((row) => [row.id, row.stock]));
+  }
+
   /** A correction or write-off posted by staff. Returns the new stock. */
   adjust(input: AdjustStockInput, actor: Actor): Promise<number> {
     const { variantId, delta, type, reason } = input;

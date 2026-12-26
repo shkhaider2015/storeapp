@@ -85,6 +85,7 @@ erDiagram
 | cod_enabled | bool | |
 | cod_fee | bigint | 0 = none |
 | cod_max_order_value | bigint NULL | |
+| cod_review_order_value | bigint NULL | A first order above it adds a risk signal ([11 §3](11-workflows.md#3-cod-fraud-control)); NULL = off, seeded Rs 15,000 |
 | cod_auto_cancel_hours | int | Unconfirmed COD orders auto-cancel, default 72 **[ASSUMPTION]** |
 | return_window_days | int | default 7 **[ASSUMPTION]** |
 | max_delivery_attempts | int | default 3 |
@@ -93,7 +94,7 @@ erDiagram
 | **SUPER_ADMIN-only** | | |
 | order_number_prefix | text | `ORD` |
 | online_payment_window_minutes | int | default 30 |
-| checkout_reservation_minutes | int | default 15 |
+| checkout_reservation_minutes | int | default 15. Not used: stock is reserved at order placement, for `online_payment_window_minutes` |
 | ga4_measurement_id, meta_pixel_id | text NULL | Empty = disabled |
 | version, updated_by, updated_at | | |
 
@@ -112,9 +113,9 @@ require the expected `version` and return contrast warnings. The storefront read
 `GET /api/v1/store/settings` (public fields only).
 
 ### `message_templates`
-`id`, `event` (built: `OTP`, `EMAIL_VERIFY`, `PASSWORD_RESET`, `ACCOUNT_EXISTS`; later phases
-add `ORDER_CONFIRMED`, `HANDED_TO_COURIER`, `OUT_FOR_DELIVERY`,
-`DELIVERED`, `DELIVERY_FAILED`, `ORDER_CANCELLED`, `RETURN_APPROVED`, `RETURN_REJECTED`,
+`id`, `event` (built: `OTP`, `EMAIL_VERIFY`, `PASSWORD_RESET`, `ACCOUNT_EXISTS`,
+`ORDER_CONFIRMATION`, `ORDER_CANCELLED`; later phases add `HANDED_TO_COURIER`, `OUT_FOR_DELIVERY`,
+`DELIVERED`, `DELIVERY_FAILED`, `RETURN_APPROVED`, `RETURN_REJECTED`,
 `REFUND_PROCESSED`, …), `channel` (`SMS`|`WHATSAPP`|`EMAIL`),
 `locale` (`en`|`ur`), `subject` (email), `body` (Handlebars-style placeholders from a
 whitelist per event, `MESSAGE_EVENTS` in `packages/shared`), `provider_template_ref` (id of
@@ -351,12 +352,14 @@ Index `(variant_id, id)` (also the cursor of the history list), `(reference_type
   `DAMAGED_WRITE_OFF` with a negative quantity, always with a reason. Stock is at most
   1,000,000 per variant.
 - The ledger check is the `inventory-ledger` maintenance job at 04:00 Asia/Karachi.
-- `committed`, the on-shelf quantity and `v_variant_stock` come with orders (Phase 11).
+- Since Phase 11 the inventory list also shows `committed` and `onHand` from the view
+  `v_variant_stock` (`variant_id`, `stock`, `committed`, `on_hand`).
 
 **Why "stock" is sellable stock**: an order decrements stock when it is placed (`SALE`),
 which *is* the reservation; Redis holds the reservation's expiry. Physical on-shelf
 quantity for staff = `stock + committed`, where committed = quantities in orders not yet
-handed to the courier (computed view `v_variant_stock`). Details in
+handed to the courier (`COMMITTED_ORDER_STATUSES` in `packages/shared`; computed view
+`v_variant_stock`). Details in
 [11-workflows.md §2](11-workflows.md#2-stock-reservation).
 
 ---
@@ -480,70 +483,76 @@ Rules, limits and the merge on sign-in: [11 §11](11-workflows.md#11-cart-and-to
 
 ## 9. Orders
 
+**Built in Phase 11**: the four tables below. They hold only the columns used so far; those
+marked *later* come with the phase that needs them. The app role cannot delete rows from
+orders, their lines and discounts, or payments.
+
 ### `orders`
 | Column | Notes |
 |---|---|
 | id uuid | Internal |
 | order_number | unique, `ORD-2026-000123` |
 | tracking_token | unique, 32 random bytes base64url (≈43 chars) |
-| kind | `STANDARD`, `REPLACEMENT` (exchange or reship created from a return) |
-| parent_order_id, source_return_id | for REPLACEMENT |
+| kind | *later (returns)*: `STANDARD`, `REPLACEMENT` (exchange or reship created from a return) |
+| parent_order_id, source_return_id | *later (returns)*: for REPLACEMENT |
 | customer_id NULL | NULL for guests until linked |
 | locale | language at checkout (messages + invoice) |
 | payment_method | `ONLINE`, `COD` |
 | status | order state machine |
 | payment_status | aggregate payment state |
-| held_from_status | when `status = ON_HOLD` |
+| held_from_status | *later (Phase 12)*: when `status = ON_HOLD` |
 | contact_name, contact_phone_e164, contact_email | |
-| ship_full_name, ship_phone_e164, ship_city_id, ship_city_name, ship_area, ship_address_line1, ship_address_line2, ship_landmark, ship_postal_code | snapshot |
+| ship_full_name, ship_phone_e164, ship_city_id, ship_city_name_en / _ur, ship_area, ship_address_line1, ship_address_line2, ship_landmark, ship_postal_code | snapshot; both city names, so a renamed city doesn't change old orders |
 | currency | |
 | subtotal, discount_total, shipping_fee, cod_fee, tax_total (0 for now), total | bigint |
 | paid_total, refunded_total | bigint |
 | coupon_id, coupon_code | snapshot |
-| selected_courier_id | chosen at confirmation |
-| reservation_expires_at | online payment window / checkout reservation |
-| requires_manual_review | COD risk flag |
-| risk_score, risk_signals jsonb | |
-| delivery_attempt_count | |
-| customer_note, internal_note | |
-| confirmed_at, confirmed_by | |
+| selected_courier_id | *later (Phase 12)*: chosen at confirmation |
+| reservation_expires_at | end of the online payment window; required while `PENDING_PAYMENT` (CHECK) |
+| requires_manual_review | COD risk flag, or a payment that came late |
+| risk_score, risk_signals jsonb | list of `RiskSignal` codes |
+| delivery_attempt_count | *later (shipments)* |
+| customer_note | |
+| internal_note; confirmed_at, confirmed_by | *later (Phase 12)* |
 | cancelled_at, cancelled_by_type, cancelled_by, cancel_reason_code, cancel_note | |
-| delivered_at | starts the return window |
+| delivered_at | *later (shipments)*: starts the return window |
 | placed_ip, placed_user_agent | for risk |
-| ga_client_id, fbp, fbc | for server-side analytics dedupe (optional) |
-| purchase_event_sent_at | dedupe purchase tracking |
+| ga_client_id, fbp, fbc | *later (analytics)*: for server-side analytics dedupe (optional) |
+| purchase_event_sent_at | *later (analytics)*: dedupe purchase tracking |
 | version, created_at, updated_at | |
 
-Indexes: `(status, created_at)`, `(payment_status)`, `(customer_id, created_at DESC)`,
-`(contact_phone_e164)`, `(ship_city_id)`, partial `(reservation_expires_at) WHERE status = 'PENDING_PAYMENT'`.
+CHECKs: `total = subtotal − discount_total + shipping_fee + cod_fee + tax_total`, no negative
+amounts, `coupon_id` and `coupon_code` together or not at all.
+Indexes: `(status, created_at)`, `(payment_status)`, `(customer_id, created_at)`,
+`(contact_phone_e164, created_at)`, `(contact_email)`, `(placed_ip, created_at)`,
+`(created_at)`, `(ship_city_id)`, `(coupon_id)`, partial `(reservation_expires_at) WHERE status = 'PENDING_PAYMENT'`.
 
 ### `order_number_counters`
-`year` (int PK), `last_value`. Next number via
-`UPDATE … SET last_value = last_value + 1 WHERE year = $1 RETURNING last_value` inside the
-order transaction (gap-free per year, resets each Karachi calendar year). Format from
+`year` (int PK), `last_value`. The next number comes from an upsert that adds 1 and returns
+the value, inside the order transaction (gap-free per year, resets each Karachi calendar year). Format from
 settings.
 
 ### `order_items`
 | Column | Notes |
 |---|---|
-| id, order_id | |
+| id, order_id, position | unique `(order_id, position)` |
 | product_id, variant_id | FKs kept for linking, but display uses snapshot |
-| sku | snapshot |
+| sku, product_slug | snapshot |
 | product_name_en / _ur | snapshot |
-| variant_label_en / _ur | e.g. "M / Navy" / "میڈیم / نیوی" |
-| variant_attributes | jsonb `[{code, name_en, name_ur, value_code, label_en, label_ur, hex}]` |
-| image_thumb_url | snapshot URL (renditions are immutable) |
+| variant_options | jsonb snapshot, one entry per axis with the attribute and value names in both languages; labels such as "M / Navy" are made from it |
+| image_id | FK. The picture on an order is kept when it is removed from the product |
+| is_returnable | snapshot |
 | unit_price, compare_at_price | at purchase |
 | quantity | current quantity (after edits) |
 | line_subtotal | unit_price × quantity |
 | discount_amount | allocated share of order discount (needed for partial refunds) |
 | line_total | |
-| quantity_cancelled, quantity_returned, quantity_refunded | |
+| quantity_cancelled, quantity_returned, quantity_refunded | *later (Phase 12, returns)* |
 | tax_amount | 0 for now (room for GST) |
 
 ### `order_discounts`
 `id`, `order_id`, `source` (`COUPON`, `MANUAL_ADMIN`), `coupon_id`, `code`, `type`,
-`amount`, `created_by`. Per-item allocation lives on `order_items.discount_amount`.
+`amount`, `created_at` (`created_by` with Phase 12). Per-item allocation lives on `order_items.discount_amount`.
 
 ### `order_edits`
 `id`, `order_id`, `edited_by`, `reason`, `changes` jsonb (before/after per field and
@@ -573,36 +582,38 @@ in Phase 1).
 ## 10. Payments
 
 ### `payments`
-One row per payment attempt (online) or one per order (COD).
+One row per **online** payment attempt (Phase 11). What a COD order owes is on the order
+(`payment_status`, `total`); the columns marked COD come with the settlements phase.
 
 | Column | Notes |
 |---|---|
 | id, order_id | |
-| method | `ONLINE`, `COD` |
-| provider | `MOCK`, `RAPID`, … (NULL for COD) |
+| provider | `MOCK`, `RAPID`, … |
 | status | see payment attempt machine |
 | amount, currency | |
 | provider_payment_id | gateway's reference |
 | redirect_url | hosted page URL, short-lived |
-| attempt_no | |
-| initiated_at, completed_at, expires_at | |
-| failure_code, failure_message | |
-| cod_collected_at, cod_settled_at, courier_settlement_id | COD only |
+| attempt_no | unique per order |
+| initiated_at, completed_at | The window's end is the order's `reservation_expires_at` |
+| failure_code, failure_message | `NEEDS_REFUND` = money arrived that must go back ([03 §2](03-state-machines.md#2-order-payment-status-orderspayment_status)) |
+| cod_collected_at, cod_settled_at, courier_settlement_id | *later*: COD only |
 
-Unique partial: one `SUCCEEDED` online payment per order.
+Unique: `(provider, provider_payment_id)`; partial, one `SUCCEEDED` attempt per order.
 
 ### `payment_transactions` (append-only gateway log)
 `id`, `payment_id`, `order_id`, `provider`, `operation` (`INITIATE`, `VERIFY`, `WEBHOOK`,
-`CALLBACK`, `REFUND`, `REFUND_STATUS`), `direction` (`OUTBOUND`/`INBOUND`), `http_status`,
+`REFUND`, `REFUND_STATUS`), `direction` (`OUTBOUND`/`INBOUND`), `http_status`,
 `request` jsonb (redacted), `response` jsonb (redacted), `provider_event_id`,
-`signature_valid`, `idempotency_key`, `duration_ms`, `error`, `created_at`.
-Index `(order_id, created_at)`, `(provider, provider_event_id)`.
+`duration_ms`, `error`, `created_at`. The browser's return is not logged: it proves nothing.
+Index `(order_id, created_at)`, `(payment_id)`, `(provider, provider_event_id)`.
+UPDATE, DELETE and TRUNCATE are revoked and blocked by the trigger.
 
 ### `webhook_events`
 `id`, `source` (`PAYMENT:RAPID`, `COURIER:POSTEX`, `TWILIO`, …), `event_id`,
 `received_at`, `processed_at`, `status` (`RECEIVED`, `PROCESSED`, `IGNORED`, `FAILED`),
 `payload_hash`, `error`. **Unique `(source, event_id)`** — insert-first idempotency.
-Created in Phase 9 for Twilio's delivery reports.
+Created in Phase 9 for Twilio's delivery reports. A payment event stays `RECEIVED` until its
+job has asked the gateway, and is `FAILED` when the job gives up.
 
 ### `refunds`
 | Column | Notes |
@@ -755,17 +766,19 @@ Scope tables. Category scope includes descendants. How every rule works:
 `id`, `coupon_id`, `order_id` (unique), `customer_id` NULL, `phone_e164` (per-customer
 limit also counts guest orders by phone), `discount_amount`, `status` (`ACTIVE`,
 `REVERSED`), `created_at`, `reversed_at`.
-Per-customer limit counts `ACTIVE` redemptions by customer_id **or** phone. `order_id` gets its
-foreign key with the `orders` table (Phase 11), which also writes the first rows.
+Per-customer limit counts `ACTIVE` redemptions by customer_id **or** phone. Written with the
+order since Phase 11 (`order_id` is a foreign key).
 
 ---
 
 ## 15. Risk, messaging, imports
 
 ### `phone_risk_profiles`
-`phone_e164` PK, `cod_orders`, `delivered`, `refused`, `returned_rto`, `cancelled`,
+`id` (uuid, so that audit entries don't carry the number), `phone_e164` (unique), `cod_orders`, `delivered`, `refused`, `returned_rto`, `cancelled`,
 `last_refused_at`, `status` (`NORMAL`, `FLAGGED`, `BLOCKED`), `status_reason`,
-`status_set_by`, `status_set_at`, `updated_at`. Counters updated by order events.
+`status_set_by`, `status_set_at`, timestamps. A row appears with the first COD order or when
+staff set a status. `cod_orders` and `cancelled` are counted since Phase 11, `delivered`,
+`refused` and `returned_rto` once shipments exist.
 
 ### `message_logs`
 `id`, `channel` (`SMS`, `WHATSAPP`, `EMAIL`), `recipient` (E.164 or email),

@@ -105,6 +105,10 @@ export class GuestCartsStore implements CartStore<string> {
     return { lines: decode(Object.fromEntries(pairs)), couponCode: coupon };
   }
 
+  async clear(id: string): Promise<void> {
+    await this.take(id);
+  }
+
   /** Puts a taken cart back when merging it failed. */
   async restore(id: string, { lines, couponCode }: CartContent): Promise<void> {
     for (const { variantId, quantity } of lines) {

@@ -132,6 +132,12 @@ export class CartService {
     return this.reload(cart, owner);
   }
 
+  /** What is about to be ordered. Call `clear` once it is. */
+  async checkout(owner: CartOwner): Promise<CartContent & { clear: () => Promise<void> }> {
+    const { store, id, content } = await this.open(owner);
+    return { ...content, clear: () => store.clear(id) };
+  }
+
   private async open({ customerId, guestCartId }: CartOwner): Promise<OpenCart> {
     const known = this.guests.isId(guestCartId) ? guestCartId : null;
     if (customerId) {

@@ -15,8 +15,8 @@ const paymentTransitions: Transition<PaymentStatus>[] = [
   { from: P.UNPAID, to: P.EXPIRED, event: 'PAYMENT_EXPIRED', actors: [JOB] },
   { from: P.FAILED, to: P.EXPIRED, event: 'PAYMENT_EXPIRED', actors: [JOB] },
   // Late payment after expiry/cancellation: restored or auto-refunded (docs/03 §2)
-  { from: P.EXPIRED, to: P.PAID, event: 'LATE_PAYMENT_SUCCEEDED', actors: [WEBHOOK, JOB] },
-  { from: P.VOIDED, to: P.PAID, event: 'LATE_PAYMENT_SUCCEEDED', actors: [WEBHOOK, JOB] },
+  { from: P.EXPIRED, to: P.PAID, event: 'LATE_PAYMENT_SUCCEEDED', actors: GATEWAY },
+  { from: P.VOIDED, to: P.PAID, event: 'LATE_PAYMENT_SUCCEEDED', actors: GATEWAY },
   { from: P.UNPAID, to: P.COD_PENDING, event: 'SWITCH_TO_COD', actors: [CUSTOMER] },
   { from: P.FAILED, to: P.COD_PENDING, event: 'SWITCH_TO_COD', actors: [CUSTOMER] },
   { from: P.UNPAID, to: P.VOIDED, event: 'ORDER_CANCELLED', actors: ANYONE_CANCELLING },
@@ -74,15 +74,33 @@ export const paymentAttemptMachine = defineStateMachine<PaymentAttemptStatus>({
   name: 'payment-attempt',
   statuses: Object.values(PaymentAttemptStatus),
   initial: [A.CREATED],
-  terminal: [A.SUCCEEDED, A.CANCELLED],
+  terminal: [A.SUCCEEDED],
   transitions: [
     { from: A.CREATED, to: A.PENDING, event: 'REDIRECTED', actors: [SYSTEM] },
     { from: A.CREATED, to: A.FAILED, event: 'SESSION_FAILED', actors: [SYSTEM] },
     { from: A.PENDING, to: A.SUCCEEDED, event: 'SUCCEEDED', actors: GATEWAY },
     { from: A.PENDING, to: A.FAILED, event: 'FAILED', actors: GATEWAY },
-    { from: A.PENDING, to: A.CANCELLED, event: 'CANCELLED', actors: [CUSTOMER, SYSTEM, WEBHOOK] },
-    { from: A.PENDING, to: A.EXPIRED, event: 'EXPIRED', actors: [JOB] },
-    { from: A.FAILED, to: A.SUCCEEDED, event: 'LATE_CONFIRMATION', actors: [WEBHOOK, JOB] },
-    { from: A.EXPIRED, to: A.SUCCEEDED, event: 'LATE_CONFIRMATION', actors: [WEBHOOK, JOB] },
+    // CREATED: the server stopped before it had the gateway's answer.
+    ...([A.CREATED, A.PENDING] as const).flatMap(
+      (from) =>
+        [
+          {
+            from,
+            to: A.CANCELLED,
+            event: 'CANCELLED',
+            actors: [STAFF, CUSTOMER, SYSTEM, WEBHOOK, JOB],
+          },
+          { from, to: A.EXPIRED, event: 'EXPIRED', actors: [JOB] },
+        ] satisfies Transition<PaymentAttemptStatus>[],
+    ),
+    // The customer paid on a page that we had already given up.
+    ...([A.FAILED, A.EXPIRED, A.CANCELLED] as const).map(
+      (from): Transition<PaymentAttemptStatus> => ({
+        from,
+        to: A.SUCCEEDED,
+        event: 'LATE_CONFIRMATION',
+        actors: GATEWAY,
+      }),
+    ),
   ],
 });

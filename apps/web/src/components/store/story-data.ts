@@ -2,10 +2,15 @@ import {
   AttributeType,
   CouponPaymentRestriction,
   CouponType,
+  CustomerOrderStatus,
   DEFAULT_THEME,
   FilterDisplay,
+  PaymentMethod,
+  PaymentStatus,
 } from '@storeapp/shared';
 import { type CartCoupon, type CartLine } from '@/features/cart/cart-api';
+import { type CheckoutQuote } from '@/features/checkout/checkout-api';
+import { type Order } from '@/features/orders/orders-api';
 import {
   type Facets,
   type StoreCategory,
@@ -259,4 +264,77 @@ export const storyCoupon: CartCoupon = {
   paymentMethodRestriction: CouponPaymentRestriction.ANY,
   problem: null,
   minOrderValue: null,
+};
+
+export const storyQuote: CheckoutQuote = {
+  lines: [storyCartLine],
+  itemCount: 2,
+  coupon: storyCoupon,
+  subtotal: 900_000,
+  discountTotal: 90_000,
+  shippingFee: 20_000,
+  codFee: 5_000,
+  total: 835_000,
+  paymentMethods: [
+    { method: PaymentMethod.ONLINE, available: true, problem: null, fee: 0 },
+    { method: PaymentMethod.COD, available: true, problem: null, fee: 5_000 },
+  ],
+  phoneVerified: true,
+  canPlaceOrder: true,
+};
+
+export const storyOrder: Order = {
+  orderNumber: 'ORD-2026-000123',
+  status: CustomerOrderStatus.PREPARING,
+  placedAt: '2026-12-20T09:00:00.000Z',
+  paymentMethod: PaymentMethod.COD,
+  paymentStatus: PaymentStatus.COD_PENDING,
+  total: 835_000,
+  contactEmail: null,
+  contactPhoneE164: '+923001234567',
+  address: {
+    fullName: 'Ayesha Khan',
+    phoneE164: '+923001234567',
+    cityEn: 'Lahore',
+    cityUr: 'لاہور',
+    area: 'Gulberg III',
+    addressLine1: 'House 12, Street 4',
+    addressLine2: null,
+    landmark: null,
+    postalCode: '54000',
+  },
+  customerNote: null,
+  lines: [
+    {
+      id: 'line-1',
+      slug: storyCartLine.slug,
+      sku: storyCartLine.sku,
+      nameEn: storyCartLine.nameEn,
+      nameUr: storyCartLine.nameUr!,
+      options: storyCartLine.options,
+      image: storyCartLine.image,
+      quantity: 2,
+      unitPrice: 450_000,
+      subtotal: 900_000,
+      discount: 90_000,
+      isReturnable: true,
+    },
+  ],
+  subtotal: 900_000,
+  discountTotal: 90_000,
+  couponCode: 'WELCOME10',
+  shippingFee: 20_000,
+  codFee: 5_000,
+  payUntil: null,
+  lastAttempt: null,
+  canPay: false,
+  canSwitchToCod: false,
+  codTotal: 835_000,
+  canCancel: true,
+  timeline: [
+    { status: CustomerOrderStatus.PLACED, at: '2026-12-20T09:00:00.000Z' },
+    { status: CustomerOrderStatus.CONFIRMED, at: '2026-12-20T11:30:00.000Z' },
+    { status: CustomerOrderStatus.PREPARING, at: '2026-12-21T05:15:00.000Z' },
+  ],
+  trackingToken: 'story',
 };

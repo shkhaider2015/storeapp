@@ -156,6 +156,18 @@ describe('baseQuery', () => {
       expect(a.dispatch).not.toHaveBeenCalled();
     });
 
+    it.each(['/store/checkout/quote', '/store/orders/ORD-2026-000123'])(
+      'is refreshed for %s, which guests may use too',
+      async (url) => {
+        cookies('sa_customer_csrf=customer');
+        replies[`/api/v1${url}`] = [unauthorized, ok('guest')];
+        replies['/api/v1/auth/customer/refresh'] = [unauthorized];
+        const a = api();
+        expect(await baseQuery(url, a, {})).toMatchObject({ data: { data: 'guest' } });
+        expect(a.dispatch).not.toHaveBeenCalled();
+      },
+    );
+
     it('is not refreshed for a wrong password', async () => {
       replies['/api/v1/auth/customer/verify-email'] = [unauthorized];
       await baseQuery({ url: '/auth/customer/verify-email', method: 'POST' }, api(), {});

@@ -45,6 +45,7 @@ stateDiagram-v2
   PENDING_PAYMENT --> CANCELLED: payment window expired / customer cancels
   PENDING_CONFIRMATION --> CONFIRMED: ADMIN confirms + selects courier
   PENDING_CONFIRMATION --> CANCELLED: ADMIN/customer cancels, COD auto-cancel timeout
+  CANCELLED --> PENDING_CONFIRMATION: late payment, stock still there
 
   CONFIRMED --> PICKING: picker claims (or ADMIN assigns)
   PICKING --> CONFIRMED: claim released
@@ -105,7 +106,7 @@ stateDiagram-v2
 | RETURNING | Return to origin (RTO) in progress | ADMIN RTO list |
 | RETURNED | RTO parcel received back; inspection happens via the auto-created RTO return | ADMIN |
 | ON_HOLD | Blocked by a fulfillment issue or manual hold; `held_from_status` stores where to resume | ADMIN "On hold" |
-| CANCELLED | Terminal | — |
+| CANCELLED | Final, except for a [late payment](#late-payments) | — |
 | LOST | Terminal; triggers a LOST_IN_TRANSIT return/claim | ADMIN |
 
 Convention: **`-ED` = waiting for the next stage, `-ING` = someone is working on it.**
@@ -141,7 +142,7 @@ for picking") — flagged in [09](09-risks-and-decisions.md).
 | VERIFIED | PACK task created |
 | HANDED_TO_COURIER | "Handed to courier" message (courier name + tracking no.) |
 | OUT_FOR_DELIVERY / DELIVERED / DELIVERY_FAILED | Messages; risk profile counters; COD payment → COLLECTED_BY_COURIER on DELIVERED |
-| CANCELLED | `CANCELLATION_RELEASE` movements for un-shipped quantities, coupon redemption reversed, refund created for paid ONLINE, cancellation message, open tasks cancelled |
+| CANCELLED | `CANCELLATION_RELEASE` movements for un-shipped quantities, coupon redemption reversed, open payment attempts closed, cancellation message; later: refund created for paid ONLINE (until then the order stays `PAID`), open tasks cancelled |
 | RETURNING | RTO return request auto-created (type RTO) |
 | LOST | LOST_IN_TRANSIT return/claim auto-created |
 
@@ -158,6 +159,8 @@ stateDiagram-v2
     FAILED --> PAID: retry succeeded
     UNPAID --> EXPIRED: window elapsed
     FAILED --> EXPIRED
+    EXPIRED --> PAID: late payment
+    VOIDED --> PAID: late payment
     PAID --> PARTIALLY_REFUNDED
     PAID --> REFUNDED
     PARTIALLY_REFUNDED --> REFUNDED
@@ -175,7 +178,8 @@ stateDiagram-v2
 ```
 
 - Switching ONLINE → COD on a `FAILED`/`UNPAID` order sets `payment_method = COD`,
-  `payment_status = COD_PENDING` (phone already verified at checkout), and closes open online attempts.
+  `payment_status = COD_PENDING` (phone already verified at checkout), and closes open online
+  attempts. It works while the gateway is down; a retry answers 503 then.
 - ADMIN manual override (COD only): `COD_PENDING → COLLECTED_BY_COURIER`,
   `COLLECTED_BY_COURIER → SETTLED` with a required reference/note; audited.
 - `PARTIALLY_REFUNDED`/`REFUNDED` are computed from `refunded_total` vs `paid_total`
@@ -188,20 +192,36 @@ stateDiagram-v2
 stateDiagram-v2
   [*] --> CREATED
   CREATED --> PENDING: redirected to gateway
+  CREATED --> FAILED: gateway gave no payment page
+  CREATED --> CANCELLED
+  CREATED --> EXPIRED
   PENDING --> SUCCEEDED: webhook / callback verified via verify API
   PENDING --> FAILED: gateway says failed / declined
   PENDING --> CANCELLED: customer cancelled on gateway / superseded by retry / switch to COD
   PENDING --> EXPIRED: window elapsed and verify API confirms not paid
   FAILED --> SUCCEEDED: late confirmation (rare, verified) → see "late payment"
   EXPIRED --> SUCCEEDED: late confirmation → see "late payment"
+  CANCELLED --> SUCCEEDED: late confirmation → see "late payment"
 ```
 
-- A callback/redirect alone never marks a payment SUCCEEDED; we verify server-to-server
-  (webhook signature and/or verify API — depends on gateway docs).
+- Neither the browser's return nor a webhook alone marks a payment SUCCEEDED: both only make
+  us ask the gateway's verify API, server to server.
 - Amount and currency must match the order total, else `FAILED` + Sentry alert.
-- **Late payment** (money arrives after the order was cancelled for expiry): if stock is
-  still available re-reserve and restore the order to `PENDING_CONFIRMATION` with a flag,
-  else auto-refund. Both alert ADMIN. **[ASSUMPTION]**
+
+#### Late payments
+
+A customer can finish paying on a page we had already given up **[ASSUMPTION]**. The attempt
+becomes `SUCCEEDED`; what happens to the order depends on its state:
+
+| Order | Result |
+|---|---|
+| Cancelled because the window closed, stock still there | Restored: `LATE_PAYMENT_RESTORED` to `PENDING_CONFIRMATION`, `PAID`, stock sold again, `requires_manual_review` |
+| Cancelled otherwise, or stock gone | Stays `CANCELLED`, payment status `PAID`; attempt marked `NEEDS_REFUND` |
+| Switched to COD | Unchanged; attempt marked `NEEDS_REFUND` |
+| Already paid by another attempt | Unchanged; this attempt keeps its status (an order has one `SUCCEEDED` attempt) and is marked `NEEDS_REFUND` |
+
+`NEEDS_REFUND` is the attempt's `failure_code`, and each one alerts Sentry. The refunds phase
+works through them; until then staff refund in the gateway's own portal.
 
 ---
 

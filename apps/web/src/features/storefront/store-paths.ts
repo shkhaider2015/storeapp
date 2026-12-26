@@ -8,3 +8,12 @@ export const variantPath = (slug: string, sku: string) =>
 export const CART_PATH = '/cart';
 export const SEARCH_PATH = '/search';
 export const searchPath = (q: string) => `${SEARCH_PATH}?${new URLSearchParams({ q })}`;
+export const CHECKOUT_PATH = '/checkout';
+/** The order page of whoever placed it: signed in, or in the same browser. */
+export const orderPath = (orderNumber: string) => `/order/${encodeURIComponent(orderNumber)}`;
+export const ACCOUNT_ORDERS_PATH = '/account/orders';
+export const accountOrderPath = (orderNumber: string) =>
+  `${ACCOUNT_ORDERS_PATH}/${encodeURIComponent(orderNumber)}`;
+export const TRACK_PATH = '/track';
+/** Anybody with the link may open it; it shows masked data only. */
+export const trackingPath = (token: string) => `${TRACK_PATH}/${encodeURIComponent(token)}`;
