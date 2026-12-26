@@ -230,6 +230,12 @@ importers:
       '@bull-board/nestjs':
         specifier: ^9.14.0
         version: 9.14.0(@bull-board/api@9.14.0(@bull-board/ui@9.14.0(bullmq@6.7.16(ioredis@6.2.0(supports-color@8.1.1))(pg@8.23.1))(typescript@6.0.3))(bullmq@6.7.16(ioredis@6.2.0(supports-color@8.1.1))(pg@8.23.1))(typescript@6.0.3))(@nestjs/bull-shared@12.0.2(@nestjs/common@12.7.3(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.7.3))(@nestjs/common@12.7.3(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.7.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@fontsource/noto-nastaliq-urdu':
+        specifier: 6.0.0
+        version: 6.0.0
+      '@fontsource/nunito':
+        specifier: 6.0.0
+        version: 6.0.0
       '@nestjs/bullmq':
         specifier: ^12.0.2
         version: 12.0.2(@nestjs/common@12.7.3(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.7.3)(bullmq@6.7.16(ioredis@6.2.0(supports-color@8.1.1))(pg@8.23.1))
@@ -302,6 +308,9 @@ importers:
       pino-http:
         specifier: ^11.0.0
         version: 11.0.0
+      playwright-core:
+        specifier: 1.66.1
+        version: 1.66.1
       reflect-metadata:
         specifier: ^0.2.2
         version: 0.2.2
@@ -1284,6 +1293,12 @@ packages:
   '@eslint/plugin-kit@0.4.1':
     resolution: {integrity: sha512-43/qtrDUokr7LJqoF2c3+RInu/t4zfrpYdoSDfYyhg52rwLV6TnOvdG4fXm7IkSB3wErkcmJS9iEhjVtOSEjjA==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
+
+  '@fontsource/noto-nastaliq-urdu@6.0.0':
+    resolution: {integrity: sha512-aono48EtncuTCzbc212VihllNkLP6Vp0SnqJVtWG0JFL7OOaNs7BUdcMxzOvL109F/j8cxqiNMEykOCiv8prmA==}
+
+  '@fontsource/nunito@6.0.0':
+    resolution: {integrity: sha512-vGan0V7Bano5Y2F2/E/y7PVx509Mst2ab6KVZlI15v29nPk6tfEHGqwtH6Vhse+s74hiDOVsG0JY7SpiXm0XqQ==}
 
   '@formatjs/fast-memoize@3.1.8':
     resolution: {integrity: sha512-Y9YFFfeBDkAWmLWD3LVNHbHlyELsP2lYRNoY6+QhtPh1/ujCiX5QYBzAqe0cWdkCxKVezHLt0qjWz1veEUV7UA==}
@@ -7972,6 +7987,10 @@ snapshots:
     dependencies:
       '@eslint/core': 0.17.0
       levn: 0.4.1
+
+  '@fontsource/noto-nastaliq-urdu@6.0.0': {}
+
+  '@fontsource/nunito@6.0.0': {}
 
   '@formatjs/fast-memoize@3.1.8': {}
 

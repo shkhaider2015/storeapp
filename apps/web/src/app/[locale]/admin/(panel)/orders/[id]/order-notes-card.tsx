@@ -1,7 +1,7 @@
 'use client';
 
 import { formatDateTime, type Locale, OrderAdminLimits, OrderNoteKind } from '@storeapp/shared';
-import { App, Button, Card, Input, List, Radio, Space, Tag } from 'antd';
+import { App, Button, Card, Input, List, Radio, Space, Tag, Typography } from 'antd';
 import { useFormik } from 'formik';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo } from 'react';
@@ -80,7 +80,7 @@ export function OrderNotesCard({ order }: { order: AdminOrder }) {
       <List
         className={styles.preview}
         dataSource={order.notes}
-        locale={{ emptyText: t('empty') }}
+        locale={{ emptyText: <Typography.Text type="secondary">{t('empty')}</Typography.Text> }}
         renderItem={(note) => (
           <List.Item>
             <Space direction="vertical" size={0}>

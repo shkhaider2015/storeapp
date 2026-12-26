@@ -1,0 +1,81 @@
+@use 'tokens' as *;
+@use 'breakpoints' as *;
+
+.alert {
+  margin-block-end: $space-4;
+}
+
+.muted {
+  color: $color-text-muted;
+}
+
+.stack,
+.column {
+  display: flex;
+  flex-direction: column;
+}
+
+.column {
+  gap: $space-4;
+  min-inline-size: 0;
+}
+
+.grid {
+  display: grid;
+  gap: $space-4;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+
+  @include from(lg) {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+
+.list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-3;
+  padding-block-start: $space-4;
+}
+
+.parcel {
+  padding-block-end: $space-3;
+  margin-block-end: $space-3;
+  border-block-end: 1px solid $color-border;
+}
+
+.parcelHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sizes {
+  display: grid;
+  gap: 0 $space-3;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  @include from(sm) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.mismatch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-3;
+  padding-block: $space-2;
+}
+
+.grow {
+  flex: 1 1 12rem;
+  min-inline-size: 0;
+}

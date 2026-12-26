@@ -36,6 +36,10 @@
   border-block-end: 1px solid $color-border;
 }
 
+.withTrigger.withTrigger {
+  padding-inline-start: calc(40px + #{$space-4});
+}
+
 .area {
   display: none;
 

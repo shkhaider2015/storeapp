@@ -86,7 +86,7 @@ email), and optionally Bull Board for queue inspection.
 | Phone numbers | `libphonenumber-js`, stored as E.164 (`+92…`) | |
 | Dates | `dayjs` + `utc` + `timezone` plugins; `Asia/Karachi` constant in shared | |
 | Images | `sharp` in the worker | See [07](07-integrations.md#images). |
-| PDFs | Server-side HTML → PDF with Playwright/Chromium in the worker **[ASSUMPTION]** | Handles Urdu shaping (Nastaliq) correctly; most PDF libs do not. |
+| PDFs | HTML → PDF with Chromium (`playwright-core`) in the worker, `modules/documents` | Handles Urdu shaping (Nastaliq) correctly; most PDF libs do not. `PDF_RENDERER=chromium` or `mock` (tests only, refused in production); `PDF_BROWSER_CHANNEL` or `PDF_BROWSER_PATH` choose an installed browser. |
 | Search | PostgreSQL full-text search + `pg_trgm` | See §8. |
 
 ## 4. API conventions

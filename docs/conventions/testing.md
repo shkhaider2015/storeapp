@@ -16,7 +16,7 @@ Swagger documents the new endpoints; new reusable components have Storybook stor
 | Unit | Jest | `*.spec.ts` next to the code; `packages/shared`; `apps/web/src` | Services, pricing/coupon/refund maths, state-machine tables, helpers; on the web: theme maths, base query, Yup schemas, message parity |
 | API e2e | Jest + supertest | `apps/api/test/` | Endpoints against real Postgres and Redis (Docker), mock providers |
 | Component | Storybook | `*.stories.tsx` next to the component | Visual states; light/dark × LTR/RTL × en/ur |
-| Browser e2e | Playwright | `e2e/` | SSR without flicker, admin and customer sign-in, catalog, storefront; later checkout (ONLINE with mock gateway, COD with OTP), fulfillment, re-delivery, returns |
+| Browser e2e | Playwright | `e2e/` | SSR without flicker, admin and customer sign-in, catalog, storefront, checkout (ONLINE with mock gateway, COD with OTP), order administration, fulfillment; later re-delivery, returns |
 
 ## Rules
 
@@ -62,8 +62,14 @@ Swagger documents the new endpoints; new reusable components have Storybook stor
 - Order administration helpers live in `test/support/admin-orders.ts`: `placeOrder` (through
   the checkout; online orders are paid), `adminOrder`, `syncMockCourier` (what the nightly job
   does), `mockCourier(app).cities` / `.unreachable` to change what the mock courier answers, and
-  `forceStatus`, a SQL fixture for the statuses this phase's API cannot reach yet (picking,
-  packing, the courier). Only tests move orders that way.
+  `forceStatus`, a SQL fixture for the statuses the API cannot reach yet (the courier's).
+  Only tests move orders that way.
+- Warehouse helpers live in `test/support/fulfillment.ts`: `Warehouse.open(app)` hires a picker,
+  verifier and packer; `warehouse.advance(orderId, status)` takes an order to any status up to
+  READY_FOR_COURIER the way staff do.
+- PDFs: `PDF_RENDERER=mock` in tests, except one test of the worker suite that prints with real
+  Chromium. Where Playwright's Chromium is unsupported (macOS 12), run the suite with
+  `PDF_BROWSER_CHANNEL=chrome`.
 - The mock gateway has a payment page: follow `payment.redirectUrl` and its links to pay,
   decline or cancel. Move an order's `reservation_expires_at` into the past with SQL, then call
   the expiry service or let the worker suite's job run.
@@ -96,7 +102,10 @@ Swagger documents the new endpoints; new reusable components have Storybook stor
   `callApi()`. `lastMessage()` reads the newest queued code or link. `createProduct()` and `addToCart()`
   get a shopper ready to check out. No worker runs, so the mock courier's city list is never
   fetched: allow it for a city first (the couriers screen, or `PUT /admin/couriers/:id/coverage/:cityId`).
-  Per-role staff logins and the endpoint for courier events come with the phases that need them.
+  `hireStaff(admin, request, roleCode, name)` invites somebody with one role and accepts for
+  them. `placeCodOrder()` orders as a guest: use another phone for each order, because a new code
+  for the same one takes a minute. `POST /test/shipments/run` books what waits, as the worker
+  does (`{rejects: '…'}` lets the mock courier refuse).
 
 ## UI checks
 

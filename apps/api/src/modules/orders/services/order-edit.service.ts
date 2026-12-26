@@ -19,6 +19,7 @@ import {
   OrderBalanceAction as Balance,
   OrderEditPart,
   orderEditRule,
+  OrderStatus,
   PaymentMethod,
   Permission,
   Serviceability,
@@ -27,7 +28,7 @@ import { DataSource, type EntityManager } from 'typeorm';
 import { type AuthenticatedStaff } from '../../../core/auth/authenticated-staff';
 import { DomainError } from '../../../core/http/domain-error';
 import { versionConflict } from '../../../core/http/edit-rules';
-import { TransactionService } from '../../../core/state-machine/transaction.service';
+import { TransactionService, type Tx } from '../../../core/state-machine/transaction.service';
 import {
   type VariantOffer,
   type VariantOption,
@@ -36,8 +37,15 @@ import {
 import { CouponsService } from '../../coupons/services/coupons.service';
 import { type CourierOption, CouriersService } from '../../couriers/services/couriers.service';
 import { City } from '../../geography/entities/city.entity';
+import { FulfillmentFlowService } from '../../fulfillment/services/fulfillment-flow.service';
+import { FulfillmentIssuesService } from '../../fulfillment/services/fulfillment-issues.service';
 import { InventoryService } from '../../inventory/services/inventory.service';
 import { priceOrder, type PricingCoupon } from '../../pricing/pricing-engine';
+import {
+  type AgreedChange,
+  BookingChangesService,
+} from '../../shipments/services/booking-changes.service';
+import { type Shipment } from '../../shipments/entities/shipment.entity';
 import { ShippingFeesService } from '../../shipping/services/shipping-fees.service';
 import { OrderDiscount } from '../entities/order-discount.entity';
 import { type FieldChange, type LineChange, OrderEdit } from '../entities/order-edit.entity';
@@ -109,7 +117,9 @@ export interface EditPlan {
   parts: OrderEditPart[];
   /** Back to CONFIRMED, to be picked again. */
   restart: boolean;
+  /** NONE unless the order is booked with a courier. */
   courierAction: CourierAction;
+  booking: Shipment | null;
   fields: FieldChange[];
   lines: PlannedLine[];
   before: Totals;
@@ -158,6 +168,7 @@ const COURIER_WEIGHT: Record<CourierAction, number> = {
  * of the lines as they were sold, new lines at today's price, the coupon on the new lines
  * (dates and limits not checked again), the delivery and COD fees. `preview` shows the result
  * without writing; `apply` writes it, with stock movements, an `order_edits` row and the audit.
+ * A booked courier has to agree before anything is written.
  */
 @Injectable()
 export class OrderEditService {
@@ -170,6 +181,9 @@ export class OrderEditService {
     private readonly shipping: ShippingFeesService,
     private readonly couriers: CouriersService,
     private readonly inventory: InventoryService,
+    private readonly bookings: BookingChangesService,
+    private readonly flow: FulfillmentFlowService,
+    private readonly issues: FulfillmentIssuesService,
   ) {}
 
   async preview(
@@ -187,58 +201,103 @@ export class OrderEditService {
     request: OrderEditRequest & { version: number; reason: string },
     staff: AuthenticatedStaff,
   ): Promise<OrderEdit> {
-    return this.tx.run(async (tx) => {
-      const { manager } = tx;
-      const loaded = await this.load(manager, id, true);
-      const { order, items, discounts } = loaded;
-      if (order.version !== request.version) throw versionConflict();
-      const plan = await this.plan(manager, loaded, request, staff);
-      assertDecided(plan);
-
-      const actor = staffActor(staff);
-      const reference = { type: 'ORDER', id: order.id } as const;
-      await this.inventory.change(
-        tx,
-        plan.lines.map((line) => ({
-          variantId: line.variantId,
-          delta: line.quantityBefore - line.quantity,
-        })),
-        { type: InventoryMovementType.ORDER_EDIT, actor, reference, reason: request.reason },
-      );
-      await this.writeLines(manager, order.id, items, plan.lines);
-      await this.writeDiscounts(manager, order, discounts, plan, staff.id);
-
-      const phoneBefore = order.contactPhoneE164;
-      // save(), not update(): the audit log only sees entity-manager saves.
-      await manager.save(Object.assign(order, plan.orderChanges));
-      if (plan.restart) {
-        await this.status.move(tx, order, 'EDIT_RESTART', actor, { note: request.reason });
-      }
-      const edit = await manager.save(
-        manager.create(OrderEdit, {
-          orderId: order.id,
-          editedBy: staff.id,
-          reason: request.reason,
-          parts: plan.parts,
-          changes: { fields: plan.fields, lines: lineChanges(plan.lines) },
-          totalBefore: plan.before.total,
-          totalAfter: plan.after.total,
-          balanceAction: plan.balance.action,
-          balanceAmount: plan.balance.amount,
-          restarted: plan.restart,
-          courierAction: plan.courierAction,
+    const { manager } = this.dataSource;
+    const seen = await this.load(manager, id, false);
+    if (seen.order.version !== request.version) throw versionConflict();
+    const plan = await this.plan(manager, seen, request, staff);
+    assertDecided(plan);
+    const changed = Object.assign(new Order(), seen.order, plan.orderChanges);
+    return this.bookings.withCourier(
+      seen.order,
+      plan.booking,
+      { action: plan.courierAction, changed },
+      staffActor(staff),
+      (agreed) =>
+        this.tx.run(async (tx) => {
+          const loaded = await this.load(tx.manager, id, true);
+          if (loaded.order.version !== request.version) throw versionConflict();
+          return this.write(tx, loaded, request, staff, agreed);
         }),
-      );
-      tx.publishAfterCommit(
-        new OrderEditedEvent(
-          order.id,
-          edit.id,
-          plan.before.total !== plan.after.total,
-          order.contactPhoneE164 !== phoneBefore,
-        ),
-      );
-      return edit;
-    });
+    );
+  }
+
+  /**
+   * The edit that solves a fulfillment issue, in the caller's transaction: the order is locked
+   * and ON_HOLD, and the caller sends it back to its picker.
+   */
+  async applyForIssue(
+    tx: Tx,
+    id: string,
+    request: OrderEditRequest & { reason: string },
+    staff: AuthenticatedStaff,
+  ): Promise<OrderEdit> {
+    return this.write(tx, await this.load(tx.manager, id, true), request, staff, null, true);
+  }
+
+  private async write(
+    tx: Tx,
+    loaded: Loaded,
+    request: OrderEditRequest & { reason: string },
+    staff: AuthenticatedStaff,
+    agreed: AgreedChange | null,
+    forIssue = false,
+  ): Promise<OrderEdit> {
+    const { manager } = tx;
+    const { order, items, discounts } = loaded;
+    // Again, now that nobody else can change the order.
+    const plan = await this.plan(manager, loaded, request, staff);
+    assertDecided(plan);
+    if (plan.courierAction !== (agreed?.action ?? CourierAction.NONE)) throw versionConflict();
+    const itemsChanged = plan.parts.includes(OrderEditPart.ITEMS);
+    if (itemsChanged && !forIssue) await this.issues.assertNone(manager, order.id);
+
+    const actor = staffActor(staff);
+    const reference = { type: 'ORDER', id: order.id } as const;
+    await this.inventory.change(
+      tx,
+      plan.lines.map((line) => ({
+        variantId: line.variantId,
+        delta: line.quantityBefore - line.quantity,
+      })),
+      { type: InventoryMovementType.ORDER_EDIT, actor, reference, reason: request.reason },
+    );
+    await this.writeLines(manager, order.id, items, plan.lines);
+    await this.writeDiscounts(manager, order, discounts, plan, staff.id);
+
+    const phoneBefore = order.contactPhoneE164;
+    // save(), not update(): the audit log only sees entity-manager saves.
+    await manager.save(Object.assign(order, plan.orderChanges));
+    // The booking before the status: a courier's new label may send the order back to packing.
+    await this.bookings.record(tx, order, agreed, actor, request.reason, itemsChanged);
+    if (plan.restart) {
+      await this.flow.restart(tx, order, actor, request.reason);
+    } else if (itemsChanged && order.status === OrderStatus.ON_HOLD && !forIssue) {
+      await this.flow.itemsChangedOnHold(tx, order, actor);
+    }
+    const edit = await manager.save(
+      manager.create(OrderEdit, {
+        orderId: order.id,
+        editedBy: staff.id,
+        reason: request.reason,
+        parts: plan.parts,
+        changes: { fields: plan.fields, lines: lineChanges(plan.lines) },
+        totalBefore: plan.before.total,
+        totalAfter: plan.after.total,
+        balanceAction: plan.balance.action,
+        balanceAmount: plan.balance.amount,
+        restarted: plan.restart,
+        courierAction: plan.courierAction,
+      }),
+    );
+    tx.publishAfterCommit(
+      new OrderEditedEvent(
+        order.id,
+        edit.id,
+        plan.before.total !== plan.after.total,
+        order.contactPhoneE164 !== phoneBefore,
+      ),
+    );
+    return edit;
   }
 
   private async load(manager: EntityManager, id: string, lock: boolean): Promise<Loaded> {
@@ -433,20 +492,30 @@ export class OrderEditService {
 
     const collectChanged =
       amountToCollect(order) !== amountToCollect({ ...order, total: after.total });
+    const booking = await this.bookings.live(manager, order.id);
     let restart = false;
     let courierAction: CourierAction = CourierAction.NONE;
     for (const part of parts) {
-      const rule = orderEditRule(order.status, part);
-      restart ||= rule.restart;
-      const action =
-        part === OrderEditPart.CHARGES && !collectChanged ? CourierAction.NONE : rule.courier;
+      restart ||= orderEditRule(order.status, part).restart;
+      // Whatever the order's status is now, the courier has it as it was packed.
+      const { courier } = orderEditRule(OrderStatus.PACKING, part);
+      const told =
+        part === OrderEditPart.CHARGES
+          ? collectChanged
+          : part !== OrderEditPart.CONTACT ||
+            // The courier knows the recipient only, not who ordered.
+            'shipFullName' in orderChanges ||
+            'shipPhoneE164' in orderChanges;
+      const action = booking && told ? courier : CourierAction.NONE;
       if (COURIER_WEIGHT[action] > COURIER_WEIGHT[courierAction]) courierAction = action;
     }
+    if (booking) courierAction = await this.bookings.possible(courierAction, booking);
 
     return {
       parts: Object.values(OrderEditPart).filter((part) => parts.has(part)),
       restart,
       courierAction,
+      booking,
       fields,
       lines,
       before,

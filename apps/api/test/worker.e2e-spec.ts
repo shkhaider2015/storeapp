@@ -14,6 +14,12 @@ import { PaymentsProcessor } from '../src/modules/orders/processors/payments.pro
 import { ReservationsProcessor } from '../src/modules/orders/processors/reservations.processor';
 import { PaymentJob } from '../src/modules/orders/services/payment-webhooks.service';
 import { ReservationJob } from '../src/modules/orders/services/reservations.service';
+import { CourierBookingProcessor } from '../src/modules/shipments/processors/courier-booking.processor';
+import { ShipmentJob } from '../src/modules/shipments/services/shipment-jobs.service';
+import { AppConfig } from '../src/core/config/app-config.service';
+import { ChromiumPdfRenderer } from '../src/modules/documents/renderers/chromium-pdf.renderer';
+import { documentPage } from '../src/modules/documents/templates/document-page';
+import { html } from '../src/modules/documents/templates/html';
 import { WorkerModule } from '../src/worker.module';
 
 describe('Worker process (e2e)', () => {
@@ -91,5 +97,38 @@ describe('Worker process (e2e)', () => {
         unmatched: [],
       },
     });
+  });
+
+  it('looks for lost bookings and labels every five minutes', async () => {
+    const queue = app.get<Queue>(getQueueToken(QueueName.COURIER_BOOKING));
+    const scheduler = await queue.getJobScheduler(ShipmentJob.SWEEP);
+    expect(scheduler).toMatchObject({ pattern: '*/5 * * * *', tz: 'Asia/Karachi' });
+    const result = await app
+      .get(CourierBookingProcessor)
+      .process({ name: ShipmentJob.SWEEP, opts: {}, attemptsMade: 0 } as Job);
+    expect(result).toEqual({
+      bookings: expect.any(Number) as number,
+      labels: expect.any(Number) as number,
+    });
+  });
+
+  it('prints a page with Chromium, with its own fonts and without running scripts', async () => {
+    const renderer = new ChromiumPdfRenderer(app.get(AppConfig));
+    try {
+      const page = await documentPage(
+        html`<h1>Invoice</h1>
+          <p>انوائس</p>`,
+        'ur',
+      );
+      const pdf = await renderer.render(
+        page.replace('</body>', '<script>document.body.remove()</script></body>'),
+      );
+      expect(pdf.subarray(0, 5).toString()).toBe('%PDF-');
+      const raw = pdf.toString('latin1');
+      expect(raw).toMatch(/Nunito/);
+      expect(raw).toMatch(/Nastaliq/);
+    } finally {
+      await renderer.onApplicationShutdown();
+    }
   });
 });

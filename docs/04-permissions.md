@@ -164,8 +164,10 @@
 | Settings › Store, Theme, Templates, Integrations | SA |
 | Staff & Roles, Audit logs, System | SA |
 
-A PICKER-only user lands directly on "Picking queue"; the layout shows only the menus
-they can use.
+"Warehouse" is one menu entry; the stages are tabs on it. Whoever works in the warehouse and
+has no `orders.view` lands on their first queue after signing in; the layout shows only the
+menus they can use. A PACKER may print the papers only of orders they pack or packed, and sees
+only shipments they booked or whose order they are packing.
 
 ## Customer / public access
 

@@ -2,6 +2,7 @@ import {
   ApartmentOutlined,
   AuditOutlined,
   CarOutlined,
+  DropboxOutlined,
   HomeOutlined,
   InboxOutlined,
   MessageOutlined,
@@ -9,6 +10,7 @@ import {
   PhoneOutlined,
   ProfileOutlined,
   SafetyCertificateOutlined,
+  SendOutlined,
   SettingOutlined,
   ShoppingOutlined,
   TagsOutlined,
@@ -17,10 +19,13 @@ import {
 } from '@ant-design/icons';
 import { Permission } from '@storeapp/shared';
 import { type ReactNode } from 'react';
+import { STAGE_PERMISSIONS } from '@/features/fulfillment/stages';
 
 export type AdminSection =
   | 'home'
   | 'orders'
+  | 'fulfillment'
+  | 'shipments'
   | 'products'
   | 'inventory'
   | 'categories'
@@ -50,6 +55,18 @@ const P = Permission;
 export const ADMIN_NAV: readonly AdminNavItem[] = [
   { key: 'home', href: '/admin', icon: <HomeOutlined /> },
   { key: 'orders', href: '/admin/orders', icon: <ProfileOutlined />, any: [P.ORDERS_VIEW] },
+  {
+    key: 'fulfillment',
+    href: '/admin/fulfillment',
+    icon: <DropboxOutlined />,
+    any: STAGE_PERMISSIONS,
+  },
+  {
+    key: 'shipments',
+    href: '/admin/shipments',
+    icon: <SendOutlined />,
+    any: [P.SHIPMENTS_VIEW],
+  },
   {
     key: 'products',
     href: '/admin/catalog/products',

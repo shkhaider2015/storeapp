@@ -108,7 +108,7 @@ events/           domain event classes
   functions in `pricing-engine.ts`. A new rule gets a row in the tables of its spec.
 - Stock changes only through `InventoryService` (conditional update + movement row).
 - **Lock order** for everything that touches an order, so that two operations can't block each
-  other: order row → its payments → coupon → variants by id → products → order number counter →
+  other: order row → its shipment and fulfillment task → its payments → coupon → variants by id → products → order number counter →
   phone risk profile. Lock the order first (`FOR UPDATE`) and read its state after that.
 - Never call a payment gateway or another external system inside a transaction: ask first,
   then open the transaction, lock, and check again whether the answer still fits.
@@ -117,8 +117,11 @@ events/           domain event classes
   coupon, payments and counters in step. Staff change an order only through `OrderEditService`
   (the rules of docs/11 §6 come from `orderEditRule()` in `packages/shared`) and confirm, hold or
   annotate it through `AdminOrderActionsService`.
-- Couriers are asked through `CouriersService` (`options`, `assertServiceable`), never a
-  provider; whether one serves a city is `serviceability()` from `packages/shared`.
+- Warehouse tasks change only through `FulfillmentFlowService`, bookings only through
+  `ShipmentsService`, `CourierBookingService` and, for a booked order that changes,
+  `BookingChangesService.withCourier()`: it asks the courier, then runs your transaction.
+- Couriers are asked through `CouriersService` (`options`, `assertServiceable`) and
+  `CourierBookingService`, never a provider directly; whether one serves a city is `serviceability()` from `packages/shared`.
 - `ContactLimiter` guards the messages anyone can trigger (codes, links). A message only staff
   can ask for has its own, narrower limit (resending the tracking link: once a minute per order),
   so it never uses up a customer's codes.

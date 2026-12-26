@@ -157,7 +157,8 @@ export class AdminOrdersController {
       'Contact, address, items, delivery fee and discounts (a staff discount takes ' +
       'orders.edit_discount). 409 when a decision is missing: the coupon minimum ' +
       '(DISCOUNT_DECISION_REQUIRED), a paid order that costs more (BALANCE_DECISION_REQUIRED), ' +
-      'a courier for the new city (COURIER_NOT_SERVICEABLE).',
+      'a courier for the new city (COURIER_NOT_SERVICEABLE). When the order is booked the ' +
+      'courier has to agree first (BOOKING_IN_PROGRESS, COURIER_REQUEST_FAILED).',
   })
   @ApiEnvelopeResponse(AdminOrderDto)
   @ApiErrorResponses(400, 401, 403, 404, 409)
@@ -176,7 +177,9 @@ export class AdminOrdersController {
   @ApiOperation({
     summary: 'Cancel the order (before the handover)',
     description:
-      'Stock comes back and the coupon can be used again. A paid order stays PAID until its refund.',
+      'Stock comes back and the coupon can be used again. A paid order stays PAID until its ' +
+      'refund. A booked courier is asked first: 409 COURIER_REQUEST_FAILED when it refuses, ' +
+      'unless `force`.',
   })
   @ApiEnvelopeResponse(AdminOrderDto)
   @ApiErrorResponses(400, 401, 403, 404, 409)
@@ -185,7 +188,7 @@ export class AdminOrdersController {
     @Body() body: AdminCancelOrderDto,
     @CurrentStaff() staff: AuthenticatedStaff,
   ): Promise<AdminOrderDto> {
-    if (body.reasonCode === AdminCancelReason.OTHER && !body.note) {
+    if ((body.reasonCode === AdminCancelReason.OTHER || body.force) && !body.note) {
       throw DomainError.invalidField('note', 'isNotEmpty', 'Say why');
     }
     await this.actions.cancel(id, body, staff);
@@ -210,7 +213,10 @@ export class AdminOrdersController {
   @Post(':id/release-hold')
   @HttpCode(200)
   @RequirePermissions(Permission.ORDERS_HOLD)
-  @ApiOperation({ summary: 'Release the hold: the order waits for a picker again' })
+  @ApiOperation({
+    summary: 'Release the hold: the order goes on where it stopped',
+    description: '409 FULFILLMENT_ISSUE_OPEN while an item that could not be picked is undecided.',
+  })
   @ApiEnvelopeResponse(AdminOrderDto)
   @ApiErrorResponses(400, 401, 403, 404, 409)
   async release(

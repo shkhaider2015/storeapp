@@ -33,6 +33,8 @@ export const shipmentMachine = defineStateMachine<ShipmentStatus>({
     { from: S.PENDING_BOOKING, to: S.BOOKING_FAILED, event: 'BOOKING_FAILED', actors: BOOKING },
     { from: S.BOOKING_FAILED, to: S.PENDING_BOOKING, event: 'RETRY_BOOKING', actors: [STAFF] },
     { from: S.BOOKED, to: S.CANCELLED, event: 'CANCEL', actors: [STAFF, SYSTEM] },
+    // The order was cancelled or picked again before a booking worked
+    { from: S.BOOKING_FAILED, to: S.CANCELLED, event: 'CANCEL', actors: [STAFF, SYSTEM] },
     { from: S.BOOKED, to: S.HANDED_OVER, event: 'HAND_OVER', actors: [STAFF] },
     { from: S.BOOKED, to: S.HANDED_OVER, event: 'COURIER_FIRST_SCAN', actors: [WEBHOOK, JOB] },
     { from: S.HANDED_OVER, to: S.IN_TRANSIT, event: 'COURIER_IN_TRANSIT', actors: COURIER },

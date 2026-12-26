@@ -29,6 +29,11 @@ module.exports = async function globalSetup() {
     ALTER TABLE order_notes DISABLE TRIGGER trg_order_notes_append_only;
     DELETE FROM order_notes;
     ALTER TABLE order_notes ENABLE TRIGGER trg_order_notes_append_only;
+    DELETE FROM fulfillment_issues;
+    DELETE FROM fulfillment_task_items;
+    DELETE FROM fulfillment_tasks;
+    DELETE FROM shipment_packages;
+    DELETE FROM shipments;
     DELETE FROM message_logs;
     DELETE FROM carts;
     DELETE FROM coupon_redemptions;

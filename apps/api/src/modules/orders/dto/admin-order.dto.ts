@@ -34,7 +34,12 @@ import {
   MaxLength,
   MinLength,
 } from 'class-validator';
-import { NullableTextField, TextField, VersionField } from '../../../core/http/fields';
+import {
+  MayBeOmitted,
+  NullableTextField,
+  TextField,
+  VersionField,
+} from '../../../core/http/fields';
 import { PageQueryDto } from '../../../core/http/page-query.dto';
 import { CartOptionDto } from '../../cart/dto/cart.dto';
 import { PhoneRiskProfileDto, toPhoneRiskProfileDto } from '../../cod/dto/phone-risk.dto';
@@ -133,8 +138,15 @@ export class AdminCancelOrderDto {
   @IsIn(Object.values(AdminCancelReason))
   reasonCode!: AdminCancelReason;
 
-  @NullableTextField(OrderAdminLimits.NOTE_MAX, 'Required with OTHER')
+  @NullableTextField(OrderAdminLimits.NOTE_MAX, 'Required with OTHER and with force')
   note: string | null = null;
+
+  @ApiPropertyOptional({
+    description: 'Also when the courier refuses to cancel its booking: staff settle that with them',
+  })
+  @MayBeOmitted()
+  @IsBoolean()
+  force?: boolean;
 
   @VersionField()
   version!: number;
@@ -258,6 +270,8 @@ export class QueueCountsDto {
   @ApiProperty({ type: 'integer' }) toConfirm!: number;
   @ApiProperty({ type: 'integer', description: 'Of toConfirm, those that need a review' })
   flagged!: number;
+  @ApiProperty({ type: 'integer', description: 'The courier refused or could not be reached' })
+  bookingFailed!: number;
   @ApiProperty({ type: 'integer' }) onHold!: number;
   @ApiProperty({ type: 'integer' }) awaitingPayment!: number;
 }

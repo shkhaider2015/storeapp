@@ -106,7 +106,20 @@
     "DISCOUNT_DECISION_REQUIRED": "The order is below the coupon minimum now: keep the discount or remove it.",
     "BALANCE_DECISION_REQUIRED": "The paid order costs more now: say how the rest is paid.",
     "COURIER_UNAVAILABLE": "This courier is switched off or not set up.",
-    "COURIER_NOT_SERVICEABLE": "This courier does not deliver the order to its city."
+    "COURIER_NOT_SERVICEABLE": "This courier does not deliver the order to its city.",
+    "ALREADY_CLAIMED": "Somebody else has already taken this task.",
+    "SOD_PICKER_CANNOT_VERIFY": "The same person can't pick and verify an order.",
+    "TASK_NOT_YOURS": "This task belongs to somebody else now.",
+    "TASK_NOT_OPEN": "This task is no longer open.",
+    "TASK_INCOMPLETE": "Tick every item first.",
+    "SCAN_MISMATCH": "The scanned code is not this item.",
+    "STAFF_NOT_ELIGIBLE": "This person can't do this task.",
+    "FULFILLMENT_ISSUE_OPEN": "Decide about the item that could not be picked first.",
+    "DOCUMENT_NOT_AVAILABLE": "There are no documents for this order in its status.",
+    "BOOKING_IN_PROGRESS": "The courier is being asked right now. Try again in a moment.",
+    "BOOKING_EXISTS": "This order is already booked.",
+    "BOOKING_REQUIRED": "The order needs a booking and its label first.",
+    "COURIER_REQUEST_FAILED": "The courier refused or could not be reached. Nothing was changed."
   },
   "validation": {
     "required": "Required",
@@ -690,7 +703,9 @@
       "shipping": "Shipping",
       "phoneRisk": "Phone risk",
       "orders": "Orders",
-      "couriers": "Couriers"
+      "couriers": "Couriers",
+      "fulfillment": "Warehouse",
+      "shipments": "Shipments"
     },
     "shell": {
       "loadFailed": "Couldn't load your account",
@@ -721,7 +736,9 @@
         "shipping": "Delivery fees by zone, and the cities you deliver to.",
         "phoneRisk": "Block or flag numbers that refuse deliveries.",
         "orders": "Confirm, change, hold or cancel orders, and call customers.",
-        "couriers": "Which cities each courier delivers to, with your overrides."
+        "couriers": "Which cities each courier delivers to, with your overrides.",
+        "fulfillment": "Pick, check and pack confirmed orders.",
+        "shipments": "Courier bookings, labels and bookings that failed."
       }
     },
     "login": {
@@ -1980,7 +1997,7 @@
           "COD": "cash on delivery"
         },
         "needsReview": "This order needs a review before it is confirmed: look at the risk signals and call the customer.",
-        "onHold": "On hold. Release it to send it back to picking.",
+        "onHold": "On hold. Release it and it goes on where it stopped.",
         "cancelled": "Cancelled {time}: {reason}",
         "confirmedWith": "Confirmed with {courier} by {by}, {time}",
         "resent": "Tracking link sent",
@@ -2063,7 +2080,9 @@
             "CANCELLED": "Cancelled",
             "EXPIRED": "Expired"
           }
-        }
+        },
+        "issueOpen": "On hold: an item could not be picked. Decide what happens under Warehouse.",
+        "documents": "Documents"
       },
       "notes": {
         "title": "Notes and calls",
@@ -2122,7 +2141,9 @@
           "NOT_DELIVERABLE": "No courier delivers there",
           "OTHER": "Other"
         },
-        "note": "Note"
+        "note": "Note",
+        "force": "Cancel anyway: I settle the booking with the courier myself",
+        "forceHint": "The courier did not cancel its booking. Say in the note what was agreed."
       },
       "hold": {
         "title": "Put {number} on hold",
@@ -2264,6 +2285,254 @@
         "reason": "Reason",
         "save": "Save",
         "cancel": "Cancel"
+      }
+    },
+    "fulfillment": {
+      "title": "Warehouse",
+      "description": "Take a task, finish it, take the next one. The oldest orders come first.",
+      "stage": {
+        "PICK": "Picking",
+        "VERIFY": "Checking",
+        "PACK": "Packing"
+      },
+      "taskStatus": {
+        "WAITING": "Waiting",
+        "CLAIMED": "In progress",
+        "DONE": "Done",
+        "REJECTED": "Sent back",
+        "BLOCKED": "On hold",
+        "CANCELLED": "Cancelled"
+      },
+      "queue": {
+        "mine": "My tasks",
+        "mineEmpty": "You have no open tasks.",
+        "waiting": "Waiting ({count})",
+        "waitingEmpty": "Nothing is waiting here.",
+        "others": "With others",
+        "order": "Order",
+        "items": "Items",
+        "since": "Since",
+        "who": "Who",
+        "status": "Status",
+        "actions": "Actions",
+        "units": "{units, plural, one {# item} other {# items}}",
+        "claim": "Take",
+        "claimNamed": "Take {number}",
+        "open": "Continue",
+        "openNamed": "Continue {number}",
+        "again": "Round {round}",
+        "mismatch": "Sent back by the check",
+        "barred": "You did the other half of this check"
+      },
+      "task": {
+        "notFound": "This task does not exist, or is not for you",
+        "back": "Back to the queue",
+        "claim": "Take this task",
+        "release": "Put back",
+        "released": "Task put back in the queue",
+        "ended": "This task has ended.",
+        "blocked": "This order is on hold. You go on here when it is released.",
+        "others": "{name} is working on this.",
+        "sentBack": "The check found a mismatch. Look at the marked items again.",
+        "progress": "{checked} of {expected} ticked",
+        "completePick": "Everything is picked",
+        "completeVerify": "Everything is right",
+        "completed": {
+          "PICK": "Picked: it goes to the check",
+          "VERIFY": "Checked: it goes to packing",
+          "PACK": "Ready for the courier"
+        }
+      },
+      "line": {
+        "tick": "{sku}: all {expected}",
+        "count": "How many of {sku}",
+        "of": "of {expected}",
+        "barcode": "Barcode",
+        "previous": "Last time: {reason}",
+        "report": "Report a problem",
+        "reportNamed": "Report a problem with {sku}"
+      },
+      "problem": {
+        "OUT_OF_STOCK": "Not on the shelf",
+        "DAMAGED": "Damaged",
+        "MISMATCH_WRONG_ITEM": "Wrong item",
+        "MISMATCH_QTY": "Wrong quantity",
+        "MISSING": "Missing"
+      },
+      "scan": {
+        "label": "Scan or type a barcode or SKU",
+        "ticked": "{sku}: {checked} of {expected}",
+        "full": "{sku} is ticked completely already",
+        "unknown": "{code} is not in this order"
+      },
+      "issue": {
+        "title": "Problem with {sku}",
+        "type": "What is wrong",
+        "quantity": "How many",
+        "note": "Note",
+        "hint": "If there are not enough good ones in stock, the order goes on hold until the office decides.",
+        "submit": "Report",
+        "cancel": "Cancel",
+        "held": "Reported. The order is on hold now.",
+        "replaced": "Written off. Take another one from the shelf."
+      },
+      "mismatch": {
+        "open": "Something is wrong",
+        "title": "What is wrong?",
+        "hint": "Mark every item that is wrong. The order goes back to be picked again.",
+        "reasonOf": "What is wrong with {sku}",
+        "reason": "Choose what is wrong",
+        "note": "Note for the picker",
+        "submit": "Send back",
+        "cancel": "Cancel",
+        "done": "Sent back to be picked again"
+      },
+      "pack": {
+        "contents": "In the parcel",
+        "delivery": "Delivery",
+        "recipient": "Receives it",
+        "address": "Address",
+        "note": "Customer note",
+        "courier": "Courier",
+        "collect": "Courier collects",
+        "parcels": "Parcels",
+        "parcel": "Parcel {number}",
+        "weight": "Weight",
+        "length": "Length",
+        "width": "Width",
+        "height": "Height",
+        "g": "g",
+        "cm": "cm",
+        "add": "Add a parcel",
+        "remove": "Remove parcel {number}",
+        "book": "Book the courier",
+        "bookAgain": "Book again",
+        "booking": "Asking the courier…",
+        "labelPending": "Booked. The label is on its way…",
+        "booked": "Booked: {tracking}",
+        "failed": "The booking failed",
+        "failedHint": "Correct the parcels and book again, or leave it: the office sees it under failed bookings.",
+        "papers": "Print and pack",
+        "ready": "Mark ready"
+      },
+      "print": {
+        "label": "Label",
+        "invoice": "Invoice",
+        "packing-slip": "Packing slip",
+        "language": "Language of the papers",
+        "blocked": "Allow pop-ups for this site to print."
+      },
+      "order": {
+        "title": "Warehouse",
+        "empty": "Not in the warehouse yet.",
+        "assign": "Assign",
+        "release": "Take back",
+        "released": "Task is waiting again",
+        "assignTitle": "Who does it?",
+        "person": "Person",
+        "choose": "Choose a person",
+        "notEligible": "{name} (did the other half)",
+        "assigned": "Task assigned",
+        "cancel": "Cancel",
+        "issues": "Problems",
+        "issue": "{quantity} × {sku}: {problem}",
+        "reported": "{name}, {time}",
+        "resolve": "Decide"
+      },
+      "resolve": {
+        "choice": "What happens now",
+        "options": {
+          "FOUND": "It was found: go on picking",
+          "SUBSTITUTED": "Send another variant instead",
+          "LINE_CANCELLED": "Send the order without it",
+          "WAIT_FOR_RESTOCK": "Wait until it is back in stock",
+          "ORDER_CANCELLED": "Cancel the whole order"
+        },
+        "past": {
+          "FOUND": "Found",
+          "SUBSTITUTED": "Replaced by another variant",
+          "LINE_CANCELLED": "Taken off the order",
+          "WAIT_FOR_RESTOCK": "Waiting for stock",
+          "ORDER_CANCELLED": "Order cancelled",
+          "REPLACED_FROM_STOCK": "Another one taken from stock"
+        },
+        "agreed": "Agree this with the customer first.",
+        "substitute": "Instead",
+        "substituteNone": "Choose what is sent instead",
+        "coupon": "The order is below the coupon minimum now",
+        "couponKeep": "Keep the discount anyway",
+        "couponRemove": "Remove the coupon",
+        "balance": "The paid order costs more now",
+        "collect": "The courier collects the difference at the door",
+        "note": "Note",
+        "submit": "Save decision",
+        "cancel": "Cancel",
+        "done": "Decision saved"
+      }
+    },
+    "shipments": {
+      "title": "Shipments",
+      "description": "Bookings with couriers. Failed ones wait here for a decision.",
+      "status": {
+        "PENDING_BOOKING": "Being booked",
+        "BOOKED": "Booked",
+        "BOOKING_FAILED": "Booking failed",
+        "HANDED_OVER": "Handed over",
+        "PICKED_UP": "Collected",
+        "PICKUP_FAILED": "Not collected",
+        "IN_TRANSIT": "In transit",
+        "OUT_FOR_DELIVERY": "Out for delivery",
+        "DELIVERED": "Delivered",
+        "DELIVERY_FAILED": "Delivery failed",
+        "REATTEMPT_REQUESTED": "New attempt asked for",
+        "RTO_IN_TRANSIT": "Coming back",
+        "RETURNED_TO_ORIGIN": "Came back",
+        "LOST": "Lost",
+        "CANCELLED": "Cancelled"
+      },
+      "tabs": {
+        "failed": "Failed bookings",
+        "all": "All"
+      },
+      "emptyFailed": "No failed bookings",
+      "empty": "No shipments",
+      "columns": {
+        "order": "Order",
+        "city": "City",
+        "courier": "Courier",
+        "status": "Status",
+        "collect": "Collects",
+        "packer": "Packed by",
+        "actions": "Actions"
+      },
+      "attempts": "{count, plural, one {# attempt} other {# attempts}}",
+      "retry": {
+        "open": "Try again",
+        "openNamed": "Try again: {number}",
+        "title": "Book {number} again",
+        "hint": "Uses the address and amount the order has now. If the courier refused the address or phone, correct the order first.",
+        "courier": "Courier",
+        "submit": "Book again",
+        "cancel": "Cancel",
+        "done": "The courier is being asked again"
+      },
+      "cancel": {
+        "open": "Cancel booking",
+        "openNamed": "Cancel booking: {number}",
+        "title": "Cancel the booking of {number}",
+        "hint": "The order stays. It goes back to its packer to be booked again.",
+        "note": "Why",
+        "submit": "Cancel booking",
+        "cancel": "Keep it",
+        "done": "Booking cancelled"
+      },
+      "card": {
+        "title": "Shipment",
+        "tracking": "Tracking number",
+        "parcels": "Parcels",
+        "error": "The courier said",
+        "labelError": "The label is not here yet",
+        "earlier": "Earlier bookings"
       }
     }
   },

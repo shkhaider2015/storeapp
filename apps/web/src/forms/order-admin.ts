@@ -31,8 +31,10 @@ export function adminCancelSchema(t: ValidationT) {
       .string()
       .oneOf(Object.values(AdminCancelReason), t('required'))
       .required(t('required')),
-    note: optionalText(t, L.NOTE_MAX).when('reasonCode', {
-      is: AdminCancelReason.OTHER,
+    /** Although the courier did not cancel its booking. */
+    force: yup.boolean().default(false),
+    note: optionalText(t, L.NOTE_MAX).when(['reasonCode', 'force'], {
+      is: (reasonCode: string, force: boolean) => reasonCode === AdminCancelReason.OTHER || force,
       then: (schema) => schema.test('note', t('required'), (value) => Boolean(value?.trim())),
     }),
   });

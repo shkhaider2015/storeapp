@@ -67,7 +67,11 @@ stateDiagram-v2
   PICKING --> ON_HOLD: item out of stock / damaged
   VERIFYING --> ON_HOLD
   PACKING --> ON_HOLD
-  ON_HOLD --> CONFIRMED: resolved (resume at held_from_status)
+  ON_HOLD --> PICKING: released, the same picker goes on
+  ON_HOLD --> VERIFYING: released, the same verifier goes on
+  ON_HOLD --> PACKING: released, the same packer goes on
+  ON_HOLD --> CONFIRMED: released, nobody had it or the items changed
+  READY_FOR_COURIER --> PACKING: booking changed or cancelled (new label)
 
   HANDED_TO_COURIER --> IN_TRANSIT
   IN_TRANSIT --> OUT_FOR_DELIVERY
@@ -126,6 +130,7 @@ for picking") — flagged in [09](09-risks-and-decisions.md).
 - `→ VERIFYING`: claimer did not complete any PICK task for this order (separation of
   duties). Enforced in the service, not just hidden in UI.
 - `→ READY_FOR_COURIER`: forward shipment `BOOKED` and label generated.
+- Leaving `ON_HOLD`: no fulfillment issue may be open (409 `FULFILLMENT_ISSUE_OPEN`).
 - `→ CANCELLED`: only before `HANDED_TO_COURIER`. From
   `PACKING`/`READY_FOR_COURIER` the courier booking must be cancelled successfully first
   (if the courier API fails, the cancel is blocked with an error and an alert; ADMIN can
@@ -239,13 +244,16 @@ stateDiagram-v2
   CLAIMED --> DONE: stage completed
   CLAIMED --> REJECTED: VERIFY mismatch (new PICK task round+1)
   CLAIMED --> BLOCKED: issue reported (out of stock / damaged) → order ON_HOLD
-  BLOCKED --> CLAIMED: issue resolved, same assignee resumes
+  BLOCKED --> CLAIMED: issue resolved or hold released, same assignee resumes
+  WAITING --> BLOCKED: ADMIN holds the order
+  BLOCKED --> WAITING: hold released, nobody had it (or they may no longer do it)
+  BLOCKED --> CANCELLED: items changed or order cancelled
   WAITING --> CANCELLED: order cancelled
-  CLAIMED --> CANCELLED: order cancelled
+  CLAIMED --> CANCELLED: order cancelled, or its items changed (a new PICK task follows)
 ```
 
 - Claim uses `UPDATE … SET status='CLAIMED', assigned_to=:me WHERE id=:id AND status='WAITING'`
-  — the losing claimer gets `409 ALREADY_CLAIMED`. Two people can never hold the same order.
+  under the order's row lock — the losing claimer gets `409 ALREADY_CLAIMED`. Two people can never hold the same order.
 - A re-pick task after mismatch is created already `CLAIMED` by the original picker if
   they are still active; otherwise `WAITING` and the order returns to `CONFIRMED`.
 - Claims do not expire automatically; tasks claimed longer than the stage SLA appear on the
@@ -262,6 +270,7 @@ stateDiagram-v2
   PENDING_BOOKING --> BOOKING_FAILED: courier error / timeout
   BOOKING_FAILED --> PENDING_BOOKING: ADMIN retries (same or changed courier)
   BOOKED --> CANCELLED: cancelled before handover
+  BOOKING_FAILED --> CANCELLED: order cancelled or picked again
   BOOKED --> HANDED_OVER: manifest handover / first courier scan
   HANDED_OVER --> IN_TRANSIT
   IN_TRANSIT --> OUT_FOR_DELIVERY

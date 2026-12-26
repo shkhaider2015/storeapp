@@ -11,7 +11,7 @@ export class OrderPlacedEvent implements DomainEvent {
   constructor(readonly orderId: string) {}
 }
 
-/** Staff confirmed an order with a courier. Fulfillment (Phase 13) starts its first task here. */
+/** Staff confirmed an order with a courier: it waits for a picker. */
 export class OrderConfirmedEvent implements DomainEvent {
   static readonly NAME = 'order.confirmed';
   readonly name = OrderConfirmedEvent.NAME;

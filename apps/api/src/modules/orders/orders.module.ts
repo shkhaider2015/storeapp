@@ -6,12 +6,14 @@ import { CodModule } from '../cod/cod.module';
 import { CouponsModule } from '../coupons/coupons.module';
 import { CouriersModule } from '../couriers/couriers.module';
 import { CustomersModule } from '../customers/customers.module';
+import { FulfillmentCoreModule } from '../fulfillment/fulfillment-core.module';
 import { GeographyModule } from '../geography/geography.module';
 import { InventoryModule } from '../inventory/inventory.module';
 import { MediaModule } from '../media/media.module';
 import { MessagingModule } from '../messaging/messaging.module';
 import { PaymentsModule } from '../payments/payments.module';
 import { SettingsModule } from '../settings/settings.module';
+import { ShipmentsModule } from '../shipments/shipments.module';
 import { ShippingModule } from '../shipping/shipping.module';
 import { WebhooksModule } from '../webhooks/webhooks.module';
 import { AccountOrdersController } from './controllers/account-orders.controller';
@@ -26,6 +28,7 @@ import { OrderNote } from './entities/order-note.entity';
 import { OrderNumberCounter } from './entities/order-number-counter.entity';
 import { Order } from './entities/order.entity';
 import { OrderAccessCookie } from './order-access-cookie';
+import { OrderStatusModule } from './order-status.module';
 import { PaymentsProcessor } from './processors/payments.processor';
 import { ReservationsProcessor } from './processors/reservations.processor';
 import { AdminOrderActionsService } from './services/admin-order-actions.service';
@@ -38,7 +41,6 @@ import { OrderPaymentsService } from './services/order-payments.service';
 import { OrderPlacementService } from './services/order-placement.service';
 import { OrderQueryService } from './services/order-query.service';
 import { OrderRiskService } from './services/order-risk.service';
-import { OrderStatusService } from './services/order-status.service';
 import { OrderTrackingService } from './services/order-tracking.service';
 import { OrderListener } from './services/order.listener';
 import { PaymentWebhooksService } from './services/payment-webhooks.service';
@@ -46,7 +48,8 @@ import { ReservationsService } from './services/reservations.service';
 
 /**
  * Orders and what happens to them (api and worker). Uses the lower-level payments, cod,
- * coupons and inventory modules; none of them knows this one.
+ * coupons, inventory, fulfillment tasks and shipments; none of them knows this one (tasks and
+ * shipments share `OrderStatusModule` with it).
  */
 @Module({
   imports: [
@@ -67,10 +70,13 @@ import { ReservationsService } from './services/reservations.service';
     CodModule,
     CouponsModule,
     CouriersModule,
+    FulfillmentCoreModule,
     InventoryModule,
     MessagingModule,
+    OrderStatusModule,
     PaymentsModule,
     SettingsModule,
+    ShipmentsModule,
     ShippingModule,
     WebhooksModule,
   ],
@@ -86,7 +92,6 @@ import { ReservationsService } from './services/reservations.service';
     OrderPlacementService,
     OrderQueryService,
     OrderRiskService,
-    OrderStatusService,
     OrderTrackingService,
     PaymentWebhooksService,
     ReservationsService,
@@ -97,6 +102,7 @@ import { ReservationsService } from './services/reservations.service';
     AdminOrderQueryService,
     CustomerOrdersService,
     OrderEditService,
+    OrderCancellationService,
     OrderAccessCookie,
     OrderExpiryService,
     OrderPaymentsService,

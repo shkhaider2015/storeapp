@@ -104,6 +104,13 @@ export const envSchema = z
     /** The mock courier, for development and tests. Never in production. */
     MOCK_COURIER: bool.optional(),
 
+    // Invoices and packing slips (docs/01-architecture.md). The worker renders them with Chromium.
+    PDF_RENDERER: z.enum(['chromium', 'mock']).optional(),
+    /** An installed browser instead of Playwright's own, e.g. `chrome`. */
+    PDF_BROWSER_CHANNEL: z.string().min(1).optional(),
+    /** Or the path of one. */
+    PDF_BROWSER_PATH: z.string().min(1).optional(),
+
     // Object storage (docs/07-integrations.md §8). Without credentials uploads are "not configured".
     STORAGE_PROVIDER: z.enum(['s3', 'mock']).optional(),
     /** S3-compatible endpoint; leave empty for AWS S3. */
@@ -144,6 +151,7 @@ export const envSchema = z
       env.PAYMENT_PROVIDER ??
       (['development', 'test'].includes(env.NODE_ENV) ? ('mock' as const) : ('rapid' as const)),
     STORAGE_PROVIDER: env.STORAGE_PROVIDER ?? (env.NODE_ENV === 'test' ? 'mock' : 's3'),
+    PDF_RENDERER: env.PDF_RENDERER ?? (env.NODE_ENV === 'test' ? 'mock' : 'chromium'),
     MOCK_COURIER: env.MOCK_COURIER ?? ['development', 'test'].includes(env.NODE_ENV),
   }))
   .superRefine((env, ctx) => {
@@ -152,6 +160,7 @@ export const envSchema = z
       'MESSAGING_PROVIDER',
       'PAYMENT_PROVIDER',
       'STORAGE_PROVIDER',
+      'PDF_RENDERER',
     ] as const) {
       const provider = env[name];
       if (['mock', 'mailbox'].includes(provider) && env.NODE_ENV === 'production') {

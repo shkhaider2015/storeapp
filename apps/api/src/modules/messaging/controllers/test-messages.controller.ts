@@ -8,6 +8,7 @@ import { Public } from '../../../core/auth/auth.decorators';
 import { DomainError } from '../../../core/http/domain-error';
 import { QueueName } from '../../../core/queues/queue-names';
 import { MessageLog } from '../entities/message-log.entity';
+import { type StaffEmailJob } from '../../email/services/email.service';
 import { type MessageValues } from '../services/message-renderer';
 import { type MessageJob } from '../services/messaging.service';
 
@@ -23,6 +24,18 @@ export class TestMessagesController {
     @InjectQueue(QueueName.EMAIL) private readonly email: Queue<MessageJob>,
     @InjectDataSource() private readonly dataSource: DataSource,
   ) {}
+
+  /** Token of the newest invite or password link still queued for a staff user. */
+  @Get('staff-link')
+  @Public()
+  async staffLink(@Query('staffUserId') staffUserId: string): Promise<{ token: string }> {
+    const jobs = (await this.email.getJobs(['waiting', 'delayed'])) as unknown as {
+      data: Partial<StaffEmailJob>;
+    }[];
+    const job = jobs.find(({ data }) => data.staffUserId === staffUserId);
+    if (!job?.data.token) throw DomainError.notFound('No link queued for this staff user');
+    return { token: job.data.token };
+  }
 
   @Get('last')
   @Public()

@@ -29,6 +29,7 @@ import {
 import { createPublishedProduct, unique } from './support/catalog';
 import { createTestApp } from './support/create-test-app';
 import { lastMessage, uniquePhone } from './support/customers';
+import { fulfillmentOf, tasksOf, Warehouse } from './support/fulfillment';
 import { cityId, Shopper, stockOf } from './support/orders';
 import {
   API,
@@ -46,6 +47,7 @@ describe('Order edits (e2e)', () => {
   let redis: Redis;
   let admin: StaffSession;
   let mock: string;
+  let warehouse: Warehouse;
   let shirt: { variantId: string; productId: string };
   /** Few in stock. */
   let scarf: { variantId: string; productId: string };
@@ -58,6 +60,7 @@ describe('Order edits (e2e)', () => {
     shirt = await createPublishedProduct(db, admin, { stock: 1000, price: 100_000 });
     scarf = await createPublishedProduct(db, admin, { stock: 3, price: 50_000 });
     mock = await syncMockCourier(app);
+    warehouse = await Warehouse.open(app);
   });
   beforeEach(async () => {
     const keys = await redis.keys('contact:*');
@@ -177,7 +180,7 @@ describe('Order edits (e2e)', () => {
       'sends the order back to CONFIRMED for an item change in %s, not for the rest',
       async (status) => {
         const order = await confirmed();
-        await forceStatus(db, order.id, status);
+        await warehouse.advance(order.id, status);
         const contact = await edit(order.id, (await changes(order.id)).CONTACT);
         expect(contact.body.data.status).toBe(status);
         const charges = await edit(order.id, (await changes(order.id)).CHARGES);
@@ -187,6 +190,10 @@ describe('Order edits (e2e)', () => {
         expect(items.status).toBe(200);
         expect(items.body.data.status).toBe(OrderStatus.CONFIRMED);
         expect(await lastEdit(order.id)).toMatchObject({ restarted: true, parts: ['ITEMS'] });
+        // Whoever had it stops, and somebody picks it from the start.
+        const tasks = await tasksOf(admin, order.id);
+        expect(tasks.at(-2)).toMatch(/^(PICK|VERIFY|PACK) CANCELLED$/);
+        expect(tasks.at(-1)).toBe('PICK WAITING');
         const timeline = (await admin.get(`/admin/orders/${order.id}/timeline`).expect(200)).body
           .data as AdminTimelineEntryDto[];
         expect(timeline.find((e) => e.status?.event === 'EDIT_RESTART')).toMatchObject({
@@ -197,23 +204,65 @@ describe('Order edits (e2e)', () => {
   });
 
   describe('PACKING, READY_FOR_COURIER: the courier booking follows', () => {
+    const current = async (id: string) =>
+      (await fulfillmentOf(admin, id)).shipments.find((s) => s.status !== 'CANCELLED')!;
+
     it.each([OrderStatus.PACKING, OrderStatus.READY_FOR_COURIER])(
-      'updates or rebooks for contact, address and charges, and cancels for items, in %s',
+      'updates the booking for the recipient and the amount, in %s',
       async (status) => {
         const order = await confirmed();
-        await forceStatus(db, order.id, status);
-        const all = await changes(order.id);
+        await warehouse.advance(order.id, status);
+        const before = await current(order.id);
+        const told = () => mockCourier(app).booked.get(before.trackingNumber!)!;
 
-        const contact = await edit(order.id, all.CONTACT);
+        // Who ordered is not the courier's business.
+        const contact = await edit(order.id, { contact: { name: 'Ayesha Malik' } });
         expect(contact.body.data.status).toBe(status);
-        expect((await lastEdit(order.id)).courierAction).toBe(CourierAction.UPDATE);
+        expect((await lastEdit(order.id)).courierAction).toBe(CourierAction.NONE);
 
-        await edit(order.id, all.ADDRESS).then((res) => expect(res.status).toBe(200));
-        expect((await lastEdit(order.id)).courierAction).toBe(CourierAction.REBOOK);
+        const recipient = await edit(order.id, { recipient: { fullName: 'Bilal Malik' } });
+        expect(recipient.status).toBe(200);
+        // The old label is wrong: the packer prints the new one.
+        expect(recipient.body.data.status).toBe(OrderStatus.PACKING);
+        expect((await lastEdit(order.id)).courierAction).toBe(CourierAction.UPDATE);
+        expect(told().recipient.name).toBe('Bilal Malik');
+        expect(await current(order.id)).toMatchObject({ id: before.id, hasLabel: false });
 
         // Cash on delivery: a new fee is a new amount to collect.
-        await edit(order.id, all.CHARGES).then((res) => expect(res.status).toBe(200));
+        const charges = await edit(order.id, { shippingFee: 0 });
         expect((await lastEdit(order.id)).courierAction).toBe(CourierAction.UPDATE);
+        const { amountToCollect } = (charges.body.data as AdminOrderDto).amounts;
+        expect(told().codAmount).toBe(amountToCollect);
+        expect(await current(order.id)).toMatchObject({ codAmount: amountToCollect });
+
+        await warehouse.runBooking(order.id);
+        await warehouse.ready(warehouse.packer, order.id);
+      },
+    );
+
+    it.each([OrderStatus.PACKING, OrderStatus.READY_FOR_COURIER])(
+      'books again for a new address, and cancels for new items, in %s',
+      async (status) => {
+        const order = await confirmed();
+        await warehouse.advance(order.id, status);
+        const before = await current(order.id);
+
+        const address = await edit(order.id, (await changes(order.id)).ADDRESS);
+        expect(address.body.data.status).toBe(OrderStatus.PACKING);
+        expect((await lastEdit(order.id)).courierAction).toBe(CourierAction.REBOOK);
+        expect(mockCourier(app).cancelled).toContain(before.trackingNumber);
+        const again = await current(order.id);
+        expect(again).toMatchObject({ status: 'PENDING_BOOKING', packages: before.packages });
+        expect(again.id).not.toBe(before.id);
+
+        // Nothing changes while the courier is being asked.
+        const early = await edit(order.id, { shippingFee: 0 });
+        expect(codeOf(early)).toBe(ErrorCode.BOOKING_IN_PROGRESS);
+        await warehouse.runBooking(order.id);
+        const rebooked = await current(order.id);
+        expect(mockCourier(app).booked.get(rebooked.trackingNumber!)!.address.line1).toBe(
+          'House 7, Street 9, Johar Town',
+        );
 
         const items = await edit(order.id, {
           lines: [{ itemId: await lineOf(order.id), quantity: 1 }],
@@ -223,14 +272,75 @@ describe('Order edits (e2e)', () => {
           courierAction: CourierAction.CANCEL,
           restarted: true,
         });
+        expect(mockCourier(app).cancelled).toContain(rebooked.trackingNumber);
+        expect(await current(order.id)).toBeUndefined();
+        expect((await tasksOf(admin, order.id)).at(-1)).toBe('PICK WAITING');
       },
     );
 
+    it('books again when the courier cannot change a booking', async () => {
+      const order = await confirmed();
+      await warehouse.advance(order.id, OrderStatus.PACKING);
+      const courier = mockCourier(app);
+      const { capabilities } = courier;
+      courier.capabilities = { ...capabilities, bookingUpdate: false };
+      try {
+        const body = { recipient: { fullName: 'Bilal Malik' } };
+        expect((await preview(order.id, body)).courierAction).toBe(CourierAction.REBOOK);
+        expect((await edit(order.id, body)).status).toBe(200);
+        expect((await lastEdit(order.id)).courierAction).toBe(CourierAction.REBOOK);
+      } finally {
+        courier.capabilities = capabilities;
+      }
+    });
+
+    it('changes nothing when the courier refuses', async () => {
+      const order = await confirmed();
+      await warehouse.advance(order.id, OrderStatus.READY_FOR_COURIER);
+      const before = await adminOrder(admin, order.id);
+      mockCourier(app).rejects = 'Already with the rider';
+      try {
+        const res = await edit(order.id, (await changes(order.id)).ADDRESS);
+        expect(res.status).toBe(409);
+        expect(res.body.error).toMatchObject({
+          code: ErrorCode.COURIER_REQUEST_FAILED,
+          details: [{ rejected: true, message: 'Already with the rider' }],
+        });
+      } finally {
+        mockCourier(app).rejects = null;
+      }
+      expect(await adminOrder(admin, order.id)).toEqual(before);
+      expect(await current(order.id)).toMatchObject({ status: 'BOOKED', hasLabel: true });
+    });
+
+    it('follows the courier when the edit cannot be saved after it agreed', async () => {
+      const order = await confirmed();
+      await warehouse.advance(order.id, OrderStatus.READY_FOR_COURIER);
+      const courier = mockCourier(app);
+      const cancel = courier.cancelShipment.bind(courier);
+      // Somebody else changes the order while the courier is being asked.
+      courier.cancelShipment = async (booking) => {
+        await cancel(booking);
+        await db.query(`UPDATE orders SET version = version + 1 WHERE id = $1`, [order.id]);
+      };
+      try {
+        const res = await edit(order.id, (await changes(order.id)).ADDRESS);
+        expect(codeOf(res)).toBe(ErrorCode.VERSION_CONFLICT);
+      } finally {
+        courier.cancelShipment = cancel;
+      }
+      // The booking is gone, so the parcel is back with its packer.
+      expect(await current(order.id)).toBeUndefined();
+      expect((await adminOrder(admin, order.id)).status).toBe(OrderStatus.PACKING);
+      expect((await tasksOf(admin, order.id)).at(-1)).toBe('PACK CLAIMED');
+    });
+
     it('leaves the booking alone when a paid order only gets a refund', async () => {
       const order = await confirmed({ method: PaymentMethod.ONLINE });
-      await forceStatus(db, order.id, OrderStatus.PACKING);
+      await warehouse.advance(order.id, OrderStatus.READY_FOR_COURIER);
       const res = await edit(order.id, { shippingFee: 0 });
       expect(res.status).toBe(200);
+      expect(res.body.data.status).toBe(OrderStatus.READY_FOR_COURIER);
       expect(await lastEdit(order.id)).toMatchObject({
         courierAction: CourierAction.NONE,
         balanceAction: OrderBalanceAction.REFUND_DUE,
