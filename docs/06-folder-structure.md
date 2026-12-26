@@ -67,7 +67,7 @@ apps/api/
 │  │  ├─ auth/                     staff and customer sign-in, codes, links, contact limits
 │  │  ├─ staff/
 │  │  ├─ customers/                accounts, addresses, /account
-│  │  ├─ geography/                cities (Phase 9), zones (Phase 10)
+│  │  ├─ geography/                cities: public list and admin CRUD
 │  │  ├─ webhooks/                 webhook_events: every report applied once
 │  │  ├─ settings/
 │  │  ├─ audit/
@@ -82,10 +82,10 @@ apps/api/
 │  │  ├─ search/                   SearchService + PostgresSearchService
 │  │  ├─ storefront/               public catalog reads (/store/*), facets, their cache
 │  │  ├─ web-cache/                `revalidate` queue: expires the web's cached data
-│  │  ├─ cart/
-│  │  ├─ pricing/
-│  │  ├─ coupons/
-│  │  ├─ shipping/
+│  │  ├─ cart/                     guest carts (Redis), customer carts (PG), merge, cookie
+│  │  ├─ pricing/                  pricing-engine.ts (pure totals and coupon rules), quote()
+│  │  ├─ coupons/                  coupon CRUD, redemptions
+│  │  ├─ shipping/                 zones, fee of a city
 │  │  ├─ checkout/
 │  │  ├─ orders/
 │  │  ├─ payments/

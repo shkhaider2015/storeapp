@@ -145,6 +145,17 @@ describe('baseQuery', () => {
       expect(a.dispatch.mock.calls).toEqual([[customerSessionEnded()]]);
     });
 
+    it('is refreshed for the cart, which goes on as a guest’s when it is over', async () => {
+      cookies('sa_csrf=staff; sa_customer_csrf=customer');
+      replies['/api/v1/store/cart'] = [unauthorized, ok('mine'), unauthorized, ok('guest')];
+      replies['/api/v1/auth/customer/refresh'] = [{ status: 200 }, unauthorized];
+      const a = api();
+      expect(await baseQuery('/store/cart', a, {})).toMatchObject({ data: { data: 'mine' } });
+      expect(await baseQuery('/store/cart', a, {})).toMatchObject({ data: { data: 'guest' } });
+      expect(requests[0]!.headers.get('X-CSRF-Token')).toBe('customer');
+      expect(a.dispatch).not.toHaveBeenCalled();
+    });
+
     it('is not refreshed for a wrong password', async () => {
       replies['/api/v1/auth/customer/verify-email'] = [unauthorized];
       await baseQuery({ url: '/auth/customer/verify-email', method: 'POST' }, api(), {});

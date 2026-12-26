@@ -41,6 +41,7 @@ class StoreThings {
   open() {}
   @CustomerOnly() mine() {}
   @CustomerOrGuest() either() {}
+  @CustomerOrGuest({ expired: 'refuse' }) current() {}
 }
 
 const CLAIMS: AccessClaims = { sub: 'user-1', aud: 'staff', sid: 'sess-1', pv: 4, exp: 0 };
@@ -212,6 +213,13 @@ describe('AuthGuard', () => {
       const expired = context(StoreThings, 'either', asCustomer);
       await expect(guard.canActivate(expired)).resolves.toBe(true);
       expect(customerOf(expired)).toBeUndefined();
+    });
+
+    it('are asked to refresh where a guest would see something else', async () => {
+      const guest = context(StoreThings, 'current', {});
+      await expect(guard.canActivate(guest)).resolves.toBe(true);
+      verify.mockReturnValueOnce(null);
+      await rejects(context(StoreThings, 'current', asCustomer), ErrorCode.SESSION_EXPIRED);
     });
   });
 

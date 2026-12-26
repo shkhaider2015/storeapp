@@ -6,16 +6,20 @@ import {
   CreateDateColumn,
   Entity,
   Index,
+  JoinColumn,
+  ManyToOne,
   PrimaryColumn,
   UpdateDateColumn,
+  VersionColumn,
 } from 'typeorm';
+import { Audited } from '../../../core/audit/audited.decorator';
 import { uuidv7 } from '../../../core/database/uuid';
+import { ShippingZone } from '../../shipping/entities/shipping-zone.entity';
 
-/**
- * A city we deliver to (docs/02-data-model.md §7). Shipping zones, fees and the admin
- * screens arrive in Phase 10.
- */
+/** A city we deliver to (docs/02-data-model.md §7). */
 @Entity('cities')
+@Audited({ entityType: 'city' })
+@Index('ix_cities_shipping_zone', ['shippingZoneId'])
 @Index('uq_cities_name', ['province', 'nameEn'], { unique: true })
 @Check(
   'ck_cities_province',
@@ -34,12 +38,23 @@ export class City {
   @Column({ type: 'text' })
   province!: Province;
 
+  /** Null = the store's default fee. */
+  @Column({ name: 'shipping_zone_id', type: 'uuid', nullable: true })
+  shippingZoneId!: string | null;
+
+  @ManyToOne(() => ShippingZone, { onDelete: 'NO ACTION' })
+  @JoinColumn({ name: 'shipping_zone_id', foreignKeyConstraintName: 'fk_cities_shipping_zone' })
+  shippingZone?: ShippingZone | null;
+
   @Column({ name: 'is_active', type: 'boolean', default: true })
   isActive!: boolean;
 
   /** Other spellings, to match courier city lists. */
   @Column({ type: 'text', array: true, default: () => `'{}'` })
   aliases!: string[];
+
+  @VersionColumn({ default: 1 })
+  version!: number;
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt!: Date;

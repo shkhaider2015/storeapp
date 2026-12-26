@@ -24,10 +24,11 @@ Auth column: **public**, **guest/cust** (guest cookie or customer token), **cust
 | `search` | `SearchService`: finds product and category ids for a text, keeps the index |
 | `storefront` | Public catalog reads: categories, listings with facets, products, suggestions, sitemap; their cache |
 | `web-cache` | Tells the web servers which cached data is out of date (`revalidate` queue) |
-| `cart` | Guest (Redis) + customer carts, merge |
-| `pricing` | Totals engine, coupons evaluation, shipping fee calculation |
+| `cart` | Guest (Redis) + customer carts, merge on sign-in |
+| `pricing` | Totals engine and coupon rules (pure functions), `PricingService.quote()` |
 | `coupons` | Coupon CRUD, redemptions |
-| `shipping` | Zones, cities, fees |
+| `shipping` | Zones and the fee of a city |
+| `geography` | Cities: public list, admin CRUD |
 | `checkout` | Quote, phone OTP (all orders), place order, reservations |
 | `orders` | Order queries, confirmation, editing, cancellation, status machine, timeline |
 | `payments` | `PaymentProvider` strategy, attempts, webhooks, verify job, refunds via gateway |
@@ -60,11 +61,11 @@ Auth column: **public**, **guest/cust** (guest cookie or customer token), **cust
 | GET | `/store/banners` | public | By placement, active window |
 | GET | `/store/pages/:slug` | public | Content page |
 | GET | `/store/cities` | public | Active cities for address forms (COD availability hint with Phase 11) |
-| GET | `/store/cart` | guest/cust | Cart with live prices and stock warnings |
-| POST | `/store/cart/items` | guest/cust | Add `{variantId, quantity}` |
+| GET | `/store/cart` | guest/cust | Cart with live prices, stock warnings, coupon and totals. Every cart route answers with the whole cart |
+| POST | `/store/cart/items` | guest/cust | Add `{variantId, quantity}`. 409 `INSUFFICIENT_STOCK`, `QUANTITY_LIMIT_REACHED`, `CART_FULL` |
 | PATCH | `/store/cart/items/:variantId` | guest/cust | Change qty |
 | DELETE | `/store/cart/items/:variantId` | guest/cust | |
-| PUT | `/store/cart/coupon` / DELETE | guest/cust | Apply/remove coupon (validated, not final) |
+| PUT | `/store/cart/coupon` / DELETE | guest/cust | Apply (`{code}`) or remove the coupon (validated, not final; stricter rate limit). 404 or 409 with a `COUPON_*` code |
 | POST | `/store/checkout/quote` | guest/cust | Server totals, warnings, available payment methods |
 | POST | `/store/checkout/otp` | guest/cust | Send checkout OTP, ONLINE and COD (rate-limited per phone+IP) |
 | POST | `/store/checkout/otp/verify` | guest/cust | Returns `phoneVerificationToken` |
@@ -270,8 +271,8 @@ with `rules: ["unique"]` for a taken slug, SKU, barcode or combination.
 ### Shipping, coupons, content, customers, risk
 | Method | Path | Auth |
 |---|---|---|
-| CRUD | `/admin/shipping/zones`; PATCH `/admin/cities/:id` (zone), CRUD `/admin/cities` | `shipping.manage` |
-| CRUD | `/admin/coupons`; GET `/admin/coupons/:id/redemptions` | `coupons.manage` |
+| CRUD | `/admin/shipping/zones` (`cityIds` = every city of the zone), `/admin/cities` (filters: search, province, `zoneId` or `none`) | `shipping.manage` |
+| CRUD | `/admin/coupons` (filters: search, state); GET `/admin/coupons/:id/redemptions` | `coupons.manage` |
 | CRUD | `/admin/pages`, `/admin/banners` (+ publish) | `content.manage` |
 | GET | `/admin/customers`, `/admin/customers/:id` | `customers.view` |
 | POST | `/admin/customers/:id/suspend` / `reactivate` | `customers.manage` |

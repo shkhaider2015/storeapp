@@ -162,7 +162,7 @@ export class AuthGuard implements CanActivate {
       req.customer = customer;
       this.cls.set('actor', { type: AuditActorType.CUSTOMER, id: customer.id });
     } catch (err) {
-      const guestAllowed = policy.kind === 'optionalCustomer';
+      const guestAllowed = policy.kind === 'optionalCustomer' && policy.expired === 'guest';
       if (guestAllowed && err instanceof DomainError && err.status === HttpStatus.UNAUTHORIZED) {
         return;
       }

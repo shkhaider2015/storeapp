@@ -42,13 +42,14 @@ events/           domain event classes
   The global `AuthGuard` refuses an `/admin` route with no staff policy (fail closed), and an e2e test fails if an admin operation lacks `x-permissions` in Swagger.
 - Customer routes carry `@CustomerOnly()` (put it on the controller: the guard treats a route
   without a policy outside `/admin` as public); `@CustomerOrGuest()` and `@OptionalCustomer()` are
-  for routes guests may use too. Read the customer with `@CurrentCustomer()` and put their id
+  for routes guests may use too (`{ expired: 'refuse' }` where a guest would see other data
+  than the customer, like the cart). Read the customer with `@CurrentCustomer()` and put their id
   in every query: somebody else's record is a 404.
 - Read the signed-in staff member with `@CurrentStaff()`; never trust ids from the body
   for "who is acting". The guard also sets the cls actor for auditing.
 - Routes a user with a temporary password may call carry `@AllowPasswordChangeRequired()`.
-- Sign-in, password and link endpoints carry `@AuthRateLimit()` (the stricter `auth`
-  throttler).
+- Sign-in, password, link and coupon code endpoints carry `@AuthRateLimit()` (the stricter
+  `auth` throttler): whatever takes something that can be guessed.
 - Tokens travel in httpOnly cookies. Mutating requests require the `X-CSRF-Token` header.
 - Keep HTTP controllers out of modules the worker imports: split a service module
   (`StaffModule`, `SettingsModule`, `EmailModule`) from its HTTP module (`StaffAdminModule`,
@@ -60,7 +61,7 @@ events/           domain event classes
 - Global `ValidationPipe` with `whitelist`, `forbidNonWhitelisted`, `transform`.
 - DTO limits and regexes import from `packages/shared` (`limits.ts`, `regex.ts`). Use the
   field decorators of `core/http/fields.ts` (`TextField`, `EmailField`, `PkMobileField`,
-  `NewPasswordField`, …): validation, normalization and Swagger in one.
+  `NewPasswordField`, `IntField` for paisa and counts, `IdListField`, …): validation, normalization and Swagger in one.
 - Whatever makes us text or email somebody goes through `ContactLimiter` first, before the
   account is looked up, and answers the same whether or not there is one.
 - Every controller has `@ApiTags`; every DTO property has `@ApiProperty`; each endpoint
@@ -101,7 +102,10 @@ events/           domain event classes
 
 - Multi-row business operations (place order, edit order, cancel, restock) run in one
   transaction using a `QueryRunner`/`EntityManager` passed down explicitly.
-- Mutable aggregates carry `version`; admin edits send it and get 409 when stale.
+- Mutable aggregates carry `version`; admin edits send it and get 409 when stale. Use
+  `versionConflict()`, `takenField()` and `assignDefined()` from `core/http/edit-rules.ts`.
+- Totals, discounts and fees come only from `PricingService.quote()`; the rules are pure
+  functions in `pricing-engine.ts`. A new rule gets a row in the tables of its spec.
 - Stock changes only through `InventoryService` (conditional update + movement row).
 
 ## Auditing

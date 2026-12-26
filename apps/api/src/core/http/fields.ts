@@ -4,13 +4,17 @@ import { Limits } from '@storeapp/shared';
 import { toPkMobile } from '@storeapp/shared/phone';
 import { Transform, Type } from 'class-transformer';
 import {
+  ArrayMaxSize,
   ArrayUnique,
   IsArray,
   IsEmail,
   IsInt,
+  IsISO8601,
   IsOptional,
   IsString,
   IsUUID,
+  Matches,
+  Max,
   MaxLength,
   Min,
   MinLength,
@@ -56,6 +60,60 @@ export function VersionField() {
     Type(() => Number),
     IsInt(),
     Min(1),
+  );
+}
+
+/**
+ * A whole number: money in paisa, a limit, a quantity. `nullable`: null means none;
+ * `optional`: may be left out.
+ */
+export function IntField(options: {
+  min: number;
+  max: number;
+  optional?: boolean;
+  nullable?: boolean;
+  description?: string;
+}) {
+  const { min, max, optional = false, nullable = false, description } = options;
+  return applyDecorators(
+    ApiProperty({
+      type: 'integer',
+      minimum: min,
+      maximum: max,
+      required: !optional,
+      nullable,
+      description,
+    }),
+    ValidateIf(
+      (_object, value) => !(optional && value === undefined) && !(nullable && value === null),
+    ),
+    IsInt(),
+    Min(min),
+    Max(max),
+  );
+}
+
+/** Distinct ids, at most `max`. May be left out. */
+export function IdListField(max: number, description?: string) {
+  return applyDecorators(
+    ApiPropertyOptional({ type: [String], format: 'uuid', maxItems: max, description }),
+    MayBeOmitted(),
+    IsArray(),
+    ArrayMaxSize(max),
+    ArrayUnique(),
+    IsUUID(undefined, { each: true }),
+  );
+}
+
+/** A moment with its UTC offset, or null. May be left out. */
+export function NullableInstantField(description?: string) {
+  return applyDecorators(
+    ApiPropertyOptional({ type: String, format: 'date-time', nullable: true, description }),
+    IsOptional(),
+    IsISO8601({ strict: true }),
+    Matches(/T.*(?:Z|[+-]\d{2}:\d{2})$/, {
+      message: '$property must have a time and a UTC offset',
+    }),
   );
 }
 

@@ -60,6 +60,20 @@ export const ErrorCode = {
   VARIANT_HAS_STOCK: 'VARIANT_HAS_STOCK',
   // Inventory
   INSUFFICIENT_STOCK: 'INSUFFICIENT_STOCK',
+  // Cart
+  CART_FULL: 'CART_FULL',
+  QUANTITY_LIMIT_REACHED: 'QUANTITY_LIMIT_REACHED',
+  // Coupons: why one cannot be used
+  COUPON_NOT_FOUND: 'COUPON_NOT_FOUND',
+  COUPON_NOT_STARTED: 'COUPON_NOT_STARTED',
+  COUPON_EXPIRED: 'COUPON_EXPIRED',
+  COUPON_USED_UP: 'COUPON_USED_UP',
+  COUPON_ALREADY_USED: 'COUPON_ALREADY_USED',
+  COUPON_NOT_APPLICABLE: 'COUPON_NOT_APPLICABLE',
+  COUPON_MIN_ORDER: 'COUPON_MIN_ORDER',
+  COUPON_PAYMENT_METHOD: 'COUPON_PAYMENT_METHOD',
+  // Shipping
+  CITY_IN_USE: 'CITY_IN_USE',
   // Images
   IMAGE_TYPE_UNSUPPORTED: 'IMAGE_TYPE_UNSUPPORTED',
   IMAGE_DIMENSIONS_INVALID: 'IMAGE_DIMENSIONS_INVALID',
@@ -74,3 +88,6 @@ export const ErrorCode = {
 } as const;
 
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];
+
+/** The `COUPON_*` codes: thrown when a coupon is applied, shown when one stops working. */
+export type CouponProblem = Extract<ErrorCode, `COUPON_${string}`>;

@@ -80,7 +80,18 @@
     "ACCOUNT_SUSPENDED": "This account is suspended. Please contact the store.",
     "ADDRESS_LIMIT_REACHED": "You've saved as many addresses as you can. Delete one first.",
     "TEMPLATE_REQUIRED": "Customers can't sign in without this message, so it must stay active.",
-    "WEBHOOK_SIGNATURE_INVALID": "The sender of this request couldn't be verified."
+    "WEBHOOK_SIGNATURE_INVALID": "The sender of this request couldn't be verified.",
+    "CART_FULL": "Your cart is full. Take something out first.",
+    "QUANTITY_LIMIT_REACHED": "That's more of one item than you can order at once.",
+    "COUPON_NOT_FOUND": "We don't know this code. Check how it's spelled.",
+    "COUPON_NOT_STARTED": "This coupon can't be used yet.",
+    "COUPON_EXPIRED": "This coupon has expired.",
+    "COUPON_USED_UP": "This coupon has been used up.",
+    "COUPON_ALREADY_USED": "You've already used this coupon.",
+    "COUPON_NOT_APPLICABLE": "This coupon doesn't cover anything in your cart.",
+    "COUPON_MIN_ORDER": "Your cart is below the minimum for this coupon.",
+    "COUPON_PAYMENT_METHOD": "This coupon doesn't work with the chosen payment method.",
+    "CITY_IN_USE": "Customers have saved addresses in this city. Deactivate it instead."
   },
   "validation": {
     "required": "Required",
@@ -129,14 +140,18 @@
     "otpCode": "Enter the 6-digit code",
     "identifier": "Enter an email address or a Pakistani mobile number",
     "postalCode": "5 digits, e.g. 54000",
-    "placeholders": "Use only the placeholders listed below, and keep the code or link the message is about"
+    "placeholders": "Use only the placeholders listed below, and keep the code or link the message is about",
+    "couponCode": "3 to 30 letters, digits, hyphens or underscores",
+    "percent": "Enter a percentage above 0 and up to 100, e.g. 10 or 12.5",
+    "endAfterStart": "Must be after the start"
   },
   "store": {
     "layout": {
       "skipToContent": "Skip to content",
       "footer": "© {year} {brand}",
       "categories": "Categories",
-      "account": "My account"
+      "account": "My account",
+      "cart": "{count, plural, =0 {Empty cart} one {Cart: # item} other {Cart: # items}}"
     },
     "home": {
       "hero": {
@@ -407,6 +422,64 @@
           "cancel": "Cancel"
         }
       }
+    },
+    "cart": {
+      "title": "Your cart",
+      "loading": "Loading your cart…",
+      "retry": "Try again",
+      "empty": "Your cart is empty.",
+      "browse": "Continue shopping",
+      "items": "Items in your cart",
+      "add": "Add to cart",
+      "added": "Added to your cart.",
+      "view": "View cart",
+      "quantity": "Quantity",
+      "decrease": "One less",
+      "increase": "One more",
+      "quantityOf": "Quantity of {name}",
+      "decreaseOf": "One less of {name}",
+      "increaseOf": "One more of {name}",
+      "remove": "Remove",
+      "removeNamed": "Remove {name}",
+      "optionName": "{name}:",
+      "finalSale": "Final sale: this item cannot be returned.",
+      "notThatMany": "There aren't that many left. Try a lower quantity.",
+      "problem": {
+        "UNAVAILABLE": "This item is no longer available.",
+        "OUT_OF_STOCK": "Sold out.",
+        "NOT_ENOUGH_STOCK": "There aren't that many left. Lower the quantity."
+      },
+      "coupon": {
+        "label": "Coupon code",
+        "apply": "Apply",
+        "applied": "Coupon: <code></code>",
+        "remove": "Remove",
+        "removeNamed": "Remove coupon {code}",
+        "minOrder": "This coupon needs items worth at least {amount}.",
+        "only": {
+          "ONLINE": "Only when you pay online.",
+          "COD": "Only when you pay cash on delivery."
+        }
+      },
+      "merge": {
+        "title": "We added the items from before you signed in, except for:",
+        "REMOVED": "{name}: no longer available, so left out",
+        "REDUCED": "{name}: the quantity is lower, as we couldn't add them all",
+        "dismiss": "OK"
+      },
+      "summary": {
+        "title": "Order summary",
+        "subtotal": "Items",
+        "discount": "Discount",
+        "delivery": "Delivery",
+        "free": "Free",
+        "atCheckout": "Worked out at checkout",
+        "total": "Total",
+        "untilFree": "Add <amount></amount> more for free delivery.",
+        "checkout": "Checkout",
+        "checkoutSoon": "Ordering isn't open yet. Your cart is kept for you.",
+        "solveFirst": "Change or remove the marked items first."
+      }
     }
   },
   "admin": {
@@ -424,7 +497,9 @@
       "roles": "Roles",
       "settings": "Settings",
       "auditLogs": "Audit log",
-      "messageTemplates": "Message templates"
+      "messageTemplates": "Message templates",
+      "coupons": "Coupons",
+      "shipping": "Shipping"
     },
     "shell": {
       "loadFailed": "Couldn't load your account",
@@ -450,7 +525,9 @@
         "auditLogs": "Who changed what, and when.",
         "products": "Create, price and publish what the store sells.",
         "inventory": "Stock levels, corrections and history.",
-        "messageTemplates": "Edit the texts and emails customers get."
+        "messageTemplates": "Edit the texts and emails customers get.",
+        "coupons": "Discount codes, their rules and who used them.",
+        "shipping": "Delivery fees by zone, and the cities you deliver to."
       }
     },
     "login": {
@@ -1323,6 +1400,223 @@
         "hint": "With example values. Nothing is saved or sent.",
         "email": "Email preview",
         "sms": "{length} characters, billed as {segments, plural, one {# SMS} other {# SMS}}"
+      }
+    },
+    "coupons": {
+      "title": "Coupons",
+      "description": "Discount codes customers enter in the cart. An order takes one.",
+      "empty": "No coupons found",
+      "deleted": "Coupon deleted",
+      "confirmDelete": "Delete the coupon {code}? It stops working at once.",
+      "always": "Always",
+      "from": "From {time}",
+      "until": "Until {time}",
+      "upTo": "Up to {amount}",
+      "usedOf": "{used} of {limit}",
+      "type": {
+        "PERCENTAGE": "Percentage",
+        "FIXED": "Fixed amount",
+        "FREE_SHIPPING": "Free delivery"
+      },
+      "scope": {
+        "ALL": "Everything",
+        "CATEGORIES": "Some categories",
+        "PRODUCTS": "Some products"
+      },
+      "payment": {
+        "ANY": "Any",
+        "ONLINE": "Online payment only",
+        "COD": "Cash on delivery only"
+      },
+      "state": {
+        "ACTIVE": "Active",
+        "SCHEDULED": "Not started",
+        "EXPIRED": "Expired",
+        "USED_UP": "Used up",
+        "DISABLED": "Off"
+      },
+      "columns": {
+        "code": "Code",
+        "discount": "Discount",
+        "period": "Works",
+        "used": "Used",
+        "state": "Status",
+        "actions": "Actions"
+      },
+      "filters": {
+        "search": "Search code or note",
+        "state": "Status"
+      },
+      "actions": {
+        "create": "New coupon",
+        "edit": "Edit",
+        "editNamed": "Edit {code}",
+        "uses": "Uses",
+        "usesNamed": "Uses of {code}",
+        "delete": "Delete",
+        "deleteNamed": "Delete {code}",
+        "cancel": "Cancel"
+      },
+      "uses": {
+        "title": "Uses of {code}",
+        "empty": "Nobody has used this coupon yet",
+        "columns": {
+          "time": "Time",
+          "phone": "Phone",
+          "discount": "Discount",
+          "status": "Status"
+        },
+        "status": {
+          "ACTIVE": "Counts",
+          "REVERSED": "Given back"
+        }
+      },
+      "form": {
+        "createTitle": "New coupon",
+        "editTitle": "Edit coupon",
+        "code": "Code",
+        "codeHint": "What customers type, in any case. Can't be changed later.",
+        "fixed": "The code and the kind of discount can't be changed.",
+        "type": "Kind of discount",
+        "percent": "Discount (%)",
+        "amount": "Discount (Rs)",
+        "maxDiscount": "Highest discount (Rs)",
+        "noLimit": "Leave empty for no limit.",
+        "minOrderValue": "Lowest order value (Rs)",
+        "minOrderHint": "All items in the cart, before the discount and delivery. Empty = none.",
+        "scope": "Applies to",
+        "categories": "Categories",
+        "categoriesHint": "Their subcategories are included.",
+        "products": "Products",
+        "excludeSaleItems": "Not on sale items",
+        "excludeSaleItemsHint": "Leaves out items with a crossed-out price.",
+        "payment": "Payment method",
+        "startsAt": "Starts",
+        "endsAt": "Ends",
+        "timeHint": "Pakistan time. Empty = no limit.",
+        "usageLimitTotal": "Uses in total",
+        "usageLimitPerCustomer": "Uses per customer",
+        "description": "Note",
+        "descriptionHint": "Only staff see it.",
+        "isActive": "On",
+        "isActiveHint": "Turn it off to stop the coupon at once.",
+        "create": "Create coupon",
+        "save": "Save",
+        "cancel": "Cancel",
+        "created": "Coupon created",
+        "saved": "Changes saved"
+      }
+    },
+    "shipping": {
+      "title": "Shipping",
+      "description": "What delivery costs in each city.",
+      "defaults": {
+        "feeOnly": "Cities outside an active zone pay {fee}.",
+        "withThreshold": "Cities outside an active zone pay {fee}. Orders from {threshold} ship free.",
+        "change": "Change in Settings"
+      },
+      "tabs": {
+        "zones": "Zones",
+        "cities": "Cities"
+      },
+      "zones": {
+        "edit": "Edit",
+        "editNamed": "Edit {name}",
+        "delete": "Delete",
+        "deleteNamed": "Delete {name}",
+        "cancel": "Cancel",
+        "active": "Active",
+        "inactive": "Inactive",
+        "create": "New zone",
+        "empty": "No zones yet: every city pays the default fee",
+        "deleted": "Zone deleted",
+        "confirmDelete": "Delete the zone {name}?",
+        "deleteHint": "Its cities go back to the default fee.",
+        "columns": {
+          "name": "Name",
+          "fee": "Fee",
+          "threshold": "Free from",
+          "cities": "Cities",
+          "status": "Status",
+          "actions": "Actions"
+        },
+        "storeThreshold": "{amount} (default)",
+        "noThreshold": "Never",
+        "noCities": "None",
+        "separator": ", ",
+        "more": "and {count} more",
+        "form": {
+          "createTitle": "New zone",
+          "editTitle": "Edit zone",
+          "name": "Name",
+          "nameHint": "Only staff see it.",
+          "fee": "Delivery fee (Rs)",
+          "feeHint": "0 = always free.",
+          "threshold": "Free delivery from (Rs)",
+          "thresholdHint": "Empty = the store's default.",
+          "cities": "Cities",
+          "citiesHint": "A city is in one zone at most: choosing it here takes it out of the other.",
+          "cityInZone": "{city} (now in {zone})",
+          "isActive": "Active",
+          "isActiveHint": "While inactive, its cities pay the default fee.",
+          "create": "Create zone",
+          "save": "Save",
+          "cancel": "Cancel",
+          "created": "Zone created",
+          "saved": "Changes saved"
+        }
+      },
+      "cities": {
+        "edit": "Edit",
+        "editNamed": "Edit {name}",
+        "delete": "Delete",
+        "deleteNamed": "Delete {name}",
+        "cancel": "Cancel",
+        "active": "Active",
+        "inactive": "Inactive",
+        "create": "Add city",
+        "empty": "No cities found",
+        "deleted": "City deleted",
+        "confirmDelete": "Delete the city {name}?",
+        "noZone": "No zone",
+        "columns": {
+          "name": "City",
+          "province": "Province",
+          "zone": "Zone",
+          "status": "Status",
+          "actions": "Actions"
+        },
+        "filters": {
+          "search": "Search cities",
+          "province": "Province",
+          "zone": "Zone"
+        },
+        "province": {
+          "PUNJAB": "Punjab",
+          "SINDH": "Sindh",
+          "KHYBER_PAKHTUNKHWA": "Khyber Pakhtunkhwa",
+          "BALOCHISTAN": "Balochistan",
+          "ISLAMABAD": "Islamabad",
+          "AZAD_KASHMIR": "Azad Kashmir",
+          "GILGIT_BALTISTAN": "Gilgit-Baltistan"
+        },
+        "form": {
+          "createTitle": "Add a city",
+          "editTitle": "Edit city",
+          "name": "Name",
+          "province": "Province",
+          "zone": "Shipping zone",
+          "zoneHint": "Empty = the default fee.",
+          "aliases": "Other spellings",
+          "aliasesHint": "Press Enter after each. They match the city in couriers' lists.",
+          "isActive": "Active",
+          "isActiveHint": "Customers can't choose an inactive city.",
+          "create": "Add city",
+          "save": "Save",
+          "cancel": "Cancel",
+          "created": "City added",
+          "saved": "Changes saved"
+        }
       }
     }
   },

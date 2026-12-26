@@ -1,4 +1,11 @@
-import { AttributeType, DEFAULT_THEME, FilterDisplay } from '@storeapp/shared';
+import {
+  AttributeType,
+  CouponPaymentRestriction,
+  CouponType,
+  DEFAULT_THEME,
+  FilterDisplay,
+} from '@storeapp/shared';
+import { type CartCoupon, type CartLine } from '@/features/cart/cart-api';
 import {
   type Facets,
   type StoreCategory,
@@ -224,4 +231,32 @@ export const storyProduct: StoreProduct = {
   })),
   specifications: [],
   updatedAt: '2026-12-20T09:00:00.000Z',
+};
+
+export const storyCartLine: CartLine = {
+  variantId: 'navy-m',
+  sku: 'KURTA-NAVY-M',
+  slug: 'linen-kurta',
+  nameEn: 'Classic linen kurta',
+  nameUr: 'کلاسک لینن کرتا',
+  options: [
+    { nameEn: 'Colour', nameUr: 'رنگ', labelEn: 'Navy', labelUr: 'نیوی', unit: null },
+    { nameEn: 'Size', nameUr: 'سائز', labelEn: 'M', labelUr: 'میڈیم', unit: null },
+  ],
+  image: image('front'),
+  quantity: 2,
+  unitPrice: 450_000,
+  compareAtPrice: 525_000,
+  subtotal: 900_000,
+  discount: 0,
+  isReturnable: true,
+  problem: null,
+};
+
+export const storyCoupon: CartCoupon = {
+  code: 'WELCOME10',
+  type: CouponType.PERCENTAGE,
+  paymentMethodRestriction: CouponPaymentRestriction.ANY,
+  problem: null,
+  minOrderValue: null,
 };

@@ -45,3 +45,9 @@ export function isApiError(value: unknown): value is ApiError {
     'details' in value
   );
 }
+
+/** A positive whole number the API sent along in `details`, e.g. how long to wait. */
+export function errorNumber(error: ApiError, name: string): number | null {
+  const value = Number(error.details.find((d) => d.field === name)?.message);
+  return Number.isInteger(value) && value > 0 ? value : null;
+}

@@ -1,0 +1,17 @@
+@use 'tokens' as *;
+
+.box {
+  display: grid;
+  gap: $space-4;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-4;
+  align-items: center;
+}
+
+.button {
+  flex: 1 1 12rem;
+}

@@ -58,7 +58,7 @@ in rupees. Anything invalid there is ignored, never an error. Filters are drawn 
 - Every endpoint goes through `baseApi` (`lib/api/base-api.ts`), whose base query
   (`lib/api/base-query.ts`) calls `/api/v1` same-origin, adds the CSRF header, refreshes
   once on 401 and retries, dispatches `sessionEnded` (staff) or `customerSessionEnded` when
-  the session is gone, and turns
+  the session is gone (cart requests go on as a guest's instead), and turns
   every failure into an `ApiError` `{ status, code, details, requestId }`. Responses keep
   the envelope; endpoints unwrap `data` in `transformResponse`.
 - Show API error messages by translating the error `code` (`errors.<CODE>`, via
@@ -69,6 +69,8 @@ in rupees. Anything invalid there is ignored, never an error. Filters are drawn 
 
 - The web only **displays** amounts the API returns (quote, cart, order). It never
   computes totals, discounts or fees itself.
+- The cart lives in the RTK Query cache (`features/cart/cart-api.ts`): every change answers
+  with the whole cart, which replaces it. No optimistic totals.
 - Format money and numbers only through `formatMoney()` / `formatNumber()` from
   `packages/shared`.
 
@@ -87,6 +89,9 @@ in rupees. Anything invalid there is ignored, never an error. Filters are drawn 
 - Server validation errors map back onto fields from `error.details` with
   `serverFieldErrors()` (`forms/server-errors.ts`), which translates the class-validator
   rule name (`isEmail` → `validation.email`), never the server's text.
+- Times are typed in Pakistan time (`type="datetime-local"`) and converted with
+  `businessDateTimeToIso()` and `isoToBusinessDateTime()`.
+- Formik validates empty text as `undefined`: a schema must not call `.defined()` on it.
 - Amounts and numbers use `MoneyField` (rupees as typed; send `parseRupeeInput()`) and
   `NumberField` (null while empty) from `components/admin/number-fields.tsx`.
 - A form that shows data without the permission to change it: `<FormikForm disabled>`.

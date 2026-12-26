@@ -24,6 +24,8 @@ export const Patterns = {
   SKU: /^[A-Z0-9]+(?:[-_./][A-Z0-9]+)*$/,
   /** EAN, UPC and Code 128 style barcodes. */
   BARCODE: /^[A-Za-z0-9-]{4,48}$/,
+  /** Coupon codes, 3 to 30 characters, in upper case: `EID-2027`. */
+  COUPON_CODE: /^[A-Z0-9][A-Z0-9_-]{1,28}[A-Z0-9]$/,
   HEX_COLOR: /^#[0-9a-fA-F]{6}$/,
   /** Keys of `socialLinks`, e.g. `instagram`. */
   SOCIAL_NETWORK: /^[a-z][a-z0-9_]{0,29}$/,

@@ -26,6 +26,8 @@ describe('Demo catalogs (e2e)', () => {
       categories: true,
       products: true,
       pictures: true,
+      zones: true,
+      coupons: true,
     });
     const counts = async () => {
       const [row] = (await db.query(
@@ -44,6 +46,8 @@ describe('Demo catalogs (e2e)', () => {
       categories: false,
       products: false,
       pictures: false,
+      zones: false,
+      coupons: false,
     });
     expect(await counts()).toEqual(before);
 

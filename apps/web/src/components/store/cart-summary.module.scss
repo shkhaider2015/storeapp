@@ -1,0 +1,33 @@
+@use 'tokens' as *;
+@use 'typography' as *;
+
+.summary {
+  display: grid;
+  gap: $space-4;
+  align-content: start;
+  padding: $space-5;
+}
+
+.amounts {
+  display: grid;
+  gap: $space-2;
+  margin: 0;
+
+  div {
+    display: flex;
+    gap: $space-4;
+    justify-content: space-between;
+  }
+
+  dd {
+    margin: 0;
+    text-align: end;
+  }
+}
+
+.total {
+  padding-block-start: $space-3;
+  font-size: 1.125rem;
+  font-weight: 700;
+  border-block-start: 1px solid $color-border;
+}

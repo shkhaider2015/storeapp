@@ -22,6 +22,7 @@ import { ProductAttributesService } from './services/product-attributes.service'
 import { ProductRecordsService } from './services/product-records.service';
 import { ProductVariantsService } from './services/product-variants.service';
 import { ProductsService } from './services/products.service';
+import { VariantOffersService } from './services/variant-offers.service';
 
 const SERVICES = [
   CategoriesService,
@@ -30,6 +31,7 @@ const SERVICES = [
   ProductsService,
   ProductAttributesService,
   ProductVariantsService,
+  VariantOffersService,
 ];
 
 /** Categories, attributes, products and variants (docs/02-data-model.md §4). */

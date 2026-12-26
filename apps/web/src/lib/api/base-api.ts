@@ -24,6 +24,10 @@ export const baseApi = createApi({
     'Customer',
     'Address',
     'MessageTemplate',
+    'Cart',
+    'Coupon',
+    'ShippingZone',
+    'City',
   ],
   endpoints: () => ({}),
 });

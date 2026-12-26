@@ -81,6 +81,27 @@ export function businessDayStart(day: string, offsetDays = 0): string {
   return new Date(instant).toISOString();
 }
 
+const BUSINESS_DATE_TIME = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})$/;
+
+/**
+ * The instant of a wall-clock time in Asia/Karachi (`YYYY-MM-DDTHH:mm`, what a
+ * `datetime-local` input gives), as an ISO string.
+ */
+export function businessDateTimeToIso(local: string): string {
+  const match = BUSINESS_DATE_TIME.exec(local);
+  const wall = match ? Date.parse(`${local}:00Z`) : NaN;
+  if (Number.isNaN(wall)) throw new RangeError(`Invalid business date and time: ${local}`);
+  const first = wall - businessOffsetMinutes(wall) * 60_000;
+  return new Date(wall - businessOffsetMinutes(first) * 60_000).toISOString();
+}
+
+/** The other way round: an instant as `YYYY-MM-DDTHH:mm` in Asia/Karachi. */
+export function isoToBusinessDateTime(value: Date | string): string {
+  const ms = new Date(value).getTime();
+  if (Number.isNaN(ms)) throw new RangeError(`Invalid date: ${String(value)}`);
+  return new Date(ms + businessOffsetMinutes(ms) * 60_000).toISOString().slice(0, 16);
+}
+
 /** Today's date in Asia/Karachi as `YYYY-MM-DD`. */
 export function businessToday(now: Date = new Date()): string {
   return new Intl.DateTimeFormat('en-CA', {

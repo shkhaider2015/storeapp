@@ -130,7 +130,7 @@ phases **L1–L3** at the end; everything before them runs on mock providers.
   the demo product pages (en and ur): SEO 100, accessibility 100. Tests:
   `apps/api/test/storefront.e2e-spec.ts`, `e2e/tests/storefront.spec.ts` (with axe checks)
   and unit tests for URL parameters, variant choice and structured data. The home banner is
-  a fixed welcome until Phase 19. Later: "Add to cart" (Phase 10), best-selling order
+  a fixed welcome until Phase 19. Later: best-selling order
   (needs orders). Open: Lighthouse **performance** on a simulated phone is about 50, mostly
   shared JavaScript (Ant Design, Redux, Sentry) on every page.
 
@@ -164,6 +164,15 @@ phases **L1–L3** at the end; everything before them runs on mock providers.
 - Coupon engine (all rules from the brief) + `pricing` totals engine with allocation.
 - **Done when**: pricing engine has table-driven unit tests for every coupon rule and
   rounding; cart merge tests.
+- **Built**: API modules `shipping`, `coupons`, `pricing` and `cart`, city admin in
+  `geography` (rules: doc 11 §11–12); "Add to cart" on the product page, the cart link with its
+  count, `/cart`, `/admin/coupons` and `/admin/shipping`; demo zones and coupons. Tests:
+  `pricing-engine.spec.ts` and `cart-merge.spec.ts` (table-driven), `allocate.spec.ts`,
+  `apps/api/test/{cart,coupons,shipping}.e2e-spec.ts`, `e2e/tests/cart.spec.ts` (with axe
+  checks) and unit tests for the forms.
+- **Later**: Phase 11 uses `PricingService.quote()` for the checkout quote and the order,
+  redeems coupons and gives them back, and enables the "Checkout" button, which is disabled
+  with a note until then.
 
 ### Phase 11 · Checkout, orders, COD and mock online payment
 - Quote endpoint, checkout phone OTP token (ONLINE and COD), place order (idempotent, transactional stock decrement,
