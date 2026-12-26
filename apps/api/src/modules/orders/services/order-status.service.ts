@@ -16,6 +16,7 @@ import { Order } from '../entities/order.entity';
 export interface StatusReason {
   reasonCode?: string;
   note?: string;
+  metadata?: Record<string, unknown>;
 }
 
 /** The two status columns of an order, and the lock that everything else starts with. */

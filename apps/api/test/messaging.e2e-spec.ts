@@ -8,6 +8,7 @@ import type { Queue } from 'bullmq';
 import type Redis from 'ioredis';
 import request from 'supertest';
 import type { DataSource } from 'typeorm';
+import { DEFAULT_MESSAGE_TEMPLATES } from '../src/database/seeds/message-templates.seed';
 import { QueueName } from '../src/core/queues/queue-names';
 import { REDIS } from '../src/core/redis/redis.module';
 import {
@@ -255,7 +256,8 @@ describe('Customer messages (e2e)', () => {
       const session = await signIn(app, user.email);
       const all = (await session.get('/admin/message-templates').expect(200)).body
         .data as Template[];
-      expect(all).toHaveLength(22);
+      // Every seeded template, in both languages.
+      expect(all).toHaveLength(DEFAULT_MESSAGE_TEMPLATES.length * 2);
       const pick = (channel: string) =>
         all.find((t) => t.event === 'OTP' && t.channel === channel && t.locale === 'en')!;
       const template = pick('SMS');

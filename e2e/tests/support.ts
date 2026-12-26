@@ -127,14 +127,19 @@ export async function lastMessage(request: APIRequestContext, to: string): Promi
 
 /**
  * Picks options of an Ant Design select. Waits until the list has opened: a click during its
- * animation can be lost.
+ * animation can be lost. A searchable select gets the option typed first: its list is virtual
+ * and only draws what is in view, which other suites' records can push out of it.
  */
 export async function choose(page: Page, select: Locator, ...options: string[]): Promise<void> {
   await select.click();
   const list = page.locator(
     '.ant-select-dropdown:not(.ant-select-dropdown-hidden):not([class*="ant-slide-up-"])',
   );
-  for (const option of options) await list.getByText(option, { exact: true }).click();
+  const searchable = await select.isEditable().catch(() => false);
+  for (const option of options) {
+    if (searchable) await select.fill(option);
+    await list.getByText(option, { exact: true }).click();
+  }
 }
 
 export interface Created {

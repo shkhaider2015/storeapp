@@ -25,15 +25,18 @@ import { Audited } from '../../../core/audit/audited.decorator';
 import { bigintNumber } from '../../../core/database/transformers';
 import { uuidv7 } from '../../../core/database/uuid';
 import { Coupon } from '../../coupons/entities/coupon.entity';
+import { Courier } from '../../couriers/entities/courier.entity';
 import { Customer } from '../../customers/entities/customer.entity';
 import { City } from '../../geography/entities/city.entity';
+import { StaffUser } from '../../staff/entities/staff-user.entity';
 
 const money = { type: 'bigint', transformer: bigintNumber } as const;
 
 /**
  * An order (docs/02-data-model.md §9). Prices, names and the address are copies made when it
- * was placed. Never deleted. `status` and `payment_status` change only through the state
- * machines; columns of later phases (courier, delivery, returns) come with those phases.
+ * was placed, changed later only by staff edits. Never deleted. `status` and `payment_status`
+ * change only through the state machines; columns of later phases (delivery, returns) come
+ * with those phases.
  */
 @Entity('orders')
 @Audited({
@@ -63,6 +66,11 @@ const money = { type: 'bigint', transformer: bigintNumber } as const;
 @Index('ix_orders_ship_city', ['shipCityId'])
 @Index('ix_orders_coupon', ['couponId'])
 @Index('ix_orders_created_at', ['createdAt'])
+@Index('ix_orders_selected_courier', ['selectedCourierId'])
+@Index('ix_orders_confirmed_by', ['confirmedBy'])
+@Index('ix_orders_review', ['createdAt'], {
+  where: `"requires_manual_review" AND "status" = 'PENDING_CONFIRMATION'`,
+})
 @Index('ix_orders_reservation', ['reservationExpiresAt'], {
   where: `"status" = 'PENDING_PAYMENT'`,
 })
@@ -89,6 +97,13 @@ const money = { type: 'bigint', transformer: bigintNumber } as const;
   'ck_orders_reservation',
   `"status" <> 'PENDING_PAYMENT' OR "reservation_expires_at" IS NOT NULL`,
 )
+// One way only: holding sets it before the status changes, resuming clears it after.
+@Check('ck_orders_held_from', `"status" <> 'ON_HOLD' OR "held_from_status" IS NOT NULL`)
+@Check(
+  'ck_orders_held_from_status',
+  `"held_from_status" IN ('CONFIRMED', 'PICKING', 'VERIFYING', 'PACKING')`,
+)
+@Check('ck_orders_shipping_fee_override', `"shipping_fee_override" >= 0`)
 export class Order {
   @PrimaryColumn({ type: 'uuid', primaryKeyConstraintName: 'pk_orders' })
   id!: string;
@@ -208,6 +223,35 @@ export class Order {
   /** End of the online payment window: then the order is cancelled and the stock released. */
   @Column({ name: 'reservation_expires_at', type: 'timestamptz', nullable: true })
   reservationExpiresAt!: Date | null;
+
+  /** Delivery fee set by staff, before a free-shipping coupon; null = the city's rate. */
+  @Column({ name: 'shipping_fee_override', ...money, nullable: true })
+  shippingFeeOverride!: number | null;
+
+  /** Chosen when it is confirmed; booked with when it is packed. */
+  @Column({ name: 'selected_courier_id', type: 'uuid', nullable: true })
+  selectedCourierId!: string | null;
+
+  @ManyToOne(() => Courier, { onDelete: 'NO ACTION' })
+  @JoinColumn({
+    name: 'selected_courier_id',
+    foreignKeyConstraintName: 'fk_orders_selected_courier',
+  })
+  selectedCourier?: Courier | null;
+
+  @Column({ name: 'confirmed_at', type: 'timestamptz', nullable: true })
+  confirmedAt!: Date | null;
+
+  @Column({ name: 'confirmed_by', type: 'uuid', nullable: true })
+  confirmedBy!: string | null;
+
+  @ManyToOne(() => StaffUser, { onDelete: 'NO ACTION' })
+  @JoinColumn({ name: 'confirmed_by', foreignKeyConstraintName: 'fk_orders_confirmed_by' })
+  confirmer?: StaffUser | null;
+
+  /** While ON_HOLD: the status it was held in. */
+  @Column({ name: 'held_from_status', type: 'text', nullable: true })
+  heldFromStatus!: OrderStatus | null;
 
   /** Confirming it needs `orders.confirm_flagged` and a note. */
   @Column({ name: 'requires_manual_review', type: 'boolean', default: false })

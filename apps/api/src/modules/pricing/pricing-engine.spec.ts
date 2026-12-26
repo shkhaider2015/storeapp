@@ -70,6 +70,7 @@ describe('priceOrder', () => {
         discountTotal: 0,
         shippingFee: null,
         shippingDiscount: 0,
+        manualDiscount: 0,
         codFee: 0,
         taxTotal: 0,
         total: 237_035,
@@ -128,6 +129,34 @@ describe('priceOrder', () => {
       expect(result.lines.map((l) => l.discount)).toEqual(shares);
       expect(result.lines.reduce((sum, l) => sum + l.discount, 0)).toBe(result.discountTotal);
       expect(result.lines.reduce((sum, l) => sum + l.total, 0)).toBe(result.total);
+    });
+  });
+
+  describe('a discount by staff', () => {
+    it.each<[string, Partial<PricingCoupon> | undefined, number[], number, number[], number]>([
+      ['alone, by largest remainder', undefined, [100, 200], 100, [33, 67], 100],
+      // 10 % off 300 = 30, then 100 more over what is left (90 and 180).
+      ['after the coupon', {}, [100, 200], 100, [10 + 33, 20 + 67], 130],
+      ['never more than the items cost', undefined, [100, 200], 9_999, [100, 200], 300],
+      ['nothing', undefined, [100, 200], 0, [0, 0], 0],
+    ])('%s', (_name, coupon, prices, manualDiscount, shares, discountTotal) => {
+      const result = price(
+        { lines: prices.map((p, i) => line(`l${i}`, p)), manualDiscount },
+        coupon,
+      );
+      expect(result.lines.map((l) => l.discount)).toEqual(shares);
+      expect(result.discountTotal).toBe(discountTotal);
+      expect(result.manualDiscount).toBe(discountTotal - (coupon ? 30 : 0));
+      expect(result.lines.reduce((sum, l) => sum + l.total, 0)).toBe(result.total);
+    });
+
+    it('counts towards the free-shipping threshold, like a coupon', () => {
+      const result = price({
+        lines: [line('a', rs(1000))],
+        manualDiscount: rs(100),
+        shipping: { fee: rs(250), freeThreshold: rs(1000) },
+      });
+      expect(result).toMatchObject({ shippingFee: rs(250), total: rs(1150) });
     });
   });
 

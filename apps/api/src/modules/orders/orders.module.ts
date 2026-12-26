@@ -4,6 +4,7 @@ import { QueuesModule } from '../../core/queues/queues.module';
 import { CatalogModule } from '../catalog/catalog.module';
 import { CodModule } from '../cod/cod.module';
 import { CouponsModule } from '../coupons/coupons.module';
+import { CouriersModule } from '../couriers/couriers.module';
 import { CustomersModule } from '../customers/customers.module';
 import { GeographyModule } from '../geography/geography.module';
 import { InventoryModule } from '../inventory/inventory.module';
@@ -11,20 +12,27 @@ import { MediaModule } from '../media/media.module';
 import { MessagingModule } from '../messaging/messaging.module';
 import { PaymentsModule } from '../payments/payments.module';
 import { SettingsModule } from '../settings/settings.module';
+import { ShippingModule } from '../shipping/shipping.module';
 import { WebhooksModule } from '../webhooks/webhooks.module';
 import { AccountOrdersController } from './controllers/account-orders.controller';
+import { AdminOrdersController } from './controllers/admin-orders.controller';
 import { PaymentWebhookController } from './controllers/payment-webhook.controller';
 import { StoreOrdersController } from './controllers/store-orders.controller';
 import { StoreTrackingController } from './controllers/store-tracking.controller';
 import { OrderDiscount } from './entities/order-discount.entity';
+import { OrderEdit } from './entities/order-edit.entity';
 import { OrderItem } from './entities/order-item.entity';
+import { OrderNote } from './entities/order-note.entity';
 import { OrderNumberCounter } from './entities/order-number-counter.entity';
 import { Order } from './entities/order.entity';
 import { OrderAccessCookie } from './order-access-cookie';
 import { PaymentsProcessor } from './processors/payments.processor';
 import { ReservationsProcessor } from './processors/reservations.processor';
+import { AdminOrderActionsService } from './services/admin-order-actions.service';
+import { AdminOrderQueryService } from './services/admin-order-query.service';
 import { CustomerOrdersService } from './services/customer-orders.service';
 import { OrderCancellationService } from './services/order-cancellation.service';
+import { OrderEditService } from './services/order-edit.service';
 import { OrderExpiryService } from './services/order-expiry.service';
 import { OrderPaymentsService } from './services/order-payments.service';
 import { OrderPlacementService } from './services/order-placement.service';
@@ -42,7 +50,14 @@ import { ReservationsService } from './services/reservations.service';
  */
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Order, OrderItem, OrderDiscount, OrderNumberCounter]),
+    TypeOrmModule.forFeature([
+      Order,
+      OrderItem,
+      OrderDiscount,
+      OrderNumberCounter,
+      OrderEdit,
+      OrderNote,
+    ]),
     QueuesModule,
     // The entities an order points at.
     CatalogModule,
@@ -51,14 +66,19 @@ import { ReservationsService } from './services/reservations.service';
     MediaModule,
     CodModule,
     CouponsModule,
+    CouriersModule,
     InventoryModule,
     MessagingModule,
     PaymentsModule,
     SettingsModule,
+    ShippingModule,
     WebhooksModule,
   ],
   providers: [
+    AdminOrderActionsService,
+    AdminOrderQueryService,
     CustomerOrdersService,
+    OrderEditService,
     OrderCancellationService,
     OrderExpiryService,
     OrderListener,
@@ -73,7 +93,10 @@ import { ReservationsService } from './services/reservations.service';
     OrderAccessCookie,
   ],
   exports: [
+    AdminOrderActionsService,
+    AdminOrderQueryService,
     CustomerOrdersService,
+    OrderEditService,
     OrderAccessCookie,
     OrderExpiryService,
     OrderPaymentsService,
@@ -97,6 +120,10 @@ export class OrdersModule {}
   ],
 })
 export class OrdersHttpModule {}
+
+/** `/admin/orders` (api only). */
+@Module({ imports: [OrdersModule, CouriersModule], controllers: [AdminOrdersController] })
+export class OrdersAdminModule {}
 
 /** Expiry, unconfirmed orders and payment events (worker only). */
 @Module({

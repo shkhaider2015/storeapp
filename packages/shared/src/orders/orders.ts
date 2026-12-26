@@ -1,4 +1,5 @@
 import { OrderStatus } from '../enums/statuses';
+import { AdminCancelReason } from './order-admin';
 
 /** Checkout and orders (docs/11-workflows.md §1–2). */
 export const OrderLimits = {
@@ -36,9 +37,10 @@ export const CustomerCancelReason = {
 } as const;
 export type CustomerCancelReason = (typeof CustomerCancelReason)[keyof typeof CustomerCancelReason];
 
-/** `orders.cancel_reason_code`: the customer's reason or why a job cancelled it. */
+/** `orders.cancel_reason_code`: the customer's or staff's reason, or why a job cancelled it. */
 export const CancelReason = {
   ...CustomerCancelReason,
+  ...AdminCancelReason,
   PAYMENT_WINDOW_EXPIRED: 'PAYMENT_WINDOW_EXPIRED',
   COD_NOT_CONFIRMED: 'COD_NOT_CONFIRMED',
 } as const;

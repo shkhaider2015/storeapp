@@ -14,6 +14,10 @@ export const MessageEvent = {
   /** The order is placed: paid online, or cash on delivery. */
   ORDER_CONFIRMATION: 'ORDER_CONFIRMATION',
   ORDER_CANCELLED: 'ORDER_CANCELLED',
+  /** Staff changed what the order costs. */
+  ORDER_UPDATED: 'ORDER_UPDATED',
+  /** Sent again by staff, or to a contact phone that was changed. */
+  ORDER_TRACKING_LINK: 'ORDER_TRACKING_LINK',
 } as const;
 export type MessageEvent = (typeof MessageEvent)[keyof typeof MessageEvent];
 
@@ -86,6 +90,20 @@ export const MESSAGE_EVENTS: Record<MessageEvent, MessageEventDefinition> = {
     channels: [MessageChannel.SMS, MessageChannel.WHATSAPP, MessageChannel.EMAIL],
     variables: ['brand', 'name', 'orderNumber', 'link'],
     required: ['orderNumber'],
+    whatsappVariables: ['name', 'orderNumber', 'link'],
+    essential: false,
+  },
+  ORDER_UPDATED: {
+    channels: [MessageChannel.SMS, MessageChannel.WHATSAPP, MessageChannel.EMAIL],
+    variables: ['brand', 'name', 'orderNumber', 'total', 'link'],
+    required: ['orderNumber', 'total'],
+    whatsappVariables: ['name', 'orderNumber', 'total', 'link'],
+    essential: false,
+  },
+  ORDER_TRACKING_LINK: {
+    channels: [MessageChannel.SMS, MessageChannel.WHATSAPP],
+    variables: ['brand', 'name', 'orderNumber', 'link'],
+    required: ['orderNumber', 'link'],
     whatsappVariables: ['name', 'orderNumber', 'link'],
     essential: false,
   },

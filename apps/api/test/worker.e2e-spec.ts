@@ -4,6 +4,8 @@ import { Test } from '@nestjs/testing';
 import type { Job, Queue } from 'bullmq';
 import { uuidv7 } from '../src/core/database/uuid';
 import { QueueName } from '../src/core/queues/queue-names';
+import { CourierCitySyncProcessor } from '../src/modules/couriers/processors/courier-city-sync.processor';
+import { CourierCitySyncJob } from '../src/modules/couriers/services/courier-city-sync.service';
 import {
   MaintenanceJob,
   MaintenanceProcessor,
@@ -72,5 +74,22 @@ describe('Worker process (e2e)', () => {
   it('expires an order from its own delayed job', async () => {
     const job = { name: ReservationJob.EXPIRE, data: { orderId: uuidv7() } } as Job;
     expect(await app.get(ReservationsProcessor).process(job)).toEqual({ cancelled: false });
+  });
+
+  it('fetches the couriers city lists every night at 03:00 Pakistan time', async () => {
+    const queue = app.get<Queue>(getQueueToken(QueueName.COURIER_CITY_SYNC));
+    const scheduler = await queue.getJobScheduler(CourierCitySyncJob.SYNC_ALL);
+    expect(scheduler).toMatchObject({ pattern: '0 3 * * *', tz: 'Asia/Karachi' });
+    const result = await app
+      .get(CourierCitySyncProcessor)
+      .process({ name: CourierCitySyncJob.SYNC_ALL } as Job);
+    // Only the mock courier is configured; the others wait for their APIs.
+    expect(result).toEqual({
+      MOCK: {
+        listed: expect.any(Number) as number,
+        served: expect.any(Number) as number,
+        unmatched: [],
+      },
+    });
   });
 });

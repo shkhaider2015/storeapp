@@ -41,24 +41,26 @@ describe('default message templates', () => {
 });
 
 describe('default order messages', () => {
-  it.each([MessageEvent.ORDER_CONFIRMATION, MessageEvent.ORDER_CANCELLED])(
-    '%s fits into two English and three Urdu SMS parts',
-    (event) => {
-      const { texts } = DEFAULT_MESSAGE_TEMPLATES.find(
-        (t) => t.event === event && t.channel === MessageChannel.SMS,
-      )!;
-      const link = `https://www.my-store.pk/ur/track/${'x'.repeat(43)}`;
-      const values = { orderNumber: 'ORD-2026-000123', link };
-      const en = fillTemplate(texts.en.body, { ...values, brand: 'Storeapp', total: 'Rs 125,500' });
-      const ur = fillTemplate(texts.ur.body, {
-        ...values,
-        brand: 'اسٹور ایپ',
-        total: '125,500 روپے',
-      });
-      expect(smsSize(en).segments).toBeLessThanOrEqual(2);
-      expect(smsSize(ur).segments).toBeLessThanOrEqual(3);
-    },
-  );
+  it.each([
+    MessageEvent.ORDER_CONFIRMATION,
+    MessageEvent.ORDER_CANCELLED,
+    MessageEvent.ORDER_UPDATED,
+    MessageEvent.ORDER_TRACKING_LINK,
+  ])('%s fits into two English and three Urdu SMS parts', (event) => {
+    const { texts } = DEFAULT_MESSAGE_TEMPLATES.find(
+      (t) => t.event === event && t.channel === MessageChannel.SMS,
+    )!;
+    const link = `https://www.my-store.pk/ur/track/${'x'.repeat(43)}`;
+    const values = { orderNumber: 'ORD-2026-000123', link };
+    const en = fillTemplate(texts.en.body, { ...values, brand: 'Storeapp', total: 'Rs 125,500' });
+    const ur = fillTemplate(texts.ur.body, {
+      ...values,
+      brand: 'اسٹور ایپ',
+      total: '125,500 روپے',
+    });
+    expect(smsSize(en).segments).toBeLessThanOrEqual(2);
+    expect(smsSize(ur).segments).toBeLessThanOrEqual(3);
+  });
 });
 
 describe('default cities', () => {

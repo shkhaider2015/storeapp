@@ -99,8 +99,8 @@ apps/api/
 │  │  │  │  └─ rapid/                    placeholder until docs arrive
 │  │  ├─ cod/                      COD rules, phone risk profiles; later settlements
 │  │  ├─ fulfillment/
-│  │  ├─ couriers/
-│  │  │  └─ providers/  courier-provider.interface.ts, mock/, postex/, tcs/
+│  │  ├─ couriers/                 coverage, overrides and the nightly city sync (Phase 12)
+│  │  │  └─ providers/  courier-provider.interface.ts, mock/, postex/, tcs/ (stubs)
 │  │  ├─ shipments/
 │  │  ├─ returns/
 │  │  ├─ refunds/
@@ -123,7 +123,7 @@ apps/api/
 │  │  ├─ data-source.ts             TypeORM CLI data source
 │  │  ├─ migrations/                timestamped, never edited after merge
 │  │  └─ seeds/                     superadmin, roles, cities, message templates,
-│  │                                couriers (later); demo/ (clothing,
+│  │                                couriers; demo/ (clothing,
 │  │                                perfume; its own command)
 │  └─ i18n/                         server-side message strings for SMS/email/PDF defaults
 ├─ test/                            API e2e (supertest) with a real Postgres/Redis

@@ -31,6 +31,10 @@ truth; where they refine the diagrams below:
 - Each transition lists the actor types allowed (`STAFF`, `CUSTOMER`, `SYSTEM`,
   `WEBHOOK`, `JOB`); courier-driven transitions also allow `STAFF` for ADMIN's manual
   override.
+- **Phase 12**: `EDIT_RESTART` (STAFF) takes an order from `PICKING` … `READY_FOR_COURIER`
+  back to `CONFIRMED` when an edit changes its items (docs/11-workflows.md §6). `HOLD` stores
+  the status it came from in `held_from_status`; `RESUME` always goes back to `CONFIRMED`,
+  waiting for a picker (Phase 13 decides what a resumed task does with the field).
 
 ---
 

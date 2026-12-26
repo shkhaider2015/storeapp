@@ -97,6 +97,17 @@ describe('order machine rules', () => {
     expect(findTransition(orderMachine, S.VERIFYING, 'VERIFY_MISMATCH')?.to).toBe(S.PICKING);
   });
 
+  it('sends an order whose items staff changed back to CONFIRMED, only before the handover', () => {
+    const restarts = orderMachine.transitions.filter((t) => t.event === 'EDIT_RESTART');
+    expect(restarts.map((t) => t.from).sort()).toEqual(
+      [S.PICKING, S.PICKED, S.VERIFYING, S.VERIFIED, S.PACKING, S.READY_FOR_COURIER].sort(),
+    );
+    for (const t of restarts) {
+      expect(t.to).toBe(S.CONFIRMED);
+      expect(t.actors).toEqual([ActorType.STAFF]);
+    }
+  });
+
   it('does not let a customer confirm an order', () => {
     expect(
       availableTransitions(orderMachine, S.PENDING_CONFIRMATION, ActorType.CUSTOMER).map(

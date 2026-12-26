@@ -256,6 +256,20 @@ export class CouponsService {
     );
   }
 
+  /**
+   * The coupon of an order, with its scope, even when it was deleted since: staff edits
+   * recalculate it on the new lines (docs/11-workflows.md §6).
+   */
+  async findForOrder(manager: EntityManager, couponId: string): Promise<CouponWithScope | null> {
+    const coupon = await manager.findOne(Coupon, { where: { id: couponId }, withDeleted: true });
+    return coupon && { coupon, ...(await this.scopeOf(manager, coupon.id)) };
+  }
+
+  /** An edit changed what the coupon takes off the order. */
+  async reprice(manager: EntityManager, orderId: string, discountAmount: number): Promise<void> {
+    await manager.update(CouponRedemption, { orderId }, { discountAmount });
+  }
+
   /** The order was cancelled: its use of a coupon no longer counts. */
   async giveBack(manager: EntityManager, orderId: string): Promise<void> {
     await this.recount(manager, orderId, CouponRedemptionStatus.REVERSED, -1);

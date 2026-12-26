@@ -104,6 +104,12 @@ export function PhoneRiskScreen() {
       render: (_, profile) => formatNumber(profile.cancelled, locale),
     },
     {
+      key: 'unreachable',
+      title: t('columns.unreachable'),
+      align: 'end',
+      render: (_, profile) => formatNumber(profile.unreachable, locale),
+    },
+    {
       key: 'reason',
       title: t('columns.reason'),
       render: (_, { reason, statusSetBy, statusSetAt }) => (

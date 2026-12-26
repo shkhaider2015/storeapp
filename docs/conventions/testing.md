@@ -34,6 +34,8 @@ Swagger documents the new endpoints; new reusable components have Storybook stor
   boundaries near midnight Karachi time).
 - Tests use mock providers only; never call a real external service.
 - Tests never depend on each other or on run order; each API e2e suite resets its data.
+  Store settings outlive a run (the browser tests change them): a suite whose amounts depend on
+  a fee sets it in `beforeAll`, and a suite that adds shipping zones removes them afterwards.
 - Do not weaken, skip or delete a failing test to get green CI. Fix the code or explain
   why the test is wrong.
 
@@ -57,6 +59,11 @@ Swagger documents the new endpoints; new reusable components have Storybook stor
 - Catalog helpers live in `test/support/catalog.ts` (`assignAttributes`,
   `createSimpleProduct`, `createImage`, …). They go through the API where that is cheap, so
   the records are valid.
+- Order administration helpers live in `test/support/admin-orders.ts`: `placeOrder` (through
+  the checkout; online orders are paid), `adminOrder`, `syncMockCourier` (what the nightly job
+  does), `mockCourier(app).cities` / `.unreachable` to change what the mock courier answers, and
+  `forceStatus`, a SQL fixture for the statuses this phase's API cannot reach yet (picking,
+  packing, the courier). Only tests move orders that way.
 - The mock gateway has a payment page: follow `payment.redirectUrl` and its links to pay,
   decline or cancel. Move an order's `reservation_expires_at` into the past with SQL, then call
   the expiry service or let the worker suite's job run.
@@ -67,7 +74,9 @@ Swagger documents the new endpoints; new reusable components have Storybook stor
 - `pnpm test:browser` from the root, after `pnpm build` (it runs the **built** API and web
   app). `global-setup.ts` runs the API's e2e global setup first (test database, Redis DB
   15, seeds), then Playwright starts the API on port 3101 and `next start` on 3100.
-- Tests run in order with one worker: they share one database. A suite that changes data
+- Tests run in order with one worker: they share one database. Files run alphabetically and
+  `admin-staff.spec.ts` must stay first: it tests the seeded SUPER_ADMIN's temporary password,
+  which `signInAsSuperAdmin()` replaces for everyone after it. A suite that changes data
   other runs depend on uses `test.describe.configure({ mode: 'serial' })`, and values it
   saves are unique per run (settings persist between runs).
 - Locally on a machine Playwright's Chromium doesn't support (e.g. macOS 12), run with
@@ -85,8 +94,9 @@ Swagger documents the new endpoints; new reusable components have Storybook stor
 - Playwright signs in as the seeded SUPER_ADMIN (`signInAsSuperAdmin()` in
   `e2e/tests/support.ts`) and creates records a test needs but does not test with
   `callApi()`. `lastMessage()` reads the newest queued code or link. `createProduct()` and `addToCart()`
-  get a shopper ready to check out. Per-role staff logins and the endpoint for courier events
-  come with the phases that need them.
+  get a shopper ready to check out. No worker runs, so the mock courier's city list is never
+  fetched: allow it for a city first (the couriers screen, or `PUT /admin/couriers/:id/coverage/:cityId`).
+  Per-role staff logins and the endpoint for courier events come with the phases that need them.
 
 ## UI checks
 

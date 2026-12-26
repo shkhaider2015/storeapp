@@ -9,13 +9,14 @@ import { CatalogAdminModule } from './modules/catalog/catalog-admin.module';
 import { CheckoutModule } from './modules/checkout/checkout.module';
 import { CodAdminModule } from './modules/cod/cod.module';
 import { CouponsAdminModule } from './modules/coupons/coupons.module';
+import { CouriersAdminModule } from './modules/couriers/couriers.module';
 import { AccountModule } from './modules/customers/customers.module';
 import { GeographyHttpModule } from './modules/geography/geography.module';
 import { HealthModule } from './modules/health/health.module';
 import { InventoryAdminModule } from './modules/inventory/inventory.module';
 import { MediaAdminModule } from './modules/media/media.module';
 import { MessagingHttpModule } from './modules/messaging/messaging.module';
-import { OrdersHttpModule } from './modules/orders/orders.module';
+import { OrdersAdminModule, OrdersHttpModule } from './modules/orders/orders.module';
 import { PaymentsHttpModule } from './modules/payments/payments.module';
 import { SettingsHttpModule } from './modules/settings/settings-http.module';
 import { ShippingAdminModule } from './modules/shipping/shipping.module';
@@ -45,8 +46,10 @@ import { StorefrontModule } from './modules/storefront/storefront.module';
     CartModule,
     CheckoutModule,
     OrdersHttpModule,
+    OrdersAdminModule,
     PaymentsHttpModule,
     CodAdminModule,
+    CouriersAdminModule,
   ],
 })
 export class AppModule {}

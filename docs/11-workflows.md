@@ -71,8 +71,9 @@ uses largest-remainder so line discounts sum exactly to the order discount.
   - Very short address or one without any number (20).
   - Ship city where ≥ 30 % of at least 20 finished COD orders in 90 days were refused (20).
   - Disposable email domain (20).
-  - With Phase 12: phone OTP verified, but the customer could not be reached on the
-    confirmation call (ADMIN marks "unreachable"; counts toward the profile).
+  - Phone OTP verified, but the customer could not be reached on the confirmation call (30;
+    ADMIN logs the call as "no answer"; counted in the profile's `unreachable`). Built in
+    Phase 12.
   - Later: device fingerprint, courier-shared blacklist if a courier offers one.
 
 ## 4. Order confirmation (ADMIN)
@@ -81,6 +82,13 @@ Confirm screen shows: items, totals, risk signals and phone history, and **per-c
 serviceability for the ship city** (served / blocked by override / not served / COD not
 available). Blocked or non-serving couriers are disabled; the API rejects them too.
 Confirming creates the PICK task.
+
+**Built in Phase 12** (`AdminOrderActionsService`, `/admin/orders/:id`). Confirming checks the
+version, the courier (`serviceability()`: an `ALLOW` override includes cash on delivery; a city
+never synced is not served), a blocked phone for COD, and for an order that needs a review
+`orders.confirm_flagged` plus a note. It publishes `order.confirmed`, where Phase 13 starts the
+PICK task. ADMIN logs confirmation calls on the order: "no answer" adds the `UNREACHABLE` risk
+signal (30) to the order, counts for the phone, and can tip a COD order into a review.
 
 ### Booking at confirmation vs. at packing (you asked for the trade-offs)
 
@@ -146,6 +154,29 @@ is not re-checked). If the new subtotal falls below the coupon minimum, ADMIN mu
 choose "keep discount" (requires note) or "remove". Manual discounts need
 `orders.edit_discount`.
 
+**Built in Phase 12**: the table is `ORDER_EDIT_RULES` in `packages/shared/orders/order-admin.ts`;
+each cell says whether the part may change, whether the order goes back to CONFIRMED
+(`EDIT_RESTART`), and what the courier booking needs (`UPDATE`, `REBOOK`, `CANCEL`). Decisions
+made while building it:
+- Pricing: lines keep the price they were sold at; new lines take today's price. The coupon is
+  recalculated with its dates, limits and being switched off not checked again. The COD fee stays
+  as charged. The delivery fee is the city's current rate unless staff set one
+  (`shipping_fee_override`, before a free-shipping coupon). A contact-only edit prices nothing.
+- The staff discount comes after the coupon and is spread over every line. Removing a coupon
+  needs `orders.edit_discount` unless the new lines left its minimum behind; the coupon's use is
+  then given back. The reason every edit needs is the note "keep discount" asks for.
+- A removed line keeps its row with quantity 0. An order keeps at least one item; to drop all,
+  cancel it.
+- The courier column is recorded on the edit (`courier_action`) and published (`order.edited`).
+  Bookings arrive in Phase 13, which cancels or changes the booking before the edit (and refuses
+  the edit when the courier refuses). For charges, the courier is involved only when the amount
+  to collect changes.
+- A new city re-checks the courier chosen at confirmation; when it does not serve the city, the
+  edit needs `courierId` of one that does. Before confirmation nothing is checked: confirming does.
+- Messages: a new total sends `ORDER_UPDATED` (SMS, and email when there is one); a new contact
+  phone without a new total sends `ORDER_TRACKING_LINK` to it.
+- Personal data in `order_edits.changes` is masked, because the row can never be erased.
+
 ### Paid ONLINE order total changes
 
 | Change | Handling |
@@ -153,6 +184,12 @@ choose "keep discount" (requires note) or "remove". Manual discounts need
 | Total goes **down** | Refund the difference: gateway partial refund if supported, else a manual refund record (bank/wallet). Booking can proceed immediately. |
 | Total goes **up** | ADMIN chooses: **(a) collect difference on delivery** (shipment `cod_amount = balance`, order gets a mixed payment, customer informed by SMS) — default **[ASSUMPTION]**; or **(b) send a payment link** for the balance, if the gateway supports it (new payment attempt for the balance). The order cannot be booked until a choice is made. |
 | COD order | Courier COD amount = new total (before booking); after booking requires courier update/rebook. |
+
+**Built in Phase 12**: `editBalance()` and `amountToCollect()`/`refundDue()` in
+`packages/shared/orders/order-admin.ts`. A total that goes up answers 409
+`BALANCE_DECISION_REQUIRED` until the edit says `balanceChoice: COLLECT_DIFFERENCE`; the payment
+link (b) needs a gateway that has them (L1). The tracking page shows the amount to have ready
+for the courier. A refund due stays on the order until Phase 16 pays it out.
 
 ## 7. Delivery failure and re-delivery
 

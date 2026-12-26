@@ -30,6 +30,17 @@ const ORDER_CANCELLED_TEXTS: Record<Locale, Text> = {
   ur: { body: '{{brand}}: آپ کا آرڈر {{orderNumber}} منسوخ ہو گیا۔\n{{link}}' },
 };
 
+const ORDER_UPDATED_TEXTS: Record<Locale, Text> = {
+  en: { body: '{{brand}}: your order {{orderNumber}} was updated, total now {{total}}. {{link}}' },
+  ur: {
+    body: '{{brand}}: آپ کے آرڈر {{orderNumber}} میں تبدیلی ہوئی۔ اب کل رقم {{total}}\n{{link}}',
+  },
+};
+const ORDER_TRACKING_LINK_TEXTS: Record<Locale, Text> = {
+  en: { body: '{{brand}}: follow your order {{orderNumber}} here: {{link}}' },
+  ur: { body: '{{brand}}: اپنے آرڈر {{orderNumber}} کی صورتحال یہاں دیکھیں\n{{link}}' },
+};
+
 /**
  * First texts of every customer message (docs/02-data-model.md §2). SUPER_ADMIN edits them
  * in the admin panel; WhatsApp also needs the id of its approved template there.
@@ -194,6 +205,48 @@ Your order {{orderNumber}} is cancelled. If you already paid for it, we will con
 {{link}}`,
       },
     },
+  },
+  { event: MessageEvent.ORDER_UPDATED, channel: MessageChannel.SMS, texts: ORDER_UPDATED_TEXTS },
+  {
+    event: MessageEvent.ORDER_UPDATED,
+    channel: MessageChannel.WHATSAPP,
+    texts: ORDER_UPDATED_TEXTS,
+  },
+  {
+    event: MessageEvent.ORDER_UPDATED,
+    channel: MessageChannel.EMAIL,
+    texts: {
+      en: {
+        subject: 'Your {{brand}} order {{orderNumber}} was updated',
+        body: `Hello {{name}},
+
+We changed your order {{orderNumber}} as agreed with you. It now costs {{total}}.
+
+See the order and follow it here:
+
+{{link}}`,
+      },
+      ur: {
+        subject: 'آپ کے {{brand}} آرڈر {{orderNumber}} میں تبدیلی',
+        body: `السلام علیکم {{name}}،
+
+آپ سے طے شدہ بات کے مطابق ہم نے آپ کے آرڈر {{orderNumber}} میں تبدیلی کی ہے۔ اب اس کی کل رقم {{total}} ہے۔
+
+آرڈر یہاں دیکھیں:
+
+{{link}}`,
+      },
+    },
+  },
+  {
+    event: MessageEvent.ORDER_TRACKING_LINK,
+    channel: MessageChannel.SMS,
+    texts: ORDER_TRACKING_LINK_TEXTS,
+  },
+  {
+    event: MessageEvent.ORDER_TRACKING_LINK,
+    channel: MessageChannel.WHATSAPP,
+    texts: ORDER_TRACKING_LINK_TEXTS,
   },
 ];
 

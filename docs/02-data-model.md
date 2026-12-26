@@ -435,9 +435,14 @@ fee), `is_active`, `aliases` text[] (spelling variants for matching courier city
 
 ### `couriers`
 `id`, `code` (`POSTEX`, `TCS`, `MOCK`), `name`, `is_active`, `tracking_url_template`
-(e.g. `https://…/{trackingNumber}`), `capabilities` jsonb (`reattempt`, `reversePickup`,
-`codSettlementApi`, `webhooks`, `bulkTracking`), `sort_order`.
+(e.g. `https://…/{trackingNumber}`), `sort_order`, `version`.
 Credentials are **not** stored here — env vars only.
+
+**Built in Phase 12** (`modules/couriers`). What a courier's API can do (`bookingUpdate`,
+`reattempt`, `reversePickup`, `codSettlementApi`, `webhooks`, `bulkTracking`) is declared by its
+`CourierProvider`, not stored: there is one source for it. A courier is *available* when it is
+active **and** its provider is configured. The seed adds MOCK (active; its provider exists only
+with `MOCK_COURIER`, never in production), POSTEX and TCS (inactive, providers not built: L2, L3).
 
 ### `courier_city_coverage`
 | Column | Notes |
@@ -451,6 +456,13 @@ Credentials are **not** stored here — env vars only.
 | last_synced_at | |
 
 Effective serviceable = `admin_override` if set, else `api_serviceable`.
+
+**Built in Phase 12**: `serviceability()` in `packages/shared/couriers` gives `SERVED`, `BLOCKED`,
+`NOT_SERVED`, `COD_NOT_AVAILABLE` or `UNAVAILABLE`. `ALLOW` includes cash on delivery (staff allow
+a city when they know the courier delivers there as usual). A city without a row (never synced)
+is not served. The nightly sync upserts a row for every city we have, matching the courier's
+names to `name_en` and `aliases` (letters and digits only, any case); sync writes are not
+audited, overrides are (`courier_city_coverage.update`).
 
 ### `courier_status_mappings`
 `courier_id`, `external_code`, `external_label`, `shipment_status` (our enum, NULL =
@@ -484,7 +496,8 @@ Rules, limits and the merge on sign-in: [11 §11](11-workflows.md#11-cart-and-to
 ## 9. Orders
 
 **Built in Phase 11**: the four tables below. They hold only the columns used so far; those
-marked *later* come with the phase that needs them. The app role cannot delete rows from
+marked *later* come with the phase that needs them. Phase 12 added the confirmation, hold and
+courier columns of `orders`, `order_edits` and `order_notes`. The app role cannot delete rows from
 orders, their lines and discounts, or payments.
 
 ### `orders`
@@ -500,20 +513,21 @@ orders, their lines and discounts, or payments.
 | payment_method | `ONLINE`, `COD` |
 | status | order state machine |
 | payment_status | aggregate payment state |
-| held_from_status | *later (Phase 12)*: when `status = ON_HOLD` |
+| held_from_status | while `status = ON_HOLD`: `CONFIRMED`, `PICKING`, `VERIFYING` or `PACKING` (CHECK). Set before the hold, cleared after the release |
 | contact_name, contact_phone_e164, contact_email | |
 | ship_full_name, ship_phone_e164, ship_city_id, ship_city_name_en / _ur, ship_area, ship_address_line1, ship_address_line2, ship_landmark, ship_postal_code | snapshot; both city names, so a renamed city doesn't change old orders |
 | currency | |
 | subtotal, discount_total, shipping_fee, cod_fee, tax_total (0 for now), total | bigint |
 | paid_total, refunded_total | bigint |
 | coupon_id, coupon_code | snapshot |
-| selected_courier_id | *later (Phase 12)*: chosen at confirmation |
+| selected_courier_id | chosen at confirmation; changed by an edit to a city the courier does not serve |
+| shipping_fee_override | delivery fee set by staff, before a free-shipping coupon; NULL = the rate of the city |
 | reservation_expires_at | end of the online payment window; required while `PENDING_PAYMENT` (CHECK) |
 | requires_manual_review | COD risk flag, or a payment that came late |
 | risk_score, risk_signals jsonb | list of `RiskSignal` codes |
 | delivery_attempt_count | *later (shipments)* |
 | customer_note | |
-| internal_note; confirmed_at, confirmed_by | *later (Phase 12)* |
+| confirmed_at, confirmed_by | set by `CONFIRM`; staff notes are rows of `order_notes` |
 | cancelled_at, cancelled_by_type, cancelled_by, cancel_reason_code, cancel_note | |
 | delivered_at | *later (shipments)*: starts the return window |
 | placed_ip, placed_user_agent | for risk |
@@ -543,7 +557,7 @@ settings.
 | image_id | FK. The picture on an order is kept when it is removed from the product |
 | is_returnable | snapshot |
 | unit_price, compare_at_price | at purchase |
-| quantity | current quantity (after edits) |
+| quantity | current quantity (after edits). 0: removed by an edit; the row stays (records of money are never deleted) and customers do not see it |
 | line_subtotal | unit_price × quantity |
 | discount_amount | allocated share of order discount (needed for partial refunds) |
 | line_total | |
@@ -552,12 +566,22 @@ settings.
 
 ### `order_discounts`
 `id`, `order_id`, `source` (`COUPON`, `MANUAL_ADMIN`), `coupon_id`, `code`, `type`,
-`amount`, `created_at` (`created_by` with Phase 12). Per-item allocation lives on `order_items.discount_amount`.
+`amount`, `created_by` (staff, for `MANUAL_ADMIN`), `created_at`. Per-item allocation lives on
+`order_items.discount_amount`. At most one `MANUAL_ADMIN` row per order (partial unique index);
+a removed coupon or staff discount keeps its row with `amount` 0.
 
 ### `order_edits`
-`id`, `order_id`, `edited_by`, `reason`, `changes` jsonb (before/after per field and
-line), `total_before`, `total_after`, `balance_action` (`NONE`, `REFUND_DUE`,
-`COLLECT_DIFFERENCE`, `COD_AMOUNT_UPDATED`), `created_at`.
+`id`, `order_id`, `edited_by`, `reason`, `parts` text[] (`CONTACT`, `ADDRESS`, `ITEMS`,
+`CHARGES`), `changes` jsonb (before/after per field, personal data masked, and per line),
+`total_before`, `total_after`, `balance_action` (`NONE`, `REFUND_DUE`, `COLLECT_DIFFERENCE`,
+`COD_AMOUNT_UPDATED`), `balance_amount` (to refund, to collect, or the new COD amount),
+`restarted` (back to CONFIRMED), `courier_action` (`NONE`, `UPDATE`, `REBOOK`, `CANCEL`),
+`created_at`. Append-only. **Built in Phase 12.**
+
+### `order_notes`
+`id`, `order_id`, `kind` (`NOTE`, `CALL_REACHED`, `CALL_UNREACHABLE`), `body` (required for
+`NOTE`), `created_by`, `created_at`. Append-only. **Built in Phase 12**: staff notes and the
+confirmation call log.
 
 ### `status_history` (all state machines)
 | Column | Notes |
@@ -775,9 +799,10 @@ order since Phase 11 (`order_id` is a foreign key).
 
 ### `phone_risk_profiles`
 `id` (uuid, so that audit entries don't carry the number), `phone_e164` (unique), `cod_orders`, `delivered`, `refused`, `returned_rto`, `cancelled`,
-`last_refused_at`, `status` (`NORMAL`, `FLAGGED`, `BLOCKED`), `status_reason`,
+`unreachable`, `last_refused_at`, `status` (`NORMAL`, `FLAGGED`, `BLOCKED`), `status_reason`,
 `status_set_by`, `status_set_at`, timestamps. A row appears with the first COD order or when
-staff set a status. `cod_orders` and `cancelled` are counted since Phase 11, `delivered`,
+staff set a status. `cod_orders` and `cancelled` are counted since Phase 11, `unreachable`
+(confirmation calls nobody answered, any payment method) since Phase 12, `delivered`,
 `refused` and `returned_rto` once shipments exist.
 
 ### `message_logs`

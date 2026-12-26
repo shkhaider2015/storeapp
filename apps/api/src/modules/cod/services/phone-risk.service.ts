@@ -16,7 +16,11 @@ export interface PhoneRiskQuery {
   phoneE164?: string;
 }
 
-const COUNTERS = { placed: 'cod_orders', cancelled: 'cancelled' } as const;
+const COUNTERS = {
+  placed: 'cod_orders',
+  cancelled: 'cancelled',
+  unreachable: 'unreachable',
+} as const;
 
 const FAILED = '(profile.refused + profile.returned_rto)';
 
