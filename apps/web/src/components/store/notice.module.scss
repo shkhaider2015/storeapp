@@ -8,6 +8,17 @@
   background: var(--sa-clay-tint-primary);
   border-radius: $radius-md;
   border-inline-start: 4px solid $color-link;
+
+  // The link colour has too little contrast on the tints; the underline shows it is one.
+  a,
+  button {
+    color: inherit;
+  }
+
+  ul {
+    padding-inline-start: $space-5;
+    margin: 0;
+  }
 }
 
 .success {

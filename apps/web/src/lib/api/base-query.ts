@@ -33,8 +33,11 @@ const CUSTOMER: Audience = {
 
 function audienceOf(args: string | FetchArgs): Audience {
   const url = typeof args === 'string' ? args : args.url;
-  return /^\/?(account|auth\/customer)(\/|\?|$)/.test(url) ? CUSTOMER : STAFF;
+  return /^\/?(account|auth\/customer|store\/cart)(\/|\?|$)/.test(url) ? CUSTOMER : STAFF;
 }
+
+/** Guests have a cart too, so an ended session is no reason to stop. */
+const GUEST_ALLOWED = /^\/?store\/cart(\/|\?|$)/;
 
 const rawBaseQuery = fetchBaseQuery({
   baseUrl: API_BASE,
@@ -83,8 +86,10 @@ export const baseQuery: BaseQueryFn<string | FetchArgs, unknown, ApiError> = asy
   const url = typeof args === 'string' ? args : args.url;
   if (result.error?.status === 401 && !audience.noRefresh.test(url)) {
     const refreshed = await refreshSession(audience, api, extraOptions);
-    if (refreshed) result = await rawBaseQuery(args, api, extraOptions);
-    if (!refreshed || result.error?.status === 401) api.dispatch(audience.ended());
+    const guest = GUEST_ALLOWED.test(url);
+    // A refused refresh clears the session cookies: the retry is then a guest's.
+    if (refreshed || guest) result = await rawBaseQuery(args, api, extraOptions);
+    if (!guest && (!refreshed || result.error?.status === 401)) api.dispatch(audience.ended());
   }
   if (result.error) return { error: toApiError(result.error), meta: result.meta };
   return { data: result.data, meta: result.meta };

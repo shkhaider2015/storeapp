@@ -63,3 +63,53 @@ export function parseRupeeInput(text: string): number | null {
   const total = rupees * PAISA_PER_RUPEE + paisa;
   return Number.isSafeInteger(total) ? total : null;
 }
+
+/** Basis points in one percent: percentages are stored as whole numbers too. */
+export const BPS_PER_PERCENT = 100;
+
+/** `bps` of an amount, rounded down to whole paisa (docs/11-workflows.md §11). */
+export function percentageOf(paisa: number, bps: number): number {
+  assertPaisa(paisa);
+  // BigInt: the product may be larger than a safe integer.
+  return Number((BigInt(paisa) * BigInt(bps)) / BigInt(100 * BPS_PER_PERCENT));
+}
+
+/** Basis points as a percentage for inputs and display: 1250 → "12.50", 1000 → "10". */
+export function bpsToPercentInput(bps: number): string {
+  return paisaToRupeeInput(bps);
+}
+
+/** A percentage typed by a person ("12.5" → 1250), or null; at most 2 decimals. */
+export function parsePercentInput(text: string): number | null {
+  return parseRupeeInput(text);
+}
+
+/**
+ * Splits an amount over lines in proportion to their weights, by largest remainder: the
+ * shares are whole paisa and always add up to `amount`. Equal remainders go to the earlier
+ * line. With `amount` at most the sum of the weights, no share exceeds its weight.
+ */
+export function allocate(amount: number, weights: readonly number[]): number[] {
+  assertPaisa(amount);
+  weights.forEach(assertPaisa);
+  if (amount < 0 || weights.some((w) => w < 0)) throw new RangeError('Cannot split below zero');
+  const total = weights.reduce((sum, w) => sum + BigInt(w), 0n);
+  if (total === 0n) {
+    if (amount === 0) return weights.map(() => 0);
+    throw new RangeError('Nothing to split the amount over');
+  }
+  const parts = weights.map((weight, index) => {
+    const product = BigInt(amount) * BigInt(weight);
+    return { index, share: Number(product / total), remainder: product % total };
+  });
+  let left = amount - parts.reduce((sum, p) => sum + p.share, 0);
+  const byRemainder = [...parts].sort((a, b) =>
+    a.remainder === b.remainder ? a.index - b.index : a.remainder > b.remainder ? -1 : 1,
+  );
+  for (const part of byRemainder) {
+    if (left === 0) break;
+    part.share += 1;
+    left -= 1;
+  }
+  return parts.map((p) => p.share);
+}

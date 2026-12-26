@@ -109,6 +109,53 @@ export async function createSimpleProduct(
   return generated.body.data as ProductDto;
 }
 
+/** A product customers can buy, in a published category; one variant without options. */
+export async function createPublishedProduct(
+  db: DataSource,
+  staff: StaffSession,
+  options: {
+    categoryId?: string;
+    stock?: number;
+    price?: number;
+    compareAtPrice?: number;
+    isReturnable?: boolean;
+  } = {},
+): Promise<{ productId: string; variantId: string; categoryId: string }> {
+  const { stock = 10, price = 100_000, compareAtPrice, isReturnable } = options;
+  const categoryId = options.categoryId ?? (await createPublishedCategory(staff));
+  let product = await createSimpleProduct(staff, categoryId, { stock, price });
+  const path = `/admin/products/${product.id}`;
+  const variantId = product.variants[0]!.id;
+  const step = async (res: PromiseLike<{ body: { data: ProductDto } }>) => {
+    product = (await res).body.data;
+  };
+  await step(
+    staff
+      .put(`${path}/images`, { version: product.version, imageIds: [await createImage(db)] })
+      .expect(200),
+  );
+  if (isReturnable !== undefined) {
+    await step(staff.patch(path, { version: product.version, isReturnable }).expect(200));
+  }
+  if (compareAtPrice) {
+    const { version } = product.variants[0]!;
+    await staff.patch(`${path}/variants/${variantId}`, { version, compareAtPrice }).expect(200);
+    await step(staff.get(path).expect(200));
+  }
+  await staff.post(`${path}/publish`, { version: product.version }).expect(200);
+  return { productId: product.id, variantId, categoryId };
+}
+
+export async function createPublishedCategory(
+  staff: StaffSession,
+  parentId: string | null = null,
+): Promise<string> {
+  const id = await createCategory(staff, [], parentId);
+  const { body } = await staff.get(`/admin/categories/${id}`).expect(200);
+  await staff.post(`/admin/categories/${id}/publish`, { version: body.data.version }).expect(200);
+  return id;
+}
+
 /** A processed image, without a file behind it. */
 export async function createImage(
   db: DataSource,

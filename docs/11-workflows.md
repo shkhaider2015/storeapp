@@ -269,3 +269,64 @@ choose "keep discount" (requires note) or "remove". Manual discounts need
   profile is re-keyed to a salted hash so fraud protection still works without storing
   the number. Audit logs never store raw customer PII in diffs (masked at write time),
   so append-only logs do not need to be changed.
+
+## 11. Cart and totals
+
+### Cart
+- A guest's cart belongs to the browser (cookie `sa_cart`), a customer's to the account.
+  Limits (`CartLimits`): 10 units of one variant, 50 different variants, 30 days after the
+  last use for a guest.
+- Prices, stock and availability are read live on every request. A cart never reserves stock
+  and never says how much is left.
+- An item that is no longer sold, is sold out, or has less stock than the quantity stays in
+  the cart with its `problem`. The first two cost nothing. All of them block checkout.
+  Lowering a quantity always works.
+- **Merge on sign-in**: the first cart request after signing in, however the customer signed
+  in, adds the guest cart to the account's and empties the guest's. Quantities add up to the
+  limit and the stock. The account's own quantities are never lowered. Items that did not fit
+  are reported once (`REMOVED`, `REDUCED`), and the page keeps the message until it is read.
+  The account's coupon wins; without one, the guest's moves over.
+- A customer whose access token has expired gets 401 from the cart, not an empty guest cart.
+  The web app refreshes the session and retries; once the session is over, as a guest.
+
+### Totals
+`PricingService.quote()` is the only place that works out totals: for the cart now, for the
+checkout quote, order placement and order edits later. In this order:
+
+1. Items: unit price × quantity.
+2. Discount of the coupon (§12), shared out over the covered lines in proportion to their
+   prices by largest remainder. The shares are whole paisa and add up exactly.
+3. Delivery: the fee of the city's active zone, otherwise the store's default fee. Free from
+   the zone's threshold, or the store's when the zone has none. The threshold is compared
+   with the items **after** the discount **[ASSUMPTION]**.
+4. COD fee, only when the payment method is COD.
+5. Tax: 0 (prices are final).
+
+Before the city is known the total is without delivery. The cart shows how much is missing for
+free delivery only when the answer is the same in every city.
+
+## 12. Coupon rules
+
+An order takes one coupon. Codes are stored in upper case and read in any case.
+
+- `PERCENTAGE`: of the covered items, rounded down to whole paisa once per order, up to
+  `max_discount`. `FIXED`: at most the price of the covered items. `FREE_SHIPPING`: the
+  delivery fee becomes 0.
+- **Covered items**: everything, products listed in the chosen categories or below them (as
+  primary or extra category), or the chosen products. `exclude_sale_items` leaves out variants
+  with a compare-at price.
+- `min_order_value` is compared with the **whole** cart before the discount
+  **[ASSUMPTION]**.
+- `starts_at` is the first moment it works, `ends_at` the first moment it no longer does.
+- Uses per customer count `ACTIVE` redemptions by account or by phone: the order's, or the
+  account's verified one.
+- A coupon for one payment method still applies while no method is chosen.
+- The reason given is the first of: not found or switched off, expired, used up, already
+  used, not started, covers nothing, below the minimum, wrong payment method.
+- A coupon that stops fitting stays in the cart with the reason and takes nothing off. It
+  works again once the reason is gone.
+- Codes can be guessed, so applying one has the stricter rate limit of sign-in.
+- The code and type cannot change after creation. Deleting is soft and frees the code.
+- Applying a coupon to a cart reserves nothing. Redeeming it (a conditional update of
+  `times_used` and a `coupon_redemptions` row, in the order's transaction) and giving it back
+  (§8) are part of Phase 11.

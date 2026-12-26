@@ -240,8 +240,11 @@ test('orders, moves and deletes categories', async ({ page }) => {
       .click();
     await page.getByRole('menuitem', { name: action, exact: true }).click();
   };
-  const slugs = () => page.locator('tbody bdi').allTextContents();
   const initial = ['clothing', 'men', 'mens-shirts', 'fragrance', 'eau-de-parfum'];
+  // Other suites share the database: look only at this suite's categories.
+  const own = new Set([...initial, 'gift-sets']);
+  const slugs = async () =>
+    (await page.locator('tbody bdi').allTextContents()).filter((slug) => own.has(slug));
   await expect.poll(slugs).toEqual(initial);
 
   await more('fragrance', 'Move up');

@@ -2615,6 +2615,493 @@
         ]
       }
     },
+    "/api/v1/admin/cities": {
+      "get": {
+        "operationId": "AdminCitiesController_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Name or other spelling",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "province",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Province"
+            }
+          },
+          {
+            "name": "zoneId",
+            "required": false,
+            "in": "query",
+            "description": "A zone id, or `none` for cities without one",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AdminCityDto"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "required": [
+                        "page",
+                        "pageSize",
+                        "total"
+                      ],
+                      "properties": {
+                        "page": {
+                          "type": "integer",
+                          "example": 1
+                        },
+                        "pageSize": {
+                          "type": "integer",
+                          "example": 20
+                        },
+                        "total": {
+                          "type": "integer",
+                          "example": 134
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Cities by name",
+        "tags": [
+          "admin: shipping"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "shipping.manage"
+          ]
+        }
+      },
+      "post": {
+        "operationId": "AdminCitiesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCityDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AdminCityDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Add a city",
+        "tags": [
+          "admin: shipping"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "shipping.manage"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/cities/{id}": {
+      "patch": {
+        "operationId": "AdminCitiesController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCityDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AdminCityDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Edit a city, its zone, or whether customers can choose it",
+        "tags": [
+          "admin: shipping"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "shipping.manage"
+          ]
+        }
+      },
+      "delete": {
+        "description": "409 CITY_IN_USE otherwise: deactivate it instead.",
+        "operationId": "AdminCitiesController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "required": true,
+            "in": "query",
+            "description": "The version you loaded",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Delete a city no address uses",
+        "tags": [
+          "admin: shipping"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "shipping.manage"
+          ]
+        }
+      }
+    },
     "/api/v1/admin/message-templates": {
       "get": {
         "operationId": "AdminMessageTemplatesController_list",
@@ -10722,6 +11209,1740 @@
           "store"
         ]
       }
+    },
+    "/api/v1/admin/shipping/zones": {
+      "get": {
+        "operationId": "AdminShippingZonesController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ShippingZoneDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Every shipping zone with its cities",
+        "tags": [
+          "admin: shipping"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "shipping.manage"
+          ]
+        }
+      },
+      "post": {
+        "operationId": "AdminShippingZonesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateShippingZoneDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ShippingZoneDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Create a shipping zone",
+        "tags": [
+          "admin: shipping"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "shipping.manage"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/shipping/zones/{id}": {
+      "patch": {
+        "operationId": "AdminShippingZonesController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateShippingZoneDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ShippingZoneDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Edit a zone, its fee or its cities",
+        "tags": [
+          "admin: shipping"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "shipping.manage"
+          ]
+        }
+      },
+      "delete": {
+        "operationId": "AdminShippingZonesController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "required": true,
+            "in": "query",
+            "description": "The version you loaded",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Delete a zone; its cities go back to the default fee",
+        "tags": [
+          "admin: shipping"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "shipping.manage"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/coupons": {
+      "get": {
+        "operationId": "AdminCouponsController_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Code or description",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/CouponState"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CouponSummaryDto"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "required": [
+                        "page",
+                        "pageSize",
+                        "total"
+                      ],
+                      "properties": {
+                        "page": {
+                          "type": "integer",
+                          "example": 1
+                        },
+                        "pageSize": {
+                          "type": "integer",
+                          "example": 20
+                        },
+                        "total": {
+                          "type": "integer",
+                          "example": 134
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Coupons, newest first",
+        "tags": [
+          "admin: coupons"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "coupons.manage"
+          ]
+        }
+      },
+      "post": {
+        "description": "An order takes one coupon. The code and the type cannot change later.",
+        "operationId": "AdminCouponsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCouponDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CouponDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Create a coupon",
+        "tags": [
+          "admin: coupons"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "coupons.manage"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/coupons/{id}": {
+      "get": {
+        "operationId": "AdminCouponsController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CouponDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "One coupon with what it is limited to",
+        "tags": [
+          "admin: coupons"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "coupons.manage"
+          ]
+        }
+      },
+      "patch": {
+        "description": "Applies to carts at once. Orders already placed keep their discount.",
+        "operationId": "AdminCouponsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCouponDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CouponDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Edit a coupon",
+        "tags": [
+          "admin: coupons"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "coupons.manage"
+          ]
+        }
+      },
+      "delete": {
+        "operationId": "AdminCouponsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "required": true,
+            "in": "query",
+            "description": "The version you loaded",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Delete a coupon; its redemptions are kept",
+        "tags": [
+          "admin: coupons"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "coupons.manage"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/coupons/{id}/redemptions": {
+      "get": {
+        "operationId": "AdminCouponsController_redemptions",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CouponRedemptionDto"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "required": [
+                        "page",
+                        "pageSize",
+                        "total"
+                      ],
+                      "properties": {
+                        "page": {
+                          "type": "integer",
+                          "example": 1
+                        },
+                        "pageSize": {
+                          "type": "integer",
+                          "example": 20
+                        },
+                        "total": {
+                          "type": "integer",
+                          "example": 134
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Orders that used the coupon, newest first",
+        "tags": [
+          "admin: coupons"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "coupons.manage"
+          ]
+        }
+      }
+    },
+    "/api/v1/store/cart": {
+      "get": {
+        "description": "The first request after signing in adds the guest cart to the customer’s.",
+        "operationId": "StoreCartController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CartDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer-cookie": [],
+            "csrf": []
+          },
+          {}
+        ],
+        "summary": "The cart with live prices and stock warnings",
+        "tags": [
+          "store: cart"
+        ]
+      }
+    },
+    "/api/v1/store/cart/items": {
+      "post": {
+        "description": "404 when it is not for sale. 409 INSUFFICIENT_STOCK, QUANTITY_LIMIT_REACHED or CART_FULL. A cart does not reserve stock.",
+        "operationId": "StoreCartController_add",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddCartItemDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CartDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer-cookie": [],
+            "csrf": []
+          },
+          {}
+        ],
+        "summary": "Add a variant, or more of one",
+        "tags": [
+          "store: cart"
+        ]
+      }
+    },
+    "/api/v1/store/cart/items/{variantId}": {
+      "patch": {
+        "description": "Lowering it always works. 409 INSUFFICIENT_STOCK or QUANTITY_LIMIT_REACHED.",
+        "operationId": "StoreCartController_update",
+        "parameters": [
+          {
+            "name": "variantId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCartItemDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CartDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer-cookie": [],
+            "csrf": []
+          },
+          {}
+        ],
+        "summary": "Change a quantity",
+        "tags": [
+          "store: cart"
+        ]
+      },
+      "delete": {
+        "operationId": "StoreCartController_remove",
+        "parameters": [
+          {
+            "name": "variantId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CartDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer-cookie": [],
+            "csrf": []
+          },
+          {}
+        ],
+        "summary": "Take a variant out",
+        "tags": [
+          "store: cart"
+        ]
+      }
+    },
+    "/api/v1/store/cart/coupon": {
+      "put": {
+        "description": "404 COUPON_NOT_FOUND, or 409 with the reason: COUPON_NOT_STARTED, COUPON_EXPIRED, COUPON_USED_UP, COUPON_ALREADY_USED, COUPON_NOT_APPLICABLE, COUPON_MIN_ORDER (`minOrderValue` in `details`). Not final: it is checked again when the order is placed.",
+        "operationId": "StoreCartController_applyCoupon",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplyCouponDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CartDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer-cookie": [],
+            "csrf": []
+          },
+          {}
+        ],
+        "summary": "Apply a coupon, replacing the current one",
+        "tags": [
+          "store: cart"
+        ]
+      },
+      "delete": {
+        "operationId": "StoreCartController_removeCoupon",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CartDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer-cookie": [],
+            "csrf": []
+          },
+          {}
+        ],
+        "summary": "Take the coupon off",
+        "tags": [
+          "store: cart"
+        ]
+      }
     }
   },
   "info": {
@@ -10826,6 +13047,17 @@
               "PRODUCT_HAS_VARIANTS",
               "VARIANT_HAS_STOCK",
               "INSUFFICIENT_STOCK",
+              "CART_FULL",
+              "QUANTITY_LIMIT_REACHED",
+              "COUPON_NOT_FOUND",
+              "COUPON_NOT_STARTED",
+              "COUPON_EXPIRED",
+              "COUPON_USED_UP",
+              "COUPON_ALREADY_USED",
+              "COUPON_NOT_APPLICABLE",
+              "COUPON_MIN_ORDER",
+              "COUPON_PAYMENT_METHOD",
+              "CITY_IN_USE",
               "IMAGE_TYPE_UNSUPPORTED",
               "IMAGE_DIMENSIONS_INVALID",
               "INVALID_STATUS_TRANSITION",
@@ -12579,6 +14811,162 @@
           "phoneE164",
           "cityId",
           "addressLine1"
+        ]
+      },
+      "CityZoneDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "AdminCityDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "nameUr": {
+            "type": "string"
+          },
+          "province": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Province"
+              }
+            ]
+          },
+          "shippingZone": {
+            "nullable": true,
+            "description": "Null = the default fee",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CityZoneDto"
+              }
+            ]
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "False: customers cannot choose it"
+          },
+          "aliases": {
+            "description": "Other spellings, to match courier city lists",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "version": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "nameEn",
+          "nameUr",
+          "province",
+          "shippingZone",
+          "isActive",
+          "aliases",
+          "version"
+        ]
+      },
+      "CreateCityDto": {
+        "type": "object",
+        "properties": {
+          "shippingZoneId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "isActive": {
+            "type": "boolean",
+            "default": true
+          },
+          "aliases": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "nameEn": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "nameUr": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "province": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Province"
+              }
+            ]
+          }
+        },
+        "required": [
+          "nameEn",
+          "nameUr",
+          "province"
+        ]
+      },
+      "UpdateCityDto": {
+        "type": "object",
+        "properties": {
+          "shippingZoneId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "isActive": {
+            "type": "boolean",
+            "default": true
+          },
+          "aliases": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "version": {
+            "type": "number",
+            "description": "The version you loaded"
+          },
+          "nameEn": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "nameUr": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "province": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Province"
+              }
+            ]
+          }
+        },
+        "required": [
+          "version"
         ]
       },
       "MessageEvent": {
@@ -16503,6 +18891,1068 @@
         "required": [
           "categories",
           "products"
+        ]
+      },
+      "ShippingZoneDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "description": "For staff; customers see only the fee"
+          },
+          "fee": {
+            "type": "integer",
+            "description": "Paisa; 0 = free"
+          },
+          "freeShippingThreshold": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Paisa: orders from this amount ship free. Null = the store’s threshold"
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "False: its cities pay the default fee"
+          },
+          "cities": {
+            "description": "Inactive ones too",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CityDto"
+            }
+          },
+          "version": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "fee",
+          "freeShippingThreshold",
+          "isActive",
+          "cities",
+          "version"
+        ]
+      },
+      "CreateShippingZoneDto": {
+        "type": "object",
+        "properties": {
+          "freeShippingThreshold": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000000000,
+            "nullable": true,
+            "description": "Paisa: orders from this amount ship free. Null = the store’s threshold"
+          },
+          "isActive": {
+            "type": "boolean",
+            "default": true
+          },
+          "cityIds": {
+            "maxItems": 1000,
+            "description": "Every city of the zone. Cities of another zone move to this one",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "fee": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000000,
+            "nullable": false,
+            "description": "Paisa; 0 = free"
+          }
+        },
+        "required": [
+          "name",
+          "fee"
+        ]
+      },
+      "UpdateShippingZoneDto": {
+        "type": "object",
+        "properties": {
+          "freeShippingThreshold": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000000000,
+            "nullable": true,
+            "description": "Paisa: orders from this amount ship free. Null = the store’s threshold"
+          },
+          "isActive": {
+            "type": "boolean",
+            "default": true
+          },
+          "cityIds": {
+            "maxItems": 1000,
+            "description": "Every city of the zone. Cities of another zone move to this one",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "version": {
+            "type": "number",
+            "description": "The version you loaded"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "fee": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000000,
+            "nullable": false,
+            "description": "Paisa; 0 = free"
+          }
+        },
+        "required": [
+          "version"
+        ]
+      },
+      "CouponType": {
+        "type": "string",
+        "enum": [
+          "PERCENTAGE",
+          "FIXED",
+          "FREE_SHIPPING"
+        ]
+      },
+      "CouponScope": {
+        "type": "string",
+        "enum": [
+          "ALL",
+          "CATEGORIES",
+          "PRODUCTS"
+        ]
+      },
+      "CouponPaymentRestriction": {
+        "type": "string",
+        "enum": [
+          "ANY",
+          "ONLINE",
+          "COD"
+        ]
+      },
+      "CouponState": {
+        "type": "string",
+        "enum": [
+          "ACTIVE",
+          "SCHEDULED",
+          "EXPIRED",
+          "USED_UP",
+          "DISABLED"
+        ]
+      },
+      "CouponSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "description": "For staff only"
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CouponType"
+              }
+            ]
+          },
+          "value": {
+            "type": "integer",
+            "description": "PERCENTAGE: basis points (1000 = 10 %). FIXED: paisa. FREE_SHIPPING: 0"
+          },
+          "maxDiscount": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Paisa"
+          },
+          "minOrderValue": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Paisa"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "The first moment it no longer works"
+          },
+          "usageLimitTotal": {
+            "type": "integer",
+            "nullable": true
+          },
+          "usageLimitPerCustomer": {
+            "type": "integer",
+            "nullable": true
+          },
+          "timesUsed": {
+            "type": "integer",
+            "description": "Orders that used it and still count"
+          },
+          "scope": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CouponScope"
+              }
+            ]
+          },
+          "excludeSaleItems": {
+            "type": "boolean"
+          },
+          "paymentMethodRestriction": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CouponPaymentRestriction"
+              }
+            ]
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "state": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CouponState"
+              }
+            ]
+          },
+          "version": {
+            "type": "number"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "description",
+          "type",
+          "value",
+          "maxDiscount",
+          "minOrderValue",
+          "startsAt",
+          "endsAt",
+          "usageLimitTotal",
+          "usageLimitPerCustomer",
+          "timesUsed",
+          "scope",
+          "excludeSaleItems",
+          "paymentMethodRestriction",
+          "isActive",
+          "state",
+          "version",
+          "createdAt"
+        ]
+      },
+      "CouponScopeRecordDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "nameUr": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "nameEn",
+          "nameUr"
+        ]
+      },
+      "CouponDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "description": "For staff only"
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CouponType"
+              }
+            ]
+          },
+          "value": {
+            "type": "integer",
+            "description": "PERCENTAGE: basis points (1000 = 10 %). FIXED: paisa. FREE_SHIPPING: 0"
+          },
+          "maxDiscount": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Paisa"
+          },
+          "minOrderValue": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Paisa"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "The first moment it no longer works"
+          },
+          "usageLimitTotal": {
+            "type": "integer",
+            "nullable": true
+          },
+          "usageLimitPerCustomer": {
+            "type": "integer",
+            "nullable": true
+          },
+          "timesUsed": {
+            "type": "integer",
+            "description": "Orders that used it and still count"
+          },
+          "scope": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CouponScope"
+              }
+            ]
+          },
+          "excludeSaleItems": {
+            "type": "boolean"
+          },
+          "paymentMethodRestriction": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CouponPaymentRestriction"
+              }
+            ]
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "state": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CouponState"
+              }
+            ]
+          },
+          "version": {
+            "type": "number"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "categories": {
+            "description": "Subcategories are included",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CouponScopeRecordDto"
+            }
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CouponScopeRecordDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "description",
+          "type",
+          "value",
+          "maxDiscount",
+          "minOrderValue",
+          "startsAt",
+          "endsAt",
+          "usageLimitTotal",
+          "usageLimitPerCustomer",
+          "timesUsed",
+          "scope",
+          "excludeSaleItems",
+          "paymentMethodRestriction",
+          "isActive",
+          "state",
+          "version",
+          "createdAt",
+          "categories",
+          "products"
+        ]
+      },
+      "CouponRedemptionStatus": {
+        "type": "string",
+        "enum": [
+          "ACTIVE",
+          "REVERSED"
+        ]
+      },
+      "CouponRedemptionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "customerId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Null for a guest"
+          },
+          "phoneMasked": {
+            "type": "string",
+            "example": "+92300***4567"
+          },
+          "discountAmount": {
+            "type": "integer",
+            "description": "Paisa"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CouponRedemptionStatus"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reversedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "orderId",
+          "customerId",
+          "phoneMasked",
+          "discountAmount",
+          "status",
+          "createdAt",
+          "reversedAt"
+        ]
+      },
+      "CreateCouponDto": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 300,
+            "description": "For staff only"
+          },
+          "maxDiscount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000000000,
+            "nullable": true,
+            "description": "Paisa. PERCENTAGE only"
+          },
+          "minOrderValue": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000000000,
+            "nullable": true,
+            "description": "Paisa: the items of the whole cart, before the discount"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Works from this moment"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "The first moment it no longer works"
+          },
+          "usageLimitTotal": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000,
+            "nullable": true
+          },
+          "usageLimitPerCustomer": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000,
+            "nullable": true
+          },
+          "categoryIds": {
+            "maxItems": 200,
+            "description": "Scope CATEGORIES: these and their subcategories",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "productIds": {
+            "maxItems": 200,
+            "description": "Scope PRODUCTS",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "excludeSaleItems": {
+            "type": "boolean",
+            "default": false,
+            "description": "Leave out variants with a compare-at price"
+          },
+          "paymentMethodRestriction": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CouponPaymentRestriction"
+              }
+            ]
+          },
+          "isActive": {
+            "type": "boolean",
+            "default": true
+          },
+          "code": {
+            "type": "string",
+            "example": "EID-2027",
+            "maxLength": 30
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CouponType"
+              }
+            ]
+          },
+          "value": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000000000,
+            "nullable": false,
+            "description": "PERCENTAGE: basis points (1000 = 10 %). FIXED: paisa. FREE_SHIPPING: 0"
+          },
+          "scope": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CouponScope"
+              }
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "type",
+          "value",
+          "scope"
+        ]
+      },
+      "UpdateCouponDto": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 300,
+            "description": "For staff only"
+          },
+          "maxDiscount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000000000,
+            "nullable": true,
+            "description": "Paisa. PERCENTAGE only"
+          },
+          "minOrderValue": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000000000,
+            "nullable": true,
+            "description": "Paisa: the items of the whole cart, before the discount"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Works from this moment"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "The first moment it no longer works"
+          },
+          "usageLimitTotal": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000,
+            "nullable": true
+          },
+          "usageLimitPerCustomer": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000,
+            "nullable": true
+          },
+          "categoryIds": {
+            "maxItems": 200,
+            "description": "Scope CATEGORIES: these and their subcategories",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "productIds": {
+            "maxItems": 200,
+            "description": "Scope PRODUCTS",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "excludeSaleItems": {
+            "type": "boolean",
+            "default": false,
+            "description": "Leave out variants with a compare-at price"
+          },
+          "paymentMethodRestriction": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CouponPaymentRestriction"
+              }
+            ]
+          },
+          "isActive": {
+            "type": "boolean",
+            "default": true
+          },
+          "version": {
+            "type": "number",
+            "description": "The version you loaded"
+          },
+          "value": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000000000,
+            "nullable": false,
+            "description": "PERCENTAGE: basis points (1000 = 10 %). FIXED: paisa. FREE_SHIPPING: 0"
+          },
+          "scope": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CouponScope"
+              }
+            ]
+          }
+        },
+        "required": [
+          "version"
+        ]
+      },
+      "CartOptionDto": {
+        "type": "object",
+        "properties": {
+          "nameEn": {
+            "type": "string",
+            "example": "Size"
+          },
+          "nameUr": {
+            "type": "string",
+            "nullable": true
+          },
+          "labelEn": {
+            "type": "string",
+            "example": "M"
+          },
+          "labelUr": {
+            "type": "string",
+            "nullable": true
+          },
+          "unit": {
+            "type": "string",
+            "nullable": true,
+            "example": "ml"
+          }
+        },
+        "required": [
+          "nameEn",
+          "nameUr",
+          "labelEn",
+          "labelUr",
+          "unit"
+        ]
+      },
+      "CartLineProblem": {
+        "type": "string",
+        "enum": [
+          "UNAVAILABLE",
+          "OUT_OF_STOCK",
+          "NOT_ENOUGH_STOCK"
+        ],
+        "description": "Must be solved before checkout"
+      },
+      "CartLineDto": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "nameUr": {
+            "type": "string",
+            "nullable": true
+          },
+          "options": {
+            "description": "What was chosen, e.g. size and colour",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CartOptionDto"
+            }
+          },
+          "image": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StoreImageDto"
+              }
+            ]
+          },
+          "variantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sku": {
+            "type": "string",
+            "description": "Opens the product with this variant chosen"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "unitPrice": {
+            "type": "integer",
+            "description": "Paisa, now"
+          },
+          "compareAtPrice": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Paisa: the crossed-out price"
+          },
+          "subtotal": {
+            "type": "integer",
+            "description": "Paisa; 0 for what cannot be bought"
+          },
+          "discount": {
+            "type": "integer",
+            "description": "Paisa: its share of the discount"
+          },
+          "isReturnable": {
+            "type": "boolean",
+            "description": "False: show the final sale note"
+          },
+          "problem": {
+            "nullable": true,
+            "description": "Must be solved before checkout",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CartLineProblem"
+              }
+            ]
+          }
+        },
+        "required": [
+          "slug",
+          "nameEn",
+          "nameUr",
+          "options",
+          "image",
+          "variantId",
+          "sku",
+          "quantity",
+          "unitPrice",
+          "compareAtPrice",
+          "subtotal",
+          "discount",
+          "isReturnable",
+          "problem"
+        ]
+      },
+      "CouponProblem": {
+        "type": "string",
+        "enum": [
+          "COUPON_NOT_FOUND",
+          "COUPON_NOT_STARTED",
+          "COUPON_EXPIRED",
+          "COUPON_USED_UP",
+          "COUPON_ALREADY_USED",
+          "COUPON_NOT_APPLICABLE",
+          "COUPON_MIN_ORDER",
+          "COUPON_PAYMENT_METHOD"
+        ],
+        "description": "Why it takes nothing off now. It works again once that is solved"
+      },
+      "CartCouponDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "type": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CouponType"
+              }
+            ]
+          },
+          "paymentMethodRestriction": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CouponPaymentRestriction"
+              }
+            ]
+          },
+          "problem": {
+            "nullable": true,
+            "description": "Why it takes nothing off now. It works again once that is solved",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CouponProblem"
+              }
+            ]
+          },
+          "minOrderValue": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Paisa"
+          }
+        },
+        "required": [
+          "code",
+          "type",
+          "paymentMethodRestriction",
+          "problem",
+          "minOrderValue"
+        ]
+      },
+      "CartMergeNotice": {
+        "type": "string",
+        "enum": [
+          "REMOVED",
+          "REDUCED"
+        ]
+      },
+      "CartMergeNoticeDto": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "nameUr": {
+            "type": "string",
+            "nullable": true
+          },
+          "options": {
+            "description": "What was chosen, e.g. size and colour",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CartOptionDto"
+            }
+          },
+          "image": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StoreImageDto"
+              }
+            ]
+          },
+          "notice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CartMergeNotice"
+              }
+            ]
+          }
+        },
+        "required": [
+          "slug",
+          "nameEn",
+          "nameUr",
+          "options",
+          "image",
+          "notice"
+        ]
+      },
+      "CartDto": {
+        "type": "object",
+        "properties": {
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CartLineDto"
+            }
+          },
+          "itemCount": {
+            "type": "integer",
+            "description": "Units, for the badge on the cart button"
+          },
+          "coupon": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CartCouponDto"
+              }
+            ]
+          },
+          "subtotal": {
+            "type": "integer",
+            "description": "Paisa"
+          },
+          "discountTotal": {
+            "type": "integer",
+            "description": "Paisa"
+          },
+          "total": {
+            "type": "integer",
+            "description": "Paisa, without delivery: that depends on the city, at checkout"
+          },
+          "freeShippingRemaining": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Paisa still missing for free delivery; 0 = reached. Null when it depends on the city or there is none"
+          },
+          "canCheckout": {
+            "type": "boolean",
+            "description": "There are items and no line has a problem"
+          },
+          "mergeNotices": {
+            "description": "Once, after signing in: guest items that did not fit into the account’s cart",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CartMergeNoticeDto"
+            }
+          }
+        },
+        "required": [
+          "lines",
+          "itemCount",
+          "coupon",
+          "subtotal",
+          "discountTotal",
+          "total",
+          "freeShippingRemaining",
+          "canCheckout",
+          "mergeNotices"
+        ]
+      },
+      "AddCartItemDto": {
+        "type": "object",
+        "properties": {
+          "variantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "nullable": false,
+            "description": "Added to what the cart holds"
+          }
+        },
+        "required": [
+          "variantId",
+          "quantity"
+        ]
+      },
+      "UpdateCartItemDto": {
+        "type": "object",
+        "properties": {
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "nullable": false,
+            "description": "The new quantity"
+          }
+        },
+        "required": [
+          "quantity"
+        ]
+      },
+      "ApplyCouponDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "EID-2027",
+            "maxLength": 30
+          }
+        },
+        "required": [
+          "code"
         ]
       }
     }

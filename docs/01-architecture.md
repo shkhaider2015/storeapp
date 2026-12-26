@@ -157,6 +157,11 @@ endpoints and vice versa.
 - In production `/api/docs` and `/api/docs-json` are served only to a signed-in
   SUPER_ADMIN.
 
+- **Guest cart cookie** (Phase 10): `sa_cart`, httpOnly, `SameSite=Lax`, Path `/api`. It is no
+  session, so requests with only this cookie need no CSRF token. Cart routes are open to
+  guests, but refuse an expired customer token with 401 (`@CustomerOrGuest({ expired:
+  'refuse' })`), so that the web refreshes instead of showing a guest's cart.
+
 Built in Phase 3 for staff (`core/auth`, `modules/auth`) and in Phase 9 for customers.
 
 **Customers** (Phase 9):

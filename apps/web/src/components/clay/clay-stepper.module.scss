@@ -1,0 +1,21 @@
+@use 'tokens' as *;
+@use 'clay' as *;
+
+.stepper {
+  display: inline-flex;
+  gap: $space-2;
+  align-items: center;
+}
+
+.button {
+  @include clay-icon-button;
+
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.value {
+  min-inline-size: 2ch;
+  font-weight: 700;
+  text-align: center;
+}

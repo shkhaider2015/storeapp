@@ -1,0 +1,56 @@
+@use 'tokens' as *;
+@use 'breakpoints' as *;
+
+.alert {
+  margin-block-end: $space-4;
+}
+
+.muted {
+  color: $color-text-muted;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+}
+
+.cities {
+  max-inline-size: 24rem;
+  white-space: normal;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-3;
+  margin-block-end: $space-4;
+}
+
+.push {
+  margin-inline-start: auto;
+}
+
+.search.search {
+  inline-size: 100%;
+
+  @include from(md) {
+    inline-size: 16rem;
+  }
+}
+
+.select.select {
+  inline-size: 100%;
+
+  @include from(md) {
+    inline-size: 12rem;
+  }
+}
+
+.pair {
+  display: grid;
+  gap: 0 $space-4;
+
+  @include from(md) {
+    grid-template-columns: 1fr 1fr;
+  }
+}

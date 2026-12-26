@@ -34,6 +34,7 @@ import {
   type DemoProduct,
 } from './demo-catalog';
 import { demoPicture } from './demo-pictures';
+import { seedCoupons, seedZones } from './seed-demo-offers';
 
 export interface DemoSeedResult {
   attributes: boolean;
@@ -41,15 +42,17 @@ export interface DemoSeedResult {
   products: boolean;
   /** Null: file storage is not configured, so the products have no pictures. */
   pictures: boolean | null;
+  zones: boolean;
+  coupons: boolean;
 }
 
 /** Attribute and value ids by code. */
 type AttributeIndex = Map<string, { id: string; type: AttributeType; values: Map<string, string> }>;
 
 /**
- * Adds the demo catalogs through the same services as the admin panel, so publishing
- * rules, the stock ledger, status history and auditing all apply. Safe to run again: an
- * attribute, category or product that exists (by code or slug) is left as it is.
+ * Adds the demo catalogs, shipping zones and coupons through the same services as the admin
+ * panel, so publishing rules, the stock ledger, status history and auditing all apply. Safe
+ * to run again: what exists (by code, slug or name) is left as it is.
  */
 export async function seedDemoCatalog(app: INestApplicationContext): Promise<DemoSeedResult> {
   const actor = await findSuperAdmin(app.get(DataSource));
@@ -66,6 +69,8 @@ export async function seedDemoCatalog(app: INestApplicationContext): Promise<Dem
         categories: categories.added,
         products: products.added,
         pictures: products.pictures,
+        zones: await seedZones(app),
+        coupons: await seedCoupons(app, categories.ids, actor.id),
       };
     },
   );

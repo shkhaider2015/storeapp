@@ -5,8 +5,7 @@ import { City } from '../../modules/geography/entities/city.entity';
 type Row = [nameEn: string, nameUr: string, aliases?: string[]];
 
 /**
- * The larger cities of Pakistan. Phase 10 adds shipping zones and an admin screen for the
- * rest; aliases are other spellings, for matching courier lists and imports.
+ * The larger cities of Pakistan; staff add the rest in the admin panel. Aliases are other spellings, for matching courier lists and imports.
  */
 export const DEFAULT_CITIES: Record<Province, Row[]> = {
   [Province.PUNJAB]: [

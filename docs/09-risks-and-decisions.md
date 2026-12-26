@@ -70,6 +70,9 @@ All assumptions A1–A23 are ✅ **accepted**.
 | A21 | Refresh token lifetime: 30 days customers, 12 h staff | 01 |
 | A22 | Sentry trace sampling 10 % | 07 |
 | A23 | Guest order page access via an order-access cookie for 30 days, otherwise tracking token | 04 |
+| A24 | Free-shipping threshold is compared with the items after the discount; a coupon's minimum with the whole cart before it | 11 §11–12 |
+| A25 | One coupon per order; percentages round down, once per order | 11 §12 |
+| A26 | Cart limits: 10 units of a variant, 50 variants; a guest cart lasts 30 days after its last use | 11 §11 |
 
 ## 4. Decisions to make
 

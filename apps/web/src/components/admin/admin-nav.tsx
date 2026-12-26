@@ -4,11 +4,13 @@ import {
   HomeOutlined,
   InboxOutlined,
   MessageOutlined,
+  PercentageOutlined,
   SafetyCertificateOutlined,
   SettingOutlined,
   ShoppingOutlined,
   TagsOutlined,
   TeamOutlined,
+  TruckOutlined,
 } from '@ant-design/icons';
 import { Permission } from '@storeapp/shared';
 import { type ReactNode } from 'react';
@@ -19,6 +21,8 @@ export type AdminSection =
   | 'inventory'
   | 'categories'
   | 'attributes'
+  | 'coupons'
+  | 'shipping'
   | 'staff'
   | 'roles'
   | 'messageTemplates'
@@ -62,6 +66,18 @@ export const ADMIN_NAV: readonly AdminNavItem[] = [
     href: '/admin/catalog/attributes',
     icon: <TagsOutlined />,
     any: [P.CATALOG_VIEW],
+  },
+  {
+    key: 'coupons',
+    href: '/admin/coupons',
+    icon: <PercentageOutlined />,
+    any: [P.COUPONS_MANAGE],
+  },
+  {
+    key: 'shipping',
+    href: '/admin/shipping',
+    icon: <TruckOutlined />,
+    any: [P.SHIPPING_MANAGE],
   },
   { key: 'staff', href: '/admin/staff', icon: <TeamOutlined />, any: [P.STAFF_MANAGE] },
   {

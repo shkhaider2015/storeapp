@@ -13,12 +13,17 @@ module.exports = async function globalSetup() {
   const dataSource = require('../../dist/database/data-source.js').default;
   await dataSource.initialize();
   await dataSource.runMigrations();
-  // Catalog, customers, messages, staff, roles and link tokens start fresh each run; the seed recreates the defaults.
+  // Catalog, carts, coupons, customers, messages, staff, roles and link tokens start fresh each run; the seed recreates the defaults.
   // The stock ledger refuses DELETE; only the schema owner can lift that, and only here.
   await dataSource.query(`
     ALTER TABLE inventory_movements DISABLE TRIGGER trg_inventory_movements_append_only;
     DELETE FROM inventory_movements;
     ALTER TABLE inventory_movements ENABLE TRIGGER trg_inventory_movements_append_only;
+    DELETE FROM carts;
+    DELETE FROM coupon_redemptions;
+    DELETE FROM coupon_categories;
+    DELETE FROM coupon_products;
+    DELETE FROM coupons;
     DELETE FROM variant_images;
     DELETE FROM product_images;
     DELETE FROM variant_attribute_values;
@@ -39,6 +44,7 @@ module.exports = async function globalSetup() {
     DELETE FROM customer_addresses;
     DELETE FROM customers;
     DELETE FROM cities;
+    DELETE FROM shipping_zones;
     DELETE FROM staff_user_roles;
     DELETE FROM role_permissions;
     DELETE FROM roles;

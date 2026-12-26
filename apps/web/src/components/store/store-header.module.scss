@@ -24,12 +24,14 @@
     'brand actions'
     'search search'
     'nav nav';
-  grid-template-columns: 1fr auto;
-  gap: $space-2 $space-4;
+
+  // A long brand name wraps; the buttons keep their size.
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: $space-2;
   align-items: center;
   max-inline-size: 72rem;
   padding-block: $space-2;
-  padding-inline: $space-5;
+  padding-inline: $space-3;
   margin-inline: auto;
 
   @include from(md) {
@@ -37,18 +39,25 @@
       'brand search actions'
       'nav nav nav';
     grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: $space-2 $space-4;
+    padding-inline: $space-5;
   }
 }
 
 .brand {
   grid-area: brand;
   font-family: $font-heading;
-  font-size: 1.25rem;
+  font-size: 1.125rem;
   font-weight: 700;
   color: $color-text;
+  overflow-wrap: anywhere;
   text-decoration: none;
 
   @include focus-ring;
+
+  @include from(md) {
+    font-size: 1.25rem;
+  }
 }
 
 .search {
@@ -63,8 +72,11 @@
 .actions {
   display: flex;
   grid-area: actions;
-  gap: $space-1;
   align-items: center;
+
+  @include from(md) {
+    gap: $space-1;
+  }
 }
 
 .nav {

@@ -29,7 +29,7 @@ export type AuthPolicy =
   /** A signed-in customer. */
   | { kind: 'customer' }
   /** Anyone; a valid customer session is recognised. */
-  | { kind: 'optionalCustomer' };
+  | { kind: 'optionalCustomer'; expired: 'guest' | 'refuse' };
 
 const staffDocs = (permissions: Permission[], mode: 'all' | 'any') =>
   applyDecorators(
@@ -74,9 +74,13 @@ export const CustomerOnly = () =>
     ApiSecurity(CSRF_SCHEME),
   );
 
-/** Guests and customers; read who it is with @OptionalCustomer(). */
-export const CustomerOrGuest = () =>
-  SetMetadata<string, AuthPolicy>(AUTH_POLICY, { kind: 'optionalCustomer' });
+/**
+ * Guests and customers; read who it is with @OptionalCustomer(). A customer whose access
+ * token has expired counts as a guest, or is refused (401) so that the web app refreshes
+ * the session first: for routes where a guest has data of their own, like the cart.
+ */
+export const CustomerOrGuest = ({ expired = 'guest' }: { expired?: 'guest' | 'refuse' } = {}) =>
+  SetMetadata<string, AuthPolicy>(AUTH_POLICY, { kind: 'optionalCustomer', expired });
 
 /** Reachable while the user must still replace a temporary password. */
 export const AllowPasswordChangeRequired = () => SetMetadata(ALLOW_PASSWORD_CHANGE_REQUIRED, true);

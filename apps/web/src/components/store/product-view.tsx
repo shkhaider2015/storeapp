@@ -7,6 +7,7 @@ import { localName, localText } from '@/features/catalog/localized';
 import { VARIANT_PARAM } from '@/features/storefront/store-paths';
 import { type StoreProduct, type StoreVariant } from '@/features/storefront/types';
 import { initialVariant } from '@/features/storefront/variant-selection';
+import { AddToCart } from './add-to-cart';
 import { Price } from './price';
 import { ProductGallery } from './product-gallery';
 import styles from './product-view.module.scss';
@@ -73,6 +74,7 @@ export function ProductView({
             onSelect={select}
           />
         ) : null}
+        <AddToCart key={variant.id} variant={variant} />
         <p className={styles.note}>
           {t.rich('sku', { sku: () => <bdi dir="ltr">{variant.sku}</bdi> })}
           <br />

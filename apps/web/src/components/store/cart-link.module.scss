@@ -1,0 +1,32 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+.link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 44px;
+  block-size: 44px;
+  font-size: 1.125rem;
+  color: $color-text;
+  text-decoration: none;
+  border-radius: $radius-pill;
+
+  @include focus-ring;
+}
+
+.count {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  min-inline-size: 1.25rem;
+  padding-inline: $space-1;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+  color: $color-on-accent;
+  text-align: center;
+  background: $color-accent-strong;
+  border-radius: $radius-pill;
+}

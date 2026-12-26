@@ -14,7 +14,7 @@
 | Money | `bigint` in **minor units** (paisa for PKR). Column suffix none, type tells it; DTOs expose `{ amount: 125000, currency: "PKR" }`. Never `float`. **[ASSUMPTION]** minor units rather than `numeric`: simpler integer math and allocation. |
 | Bilingual text | Paired columns `xxx_en` (NOT NULL) and `xxx_ur` (NULL allowed while draft). Chosen over JSONB or translation tables because there are exactly two languages, it keeps constraints, FTS and indexing simple. Adding a third language later = migration (see [09](09-risks-and-decisions.md)). |
 | Soft delete | `deleted_at` on catalog entities, coupons, content. Orders and anything financial are **never** deleted. |
-| Optimistic locking | `version int` on `orders`, `product_variants`, `products`, `store_settings`, `coupons`. |
+| Optimistic locking | `version int` on `orders`, `product_variants`, `products`, `store_settings`, `coupons`, `shipping_zones`, `cities`. |
 | Enums | Postgres `text` + `CHECK` constraint generated from the enum in `packages/shared` (easier to extend in migrations than native enum types). |
 | Actor columns | `created_by`/`updated_by` reference `staff_users.id` where staff create things. |
 | No tenant IDs | Single store per deployment. |
@@ -420,14 +420,15 @@ OTPs and refresh tokens live in **Redis** (see [01 §5](01-architecture.md#5-aut
 ## 7. Geography, shipping and couriers
 
 ### `shipping_zones`
-`id`, `name`, `fee` (bigint), `free_shipping_threshold` NULL (overrides store default),
-`is_active`.
+`id`, `name` (citext, unique), `fee` (bigint), `free_shipping_threshold` NULL (overrides
+store default), `is_active`, `version`. Cities of an inactive zone pay the default fee.
+Deleting a zone sends its cities back to the default fee.
 
 ### `cities`
 `id`, `name_en`, `name_ur`, `province`, `shipping_zone_id` NULL (NULL → store default
 fee), `is_active`, `aliases` text[] (spelling variants for matching courier city lists).
-Unique `(province, name_en)`. Created in Phase 9, because addresses need it;
-`shipping_zone_id` and the admin screens come in Phase 10.
+`version`. Unique `(province, name_en)`. A city that addresses use cannot be deleted
+(`CITY_IN_USE`), only deactivated.
 
 ### `couriers`
 `id`, `code` (`POSTEX`, `TCS`, `MOCK`), `name`, `is_active`, `tracking_url_template`
@@ -461,8 +462,10 @@ codes to our reasons). Unique `(courier_id, external_code)`.
 
 ## 8. Carts
 
-- **Guest cart**: Redis hash `cart:g:{cartId}` (`variantId → qty`) + `cart:g:{cartId}:meta`
-  (coupon code, updated_at), TTL 30 days sliding. `cartId` in an httpOnly cookie.
+- **Guest cart**: Redis hash `cart:g:{cartId}` (`variantId → position:quantity`) +
+  `cart:g:{cartId}:meta` (revision, coupon code, updated_at), TTL 30 days sliding. Written by
+  Lua scripts that check the revision, so clicks at the same time are not lost. `cartId` in
+  the httpOnly cookie `sa_cart` (Path `/api`); an id the API did not make is not used.
 - **Customer cart**: tables below (survives Redis loss, visible across devices).
 
 ### `carts`
@@ -471,8 +474,7 @@ codes to our reasons). Unique `(courier_id, external_code)`.
 ### `cart_items`
 `cart_id`, `variant_id`, `quantity`, `added_at`. PK `(cart_id, variant_id)`.
 
-Merge on login: sum quantities per variant, cap each line at available stock and the
-per-line max (shared constant, e.g. 10), drop disabled variants with a notice.
+Rules, limits and the merge on sign-in: [11 §11](11-workflows.md#11-cart-and-totals).
 
 ---
 
@@ -732,7 +734,7 @@ Index `(status, next_poll_at)` for the polling job.
 ### `coupons`
 | Column | Notes |
 |---|---|
-| id, code (citext unique), description | |
+| id, code (citext, unique while not deleted), description | the code is stored in upper case; the description is for staff |
 | type | `PERCENTAGE`, `FIXED`, `FREE_SHIPPING` |
 | value | percent (basis points) or amount |
 | max_discount | cap, NULL = none |
@@ -746,13 +748,15 @@ Index `(status, next_poll_at)` for the polling job.
 | is_active, version, audit columns, deleted_at | |
 
 ### `coupon_categories`, `coupon_products`
-Scope tables. Category scope includes descendants.
+Scope tables. Category scope includes descendants. How every rule works:
+[11 §12](11-workflows.md#12-coupon-rules).
 
 ### `coupon_redemptions`
 `id`, `coupon_id`, `order_id` (unique), `customer_id` NULL, `phone_e164` (per-customer
 limit also counts guest orders by phone), `discount_amount`, `status` (`ACTIVE`,
 `REVERSED`), `created_at`, `reversed_at`.
-Per-customer limit counts `ACTIVE` redemptions by customer_id **or** phone.
+Per-customer limit counts `ACTIVE` redemptions by customer_id **or** phone. `order_id` gets its
+foreign key with the `orders` table (Phase 11), which also writes the first rows.
 
 ---
 
@@ -828,8 +832,8 @@ Index `(provider, provider_message_id)`, `(order_id)`, `(recipient, created_at)`
 - System roles + permissions. New permission codes are inserted on every run; existing
   system roles receive only permissions that are new in this run, so a SUPER_ADMIN's
   edits to ADMIN/PICKER/VERIFIER/PACKER are never undone (built in Phase 3).
-- Cities of Pakistan with Urdu names (Phase 9); default zones (e.g. Karachi, Lahore,
-  Islamabad/Rawalpindi, Other) with Phase 10.
+- Cities of Pakistan with Urdu names (Phase 9). No zones: fees are the store's own, so every
+  city pays the default fee until an ADMIN makes zones.
 - Message templates (en/ur). Missing ones are added; edited ones are never overwritten.
 - Mock courier with full coverage; PostEx/TCS rows inactive.
 - **Clothing demo**: Clothing > Men > Shirts, Clothing > Women > Kurtas; attributes Size
@@ -839,4 +843,6 @@ Index `(provider, provider_message_id)`, `(order_id)`, `(recipient, created_at)`
 - The demo catalogs are a command of their own, `pnpm db:seed:demo` (Phase 7): a real store
   runs `pnpm db:seed` too and must not get them. They go through the services as the first
   active SUPER_ADMIN, with drawn placeholder pictures, and are skipped where present.
-- All demo catalog content in English and Urdu; sample coupons, banners, content pages.
+- The demo command also adds two shipping zones and four coupons (`WELCOME10`, `SAVE500`,
+  `PERFUME15`, `SHIPFREE`; Phase 10).
+- All demo catalog content in English and Urdu; banners and content pages later.

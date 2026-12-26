@@ -438,6 +438,105 @@ export interface paths {
         patch: operations["AdminCategoriesController_reorder"];
         trace?: never;
     };
+    "/api/v1/admin/cities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cities by name */
+        get: operations["AdminCitiesController_list"];
+        put?: never;
+        /** Add a city */
+        post: operations["AdminCitiesController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/cities/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete a city no address uses
+         * @description 409 CITY_IN_USE otherwise: deactivate it instead.
+         */
+        delete: operations["AdminCitiesController_remove"];
+        options?: never;
+        head?: never;
+        /** Edit a city, its zone, or whether customers can choose it */
+        patch: operations["AdminCitiesController_update"];
+        trace?: never;
+    };
+    "/api/v1/admin/coupons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Coupons, newest first */
+        get: operations["AdminCouponsController_list"];
+        put?: never;
+        /**
+         * Create a coupon
+         * @description An order takes one coupon. The code and the type cannot change later.
+         */
+        post: operations["AdminCouponsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/coupons/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One coupon with what it is limited to */
+        get: operations["AdminCouponsController_get"];
+        put?: never;
+        post?: never;
+        /** Delete a coupon; its redemptions are kept */
+        delete: operations["AdminCouponsController_remove"];
+        options?: never;
+        head?: never;
+        /**
+         * Edit a coupon
+         * @description Applies to carts at once. Orders already placed keep their discount.
+         */
+        patch: operations["AdminCouponsController_update"];
+        trace?: never;
+    };
+    "/api/v1/admin/coupons/{id}/redemptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Orders that used the coupon, newest first */
+        get: operations["AdminCouponsController_redemptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/images/{id}": {
         parameters: {
             query?: never;
@@ -951,6 +1050,42 @@ export interface paths {
         patch: operations["AdminSettingsController_updateStore"];
         trace?: never;
     };
+    "/api/v1/admin/shipping/zones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every shipping zone with its cities */
+        get: operations["AdminShippingZonesController_list"];
+        put?: never;
+        /** Create a shipping zone */
+        post: operations["AdminShippingZonesController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/shipping/zones/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a zone; its cities go back to the default fee */
+        delete: operations["AdminShippingZonesController_remove"];
+        options?: never;
+        head?: never;
+        /** Edit a zone, its fee or its cities */
+        patch: operations["AdminShippingZonesController_update"];
+        trace?: never;
+    };
     "/api/v1/admin/staff": {
         parameters: {
             query?: never;
@@ -1458,6 +1593,88 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/store/cart": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The cart with live prices and stock warnings
+         * @description The first request after signing in adds the guest cart to the customer’s.
+         */
+        get: operations["StoreCartController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/store/cart/coupon": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Apply a coupon, replacing the current one
+         * @description 404 COUPON_NOT_FOUND, or 409 with the reason: COUPON_NOT_STARTED, COUPON_EXPIRED, COUPON_USED_UP, COUPON_ALREADY_USED, COUPON_NOT_APPLICABLE, COUPON_MIN_ORDER (`minOrderValue` in `details`). Not final: it is checked again when the order is placed.
+         */
+        put: operations["StoreCartController_applyCoupon"];
+        post?: never;
+        /** Take the coupon off */
+        delete: operations["StoreCartController_removeCoupon"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/store/cart/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add a variant, or more of one
+         * @description 404 when it is not for sale. 409 INSUFFICIENT_STOCK, QUANTITY_LIMIT_REACHED or CART_FULL. A cart does not reserve stock.
+         */
+        post: operations["StoreCartController_add"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/store/cart/items/{variantId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Take a variant out */
+        delete: operations["StoreCartController_remove"];
+        options?: never;
+        head?: never;
+        /**
+         * Change a quantity
+         * @description Lowering it always works. 409 INSUFFICIENT_STOCK or QUANTITY_LIMIT_REACHED.
+         */
+        patch: operations["StoreCartController_update"];
+        trace?: never;
+    };
     "/api/v1/store/categories": {
         parameters: {
             query?: never;
@@ -1621,6 +1838,12 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AddCartItemDto: {
+            /** @description Added to what the cart holds */
+            quantity: number;
+            /** Format: uuid */
+            variantId: string;
+        };
         AddressDto: {
             addressLine1: string;
             addressLine2: string | null;
@@ -1661,6 +1884,20 @@ export interface components {
             type: "MANUAL_ADJUSTMENT" | "DAMAGED_WRITE_OFF";
             /** Format: uuid */
             variantId: string;
+        };
+        AdminCityDto: {
+            /** @description Other spellings, to match courier city lists */
+            aliases: string[];
+            /** Format: uuid */
+            id: string;
+            /** @description False: customers cannot choose it */
+            isActive: boolean;
+            nameEn: string;
+            nameUr: string;
+            province: components["schemas"]["Province"];
+            /** @description Null = the default fee */
+            shippingZone: components["schemas"]["CityZoneDto"] | null;
+            version: number;
         };
         AdminSettingsDto: {
             addressEn?: string | null;
@@ -1711,6 +1948,10 @@ export interface components {
             /** @description Send back on PATCH; a stale value gets 409 VERSION_CONFLICT */
             version: number;
             whatsappE164?: string | null;
+        };
+        ApplyCouponDto: {
+            /** @example EID-2027 */
+            code: string;
         };
         AssignAttributeDto: {
             /** Format: uuid */
@@ -1858,6 +2099,84 @@ export interface components {
             variants: components["schemas"]["VariantRefDto"][];
             weightGrams?: number | null;
         };
+        CartCouponDto: {
+            code: string;
+            /** @description Paisa */
+            minOrderValue: number | null;
+            paymentMethodRestriction: components["schemas"]["CouponPaymentRestriction"];
+            /** @description Why it takes nothing off now. It works again once that is solved */
+            problem: components["schemas"]["CouponProblem"] | null;
+            type: components["schemas"]["CouponType"] | null;
+        };
+        CartDto: {
+            /** @description There are items and no line has a problem */
+            canCheckout: boolean;
+            coupon: components["schemas"]["CartCouponDto"] | null;
+            /** @description Paisa */
+            discountTotal: number;
+            /** @description Paisa still missing for free delivery; 0 = reached. Null when it depends on the city or there is none */
+            freeShippingRemaining: number | null;
+            /** @description Units, for the badge on the cart button */
+            itemCount: number;
+            lines: components["schemas"]["CartLineDto"][];
+            /** @description Once, after signing in: guest items that did not fit into the account’s cart */
+            mergeNotices: components["schemas"]["CartMergeNoticeDto"][];
+            /** @description Paisa */
+            subtotal: number;
+            /** @description Paisa, without delivery: that depends on the city, at checkout */
+            total: number;
+        };
+        CartLineDto: {
+            /** @description Paisa: the crossed-out price */
+            compareAtPrice: number | null;
+            /** @description Paisa: its share of the discount */
+            discount: number;
+            image: components["schemas"]["StoreImageDto"] | null;
+            /** @description False: show the final sale note */
+            isReturnable: boolean;
+            nameEn: string;
+            nameUr: string | null;
+            /** @description What was chosen, e.g. size and colour */
+            options: components["schemas"]["CartOptionDto"][];
+            /** @description Must be solved before checkout */
+            problem: components["schemas"]["CartLineProblem"] | null;
+            quantity: number;
+            /** @description Opens the product with this variant chosen */
+            sku: string;
+            slug: string;
+            /** @description Paisa; 0 for what cannot be bought */
+            subtotal: number;
+            /** @description Paisa, now */
+            unitPrice: number;
+            /** Format: uuid */
+            variantId: string;
+        };
+        /**
+         * @description Must be solved before checkout
+         * @enum {string}
+         */
+        CartLineProblem: "UNAVAILABLE" | "OUT_OF_STOCK" | "NOT_ENOUGH_STOCK";
+        /** @enum {string} */
+        CartMergeNotice: "REMOVED" | "REDUCED";
+        CartMergeNoticeDto: {
+            image: components["schemas"]["StoreImageDto"] | null;
+            nameEn: string;
+            nameUr: string | null;
+            notice: components["schemas"]["CartMergeNotice"];
+            /** @description What was chosen, e.g. size and colour */
+            options: components["schemas"]["CartOptionDto"][];
+            slug: string;
+        };
+        CartOptionDto: {
+            /** @example M */
+            labelEn: string;
+            labelUr: string | null;
+            /** @example Size */
+            nameEn: string;
+            nameUr: string | null;
+            /** @example ml */
+            unit: string | null;
+        };
         CategoryAttributeDto: {
             attribute: components["schemas"]["AssignedAttributeDto"];
             isFilterable: boolean;
@@ -1945,6 +2264,11 @@ export interface components {
             nameUr: string;
             province: components["schemas"]["Province"];
         };
+        CityZoneDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
         CodeLoginResultDto: {
             /**
              * Format: date-time
@@ -1988,6 +2312,116 @@ export interface components {
             /** @example 4.5 */
             required: number;
         };
+        CouponDto: {
+            /** @description Subcategories are included */
+            categories: components["schemas"]["CouponScopeRecordDto"][];
+            code: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** @description For staff only */
+            description: string | null;
+            /**
+             * Format: date-time
+             * @description The first moment it no longer works
+             */
+            endsAt: string | null;
+            excludeSaleItems: boolean;
+            /** Format: uuid */
+            id: string;
+            isActive: boolean;
+            /** @description Paisa */
+            maxDiscount: number | null;
+            /** @description Paisa */
+            minOrderValue: number | null;
+            paymentMethodRestriction: components["schemas"]["CouponPaymentRestriction"];
+            products: components["schemas"]["CouponScopeRecordDto"][];
+            scope: components["schemas"]["CouponScope"];
+            /** Format: date-time */
+            startsAt: string | null;
+            state: components["schemas"]["CouponState"];
+            /** @description Orders that used it and still count */
+            timesUsed: number;
+            type: components["schemas"]["CouponType"];
+            usageLimitPerCustomer: number | null;
+            usageLimitTotal: number | null;
+            /** @description PERCENTAGE: basis points (1000 = 10 %). FIXED: paisa. FREE_SHIPPING: 0 */
+            value: number;
+            version: number;
+        };
+        /** @enum {string} */
+        CouponPaymentRestriction: "ANY" | "ONLINE" | "COD";
+        /**
+         * @description Why it takes nothing off now. It works again once that is solved
+         * @enum {string}
+         */
+        CouponProblem: "COUPON_NOT_FOUND" | "COUPON_NOT_STARTED" | "COUPON_EXPIRED" | "COUPON_USED_UP" | "COUPON_ALREADY_USED" | "COUPON_NOT_APPLICABLE" | "COUPON_MIN_ORDER" | "COUPON_PAYMENT_METHOD";
+        CouponRedemptionDto: {
+            /** Format: date-time */
+            createdAt: string;
+            /**
+             * Format: uuid
+             * @description Null for a guest
+             */
+            customerId: string | null;
+            /** @description Paisa */
+            discountAmount: number;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            orderId: string;
+            /** @example +92300***4567 */
+            phoneMasked: string;
+            /** Format: date-time */
+            reversedAt: string | null;
+            status: components["schemas"]["CouponRedemptionStatus"];
+        };
+        /** @enum {string} */
+        CouponRedemptionStatus: "ACTIVE" | "REVERSED";
+        /** @enum {string} */
+        CouponScope: "ALL" | "CATEGORIES" | "PRODUCTS";
+        CouponScopeRecordDto: {
+            /** Format: uuid */
+            id: string;
+            nameEn: string;
+            nameUr: string | null;
+        };
+        /** @enum {string} */
+        CouponState: "ACTIVE" | "SCHEDULED" | "EXPIRED" | "USED_UP" | "DISABLED";
+        CouponSummaryDto: {
+            code: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** @description For staff only */
+            description: string | null;
+            /**
+             * Format: date-time
+             * @description The first moment it no longer works
+             */
+            endsAt: string | null;
+            excludeSaleItems: boolean;
+            /** Format: uuid */
+            id: string;
+            isActive: boolean;
+            /** @description Paisa */
+            maxDiscount: number | null;
+            /** @description Paisa */
+            minOrderValue: number | null;
+            paymentMethodRestriction: components["schemas"]["CouponPaymentRestriction"];
+            scope: components["schemas"]["CouponScope"];
+            /** Format: date-time */
+            startsAt: string | null;
+            state: components["schemas"]["CouponState"];
+            /** @description Orders that used it and still count */
+            timesUsed: number;
+            type: components["schemas"]["CouponType"];
+            usageLimitPerCustomer: number | null;
+            usageLimitTotal: number | null;
+            /** @description PERCENTAGE: basis points (1000 = 10 %). FIXED: paisa. FREE_SHIPPING: 0 */
+            value: number;
+            version: number;
+        };
+        /** @enum {string} */
+        CouponType: "PERCENTAGE" | "FIXED" | "FREE_SHIPPING";
         CreateAttributeDto: {
             /** @example bottle_type */
             code: string;
@@ -2048,6 +2482,54 @@ export interface components {
             /** @example mens-shirts */
             slug: string;
         };
+        CreateCityDto: {
+            aliases?: string[];
+            /** @default true */
+            isActive: boolean;
+            nameEn: string;
+            nameUr: string;
+            province: components["schemas"]["Province"];
+            /** Format: uuid */
+            shippingZoneId?: string | null;
+        };
+        CreateCouponDto: {
+            /** @description Scope CATEGORIES: these and their subcategories */
+            categoryIds?: string[];
+            /** @example EID-2027 */
+            code: string;
+            /** @description For staff only */
+            description?: string | null;
+            /**
+             * Format: date-time
+             * @description The first moment it no longer works
+             */
+            endsAt?: string | null;
+            /**
+             * @description Leave out variants with a compare-at price
+             * @default false
+             */
+            excludeSaleItems: boolean;
+            /** @default true */
+            isActive: boolean;
+            /** @description Paisa. PERCENTAGE only */
+            maxDiscount?: number | null;
+            /** @description Paisa: the items of the whole cart, before the discount */
+            minOrderValue?: number | null;
+            paymentMethodRestriction?: components["schemas"]["CouponPaymentRestriction"];
+            /** @description Scope PRODUCTS */
+            productIds?: string[];
+            scope: components["schemas"]["CouponScope"];
+            /**
+             * Format: date-time
+             * @description Works from this moment
+             */
+            startsAt?: string | null;
+            type: components["schemas"]["CouponType"];
+            usageLimitPerCustomer?: number | null;
+            usageLimitTotal?: number | null;
+            /** @description PERCENTAGE: basis points (1000 = 10 %). FIXED: paisa. FREE_SHIPPING: 0 */
+            value: number;
+        };
         CreateProductDto: {
             /** @description Other categories that list it */
             categoryIds?: string[];
@@ -2085,6 +2567,17 @@ export interface components {
             name: string;
             /** @description SUPER_ADMIN-only codes are refused */
             permissions: ("dashboard.view" | "reports.view" | "catalog.view" | "catalog.manage" | "catalog.import_export" | "inventory.view" | "inventory.adjust" | "orders.view" | "orders.confirm" | "orders.confirm_flagged" | "orders.edit" | "orders.edit_discount" | "orders.cancel" | "orders.hold" | "orders.assign_tasks" | "fulfillment.pick" | "fulfillment.verify" | "fulfillment.pack" | "fulfillment.handover" | "shipments.view" | "shipments.manage" | "shipments.delivery_decisions" | "shipping.manage" | "couriers.coverage" | "payments.view" | "payments.cod_override" | "cod.reconcile" | "cod.rules" | "risk.manage" | "returns.view" | "returns.manage" | "returns.receive" | "refunds.manage" | "coupons.manage" | "content.manage" | "customers.view" | "customers.manage" | "couriers.config" | "staff.manage" | "roles.manage" | "settings.store" | "templates.manage" | "integrations.view" | "audit.view" | "audit.export" | "system.view")[];
+        };
+        CreateShippingZoneDto: {
+            /** @description Every city of the zone. Cities of another zone move to this one */
+            cityIds?: string[];
+            /** @description Paisa; 0 = free */
+            fee: number;
+            /** @description Paisa: orders from this amount ship free. Null = the store’s threshold */
+            freeShippingThreshold?: number | null;
+            /** @default true */
+            isActive: boolean;
+            name: string;
         };
         CustomerLoginDto: {
             /** @description Email address or mobile number */
@@ -2138,7 +2631,7 @@ export interface components {
              * @example VALIDATION_FAILED
              * @enum {string}
              */
-            code: "VALIDATION_FAILED" | "BAD_REQUEST" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "VERSION_CONFLICT" | "PAYLOAD_TOO_LARGE" | "RATE_LIMITED" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_INVALID" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_REQUEST_IN_PROGRESS" | "INVALID_CREDENTIALS" | "ACCOUNT_LOCKED" | "SESSION_EXPIRED" | "CSRF_TOKEN_INVALID" | "PASSWORD_CHANGE_REQUIRED" | "PASSWORD_REUSED" | "LINK_INVALID" | "OTP_INVALID" | "OTP_ATTEMPTS_EXCEEDED" | "OTP_RATE_LIMITED" | "IDENTIFIER_IN_USE" | "PASSWORD_REQUIRED" | "EMAIL_NOT_VERIFIED" | "ACCOUNT_SUSPENDED" | "ADDRESS_LIMIT_REACHED" | "TEMPLATE_REQUIRED" | "WEBHOOK_SIGNATURE_INVALID" | "SELF_ACTION_FORBIDDEN" | "LAST_SUPER_ADMIN" | "ROLE_NOT_EDITABLE" | "ROLE_IN_USE" | "PERMISSION_NOT_GRANTABLE" | "EXPORT_TOO_LARGE" | "URDU_REQUIRED" | "CATEGORY_HAS_CHILDREN" | "CATEGORY_MOVE_INVALID" | "ATTRIBUTE_IN_USE" | "ATTRIBUTE_ROLE_CONFLICT" | "CATEGORY_HAS_PRODUCTS" | "PRODUCT_NOT_READY" | "PRODUCT_PUBLISHED" | "PRODUCT_HAS_VARIANTS" | "VARIANT_HAS_STOCK" | "INSUFFICIENT_STOCK" | "IMAGE_TYPE_UNSUPPORTED" | "IMAGE_DIMENSIONS_INVALID" | "INVALID_STATUS_TRANSITION" | "STATUS_ACTOR_NOT_ALLOWED" | "STATUS_CHANGED_CONCURRENTLY" | "NOT_CONFIGURED" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR";
+            code: "VALIDATION_FAILED" | "BAD_REQUEST" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "VERSION_CONFLICT" | "PAYLOAD_TOO_LARGE" | "RATE_LIMITED" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_INVALID" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_REQUEST_IN_PROGRESS" | "INVALID_CREDENTIALS" | "ACCOUNT_LOCKED" | "SESSION_EXPIRED" | "CSRF_TOKEN_INVALID" | "PASSWORD_CHANGE_REQUIRED" | "PASSWORD_REUSED" | "LINK_INVALID" | "OTP_INVALID" | "OTP_ATTEMPTS_EXCEEDED" | "OTP_RATE_LIMITED" | "IDENTIFIER_IN_USE" | "PASSWORD_REQUIRED" | "EMAIL_NOT_VERIFIED" | "ACCOUNT_SUSPENDED" | "ADDRESS_LIMIT_REACHED" | "TEMPLATE_REQUIRED" | "WEBHOOK_SIGNATURE_INVALID" | "SELF_ACTION_FORBIDDEN" | "LAST_SUPER_ADMIN" | "ROLE_NOT_EDITABLE" | "ROLE_IN_USE" | "PERMISSION_NOT_GRANTABLE" | "EXPORT_TOO_LARGE" | "URDU_REQUIRED" | "CATEGORY_HAS_CHILDREN" | "CATEGORY_MOVE_INVALID" | "ATTRIBUTE_IN_USE" | "ATTRIBUTE_ROLE_CONFLICT" | "CATEGORY_HAS_PRODUCTS" | "PRODUCT_NOT_READY" | "PRODUCT_PUBLISHED" | "PRODUCT_HAS_VARIANTS" | "VARIANT_HAS_STOCK" | "INSUFFICIENT_STOCK" | "CART_FULL" | "QUANTITY_LIMIT_REACHED" | "COUPON_NOT_FOUND" | "COUPON_NOT_STARTED" | "COUPON_EXPIRED" | "COUPON_USED_UP" | "COUPON_ALREADY_USED" | "COUPON_NOT_APPLICABLE" | "COUPON_MIN_ORDER" | "COUPON_PAYMENT_METHOD" | "CITY_IN_USE" | "IMAGE_TYPE_UNSUPPORTED" | "IMAGE_DIMENSIONS_INVALID" | "INVALID_STATUS_TRANSITION" | "STATUS_ACTOR_NOT_ALLOWED" | "STATUS_CHANGED_CONCURRENTLY" | "NOT_CONFIGURED" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR";
             details?: components["schemas"]["ErrorDetailDto"][];
             /** @example Validation failed */
             message: string;
@@ -2725,6 +3218,21 @@ export interface components {
             /** @description WCAG AA contrast failures in the theme. Saving is not blocked. */
             themeWarnings: components["schemas"]["ContrastWarningDto"][];
         };
+        ShippingZoneDto: {
+            /** @description Inactive ones too */
+            cities: components["schemas"]["CityDto"][];
+            /** @description Paisa; 0 = free */
+            fee: number;
+            /** @description Paisa: orders from this amount ship free. Null = the store’s threshold */
+            freeShippingThreshold: number | null;
+            /** Format: uuid */
+            id: string;
+            /** @description False: its cities pay the default fee */
+            isActive: boolean;
+            /** @description For staff; customers see only the fee */
+            name: string;
+            version: number;
+        };
         SitemapDto: {
             categories: components["schemas"]["SitemapEntryDto"][];
             products: components["schemas"]["SitemapEntryDto"][];
@@ -3141,6 +3649,10 @@ export interface components {
             /** @description The version you loaded */
             version: number;
         };
+        UpdateCartItemDto: {
+            /** @description The new quantity */
+            quantity: number;
+        };
         UpdateCategoryDto: {
             /** @description Plain text */
             descriptionEn?: string | null;
@@ -3163,6 +3675,55 @@ export interface components {
             seoTitleUr?: string | null;
             /** @example mens-shirts */
             slug?: string;
+            /** @description The version you loaded */
+            version: number;
+        };
+        UpdateCityDto: {
+            aliases?: string[];
+            /** @default true */
+            isActive: boolean;
+            nameEn?: string;
+            nameUr?: string;
+            province?: components["schemas"]["Province"];
+            /** Format: uuid */
+            shippingZoneId?: string | null;
+            /** @description The version you loaded */
+            version: number;
+        };
+        UpdateCouponDto: {
+            /** @description Scope CATEGORIES: these and their subcategories */
+            categoryIds?: string[];
+            /** @description For staff only */
+            description?: string | null;
+            /**
+             * Format: date-time
+             * @description The first moment it no longer works
+             */
+            endsAt?: string | null;
+            /**
+             * @description Leave out variants with a compare-at price
+             * @default false
+             */
+            excludeSaleItems: boolean;
+            /** @default true */
+            isActive: boolean;
+            /** @description Paisa. PERCENTAGE only */
+            maxDiscount?: number | null;
+            /** @description Paisa: the items of the whole cart, before the discount */
+            minOrderValue?: number | null;
+            paymentMethodRestriction?: components["schemas"]["CouponPaymentRestriction"];
+            /** @description Scope PRODUCTS */
+            productIds?: string[];
+            scope?: components["schemas"]["CouponScope"];
+            /**
+             * Format: date-time
+             * @description Works from this moment
+             */
+            startsAt?: string | null;
+            usageLimitPerCustomer?: number | null;
+            usageLimitTotal?: number | null;
+            /** @description PERCENTAGE: basis points (1000 = 10 %). FIXED: paisa. FREE_SHIPPING: 0 */
+            value?: number;
             /** @description The version you loaded */
             version: number;
         };
@@ -3243,6 +3804,19 @@ export interface components {
             name?: string;
             /** @description Replaces all permissions; holders must refresh their session */
             permissions?: ("dashboard.view" | "reports.view" | "catalog.view" | "catalog.manage" | "catalog.import_export" | "inventory.view" | "inventory.adjust" | "orders.view" | "orders.confirm" | "orders.confirm_flagged" | "orders.edit" | "orders.edit_discount" | "orders.cancel" | "orders.hold" | "orders.assign_tasks" | "fulfillment.pick" | "fulfillment.verify" | "fulfillment.pack" | "fulfillment.handover" | "shipments.view" | "shipments.manage" | "shipments.delivery_decisions" | "shipping.manage" | "couriers.coverage" | "payments.view" | "payments.cod_override" | "cod.reconcile" | "cod.rules" | "risk.manage" | "returns.view" | "returns.manage" | "returns.receive" | "refunds.manage" | "coupons.manage" | "content.manage" | "customers.view" | "customers.manage" | "couriers.config" | "staff.manage" | "roles.manage" | "settings.store" | "templates.manage" | "integrations.view" | "audit.view" | "audit.export" | "system.view")[];
+            /** @description The version you loaded */
+            version: number;
+        };
+        UpdateShippingZoneDto: {
+            /** @description Every city of the zone. Cities of another zone move to this one */
+            cityIds?: string[];
+            /** @description Paisa; 0 = free */
+            fee?: number;
+            /** @description Paisa: orders from this amount ship free. Null = the store’s threshold */
+            freeShippingThreshold?: number | null;
+            /** @default true */
+            isActive: boolean;
+            name?: string;
             /** @description The version you loaded */
             version: number;
         };
@@ -5697,6 +6271,739 @@ export interface operations {
             };
             /** @description Conflict (stale version, invalid status change, duplicate) */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminCitiesController_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                province?: components["schemas"]["Province"];
+                /** @description Name or other spelling */
+                search?: string;
+                /** @description A zone id, or `none` for cities without one */
+                zoneId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdminCityDto"][];
+                        meta: {
+                            /** @example 1 */
+                            page: number;
+                            /** @example 20 */
+                            pageSize: number;
+                            /** @example 134 */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminCitiesController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCityDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdminCityDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Conflict (stale version, invalid status change, duplicate) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminCitiesController_remove: {
+        parameters: {
+            query: {
+                /** @description The version you loaded */
+                version: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Conflict (stale version, invalid status change, duplicate) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminCitiesController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCityDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdminCityDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Conflict (stale version, invalid status change, duplicate) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminCouponsController_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Code or description */
+                search?: string;
+                state?: components["schemas"]["CouponState"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CouponSummaryDto"][];
+                        meta: {
+                            /** @example 1 */
+                            page: number;
+                            /** @example 20 */
+                            pageSize: number;
+                            /** @example 134 */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminCouponsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCouponDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CouponDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Conflict (stale version, invalid status change, duplicate) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminCouponsController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CouponDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminCouponsController_remove: {
+        parameters: {
+            query: {
+                /** @description The version you loaded */
+                version: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Conflict (stale version, invalid status change, duplicate) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminCouponsController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCouponDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CouponDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Conflict (stale version, invalid status change, duplicate) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminCouponsController_redemptions: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CouponRedemptionDto"][];
+                        meta: {
+                            /** @example 1 */
+                            page: number;
+                            /** @example 20 */
+                            pageSize: number;
+                            /** @example 134 */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -8346,6 +9653,275 @@ export interface operations {
             };
         };
     };
+    AdminShippingZonesController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ShippingZoneDto"][];
+                    };
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminShippingZonesController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateShippingZoneDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ShippingZoneDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Conflict (stale version, invalid status change, duplicate) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminShippingZonesController_remove: {
+        parameters: {
+            query: {
+                /** @description The version you loaded */
+                version: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Conflict (stale version, invalid status change, duplicate) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminShippingZonesController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateShippingZoneDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ShippingZoneDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Conflict (stale version, invalid status change, duplicate) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
     AdminStaffController_list: {
         parameters: {
             query?: {
@@ -9966,6 +11542,445 @@ export interface operations {
             };
             /** @description Service unavailable */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    StoreCartController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CartDto"];
+                    };
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    StoreCartController_applyCoupon: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApplyCouponDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CartDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Conflict (stale version, invalid status change, duplicate) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    StoreCartController_removeCoupon: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CartDto"];
+                    };
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    StoreCartController_add: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddCartItemDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CartDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Conflict (stale version, invalid status change, duplicate) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    StoreCartController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                variantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CartDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    StoreCartController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                variantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCartItemDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CartDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Conflict (stale version, invalid status change, duplicate) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
                 headers: {
                     [name: string]: unknown;
                 };

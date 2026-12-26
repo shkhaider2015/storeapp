@@ -24,7 +24,7 @@ Design background: [02-data-model.md](../02-data-model.md),
 | Money | `bigint` minor units (paisa). Never `float`, `real` or `double` |
 | Bilingual text | Paired `xxx_en` (NOT NULL) and `xxx_ur` (nullable while draft) |
 | Enums | `text` + `CHECK` built from the enum in `packages/shared`, not native Postgres enums |
-| Optimistic locking | `version int` on orders, products, product_variants, coupons, store_settings |
+| Optimistic locking | `version int` on orders, products, product_variants, coupons, shipping_zones, cities, store_settings |
 | Soft delete | `deleted_at` on catalog entities, coupons, content. Financial records are never deleted |
 | Actors | `created_by` / `updated_by` reference `staff_users.id` where staff create rows |
 | Tenancy | **No tenant or store ID columns, ever** |
@@ -64,10 +64,10 @@ changes. Corrections are new rows, never edits.
 ## Seeds
 
 - Seeds are idempotent (safe to re-run) and live in `src/database/seeds/`.
-- Required seeds: SUPER_ADMIN, permissions and default roles, cities and zones,
+- Required seeds: SUPER_ADMIN, permissions and default roles, cities,
   couriers, store settings with the default theme, and clothing **and** perfume demo
   catalogs in English and Urdu.
-- The demo catalogs run separately (`pnpm db:seed:demo`, `src/database/seeds/demo/`),
+- The demo catalogs, with their zones and coupons, run separately (`pnpm db:seed:demo`, `src/database/seeds/demo/`),
   through the real services in `DemoSeedModule`. A module those services need must be
   imported there too; `demo-seed.e2e-spec.ts` boots that module.
 - Seed credentials come from env vars, never hard-coded.
