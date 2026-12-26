@@ -14594,7 +14594,7 @@
         }
       },
       "patch": {
-        "description": "Contact, address, items, delivery fee and discounts (a staff discount takes orders.edit_discount). 409 when a decision is missing: the coupon minimum (DISCOUNT_DECISION_REQUIRED), a paid order that costs more (BALANCE_DECISION_REQUIRED), a courier for the new city (COURIER_NOT_SERVICEABLE).",
+        "description": "Contact, address, items, delivery fee and discounts (a staff discount takes orders.edit_discount). 409 when a decision is missing: the coupon minimum (DISCOUNT_DECISION_REQUIRED), a paid order that costs more (BALANCE_DECISION_REQUIRED), a courier for the new city (COURIER_NOT_SERVICEABLE). When the order is booked the courier has to agree first (BOOKING_IN_PROGRESS, COURIER_REQUEST_FAILED).",
         "operationId": "AdminOrdersController_edit",
         "parameters": [
           {
@@ -15179,7 +15179,7 @@
     },
     "/api/v1/admin/orders/{id}/cancel": {
       "post": {
-        "description": "Stock comes back and the coupon can be used again. A paid order stays PAID until its refund.",
+        "description": "Stock comes back and the coupon can be used again. A paid order stays PAID until its refund. A booked courier is asked first: 409 COURIER_REQUEST_FAILED when it refuses, unless `force`.",
         "operationId": "AdminOrdersController_cancel",
         "parameters": [
           {
@@ -15426,6 +15426,7 @@
     },
     "/api/v1/admin/orders/{id}/release-hold": {
       "post": {
+        "description": "409 FULFILLMENT_ISSUE_OPEN while an item that could not be picked is undecided.",
         "operationId": "AdminOrdersController_release",
         "parameters": [
           {
@@ -15535,7 +15536,7 @@
             "csrf": []
           }
         ],
-        "summary": "Release the hold: the order waits for a picker again",
+        "summary": "Release the hold: the order goes on where it stopped",
         "tags": [
           "admin: orders"
         ],
@@ -16584,6 +16585,2624 @@
           ]
         }
       }
+    },
+    "/api/v1/admin/shipments": {
+      "get": {
+        "description": "`bookingFailed=true` is the list of failed bookings. Without shipments.manage: only those the caller booked or is packing.",
+        "operationId": "AdminShipmentsController_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/ShipmentStatus"
+            }
+          },
+          {
+            "name": "bookingFailed",
+            "required": false,
+            "in": "query",
+            "description": "Only bookings that failed and wait for a decision",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "courierId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ShipmentSummaryDto"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "required": [
+                        "page",
+                        "pageSize",
+                        "total"
+                      ],
+                      "properties": {
+                        "page": {
+                          "type": "integer",
+                          "example": 1
+                        },
+                        "pageSize": {
+                          "type": "integer",
+                          "example": 20
+                        },
+                        "total": {
+                          "type": "integer",
+                          "example": 134
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Shipments, the newest first",
+        "tags": [
+          "admin: shipments"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "shipments.view"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/shipments/{id}": {
+      "get": {
+        "operationId": "AdminShipmentsController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ShipmentDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "One shipment with its parcels",
+        "tags": [
+          "admin: shipments"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "shipments.view"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/shipments/{id}/label": {
+      "get": {
+        "operationId": "AdminShipmentsController_label",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The file as the courier sent it"
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              },
+              "application/octet-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              },
+              "application/octet-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              },
+              "application/octet-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              },
+              "application/octet-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              },
+              "application/octet-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "The courier's label, to print",
+        "tags": [
+          "admin: shipments"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "shipments.view"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/shipments/{id}/retry-booking": {
+      "post": {
+        "description": "With the address and the amount the order has now. Runs in the worker: the shipment is PENDING_BOOKING until the courier has answered.",
+        "operationId": "AdminShipmentsController_retry",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetryBookingDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ShipmentDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Try a failed booking again, maybe with another courier",
+        "tags": [
+          "admin: shipments"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "shipments.manage"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/shipments/{id}/cancel": {
+      "post": {
+        "description": "The courier is asked first (409 COURIER_REQUEST_FAILED when it refuses). The order stays, and goes back to its packer to be booked again.",
+        "operationId": "AdminShipmentsController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelShipmentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ShipmentDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Cancel a booking before the handover",
+        "tags": [
+          "admin: shipments"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "shipments.manage"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/fulfillment/queues/{stage}": {
+      "get": {
+        "operationId": "AdminFulfillmentController_queue",
+        "parameters": [
+          {
+            "name": "stage",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "enum": [
+                "pick",
+                "verify",
+                "pack"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/StageQueueDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "What waits at a stage, what the caller has and what others have",
+        "tags": [
+          "admin: fulfillment"
+        ],
+        "x-permissions": {
+          "mode": "any",
+          "permissions": [
+            "fulfillment.pick",
+            "fulfillment.verify",
+            "fulfillment.pack"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/fulfillment/tasks/{id}": {
+      "get": {
+        "description": "Customer data only on PACK tasks.",
+        "operationId": "AdminFulfillmentController_task",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/TaskDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "One task with its checklist",
+        "tags": [
+          "admin: fulfillment"
+        ],
+        "x-permissions": {
+          "mode": "any",
+          "permissions": [
+            "fulfillment.pick",
+            "fulfillment.verify",
+            "fulfillment.pack",
+            "orders.assign_tasks"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/fulfillment/tasks/{id}/claim": {
+      "post": {
+        "description": "409 ALREADY_CLAIMED when somebody was faster, SOD_PICKER_CANNOT_VERIFY for who picked the order (and the other way round).",
+        "operationId": "AdminFulfillmentController_claim",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/TaskDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Take a waiting task",
+        "tags": [
+          "admin: fulfillment"
+        ],
+        "x-permissions": {
+          "mode": "any",
+          "permissions": [
+            "fulfillment.pick",
+            "fulfillment.verify",
+            "fulfillment.pack"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/fulfillment/tasks/{id}/release": {
+      "post": {
+        "description": "One's own; somebody else's takes orders.assign_tasks. Ticks are forgotten.",
+        "operationId": "AdminFulfillmentController_release",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/TaskDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Put a task back in the queue",
+        "tags": [
+          "admin: fulfillment"
+        ],
+        "x-permissions": {
+          "mode": "any",
+          "permissions": [
+            "fulfillment.pick",
+            "fulfillment.verify",
+            "fulfillment.pack",
+            "orders.assign_tasks"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/fulfillment/tasks/{id}/assignees": {
+      "get": {
+        "operationId": "AdminFulfillmentController_assignees",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AssigneeDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Who can be given the task",
+        "tags": [
+          "admin: fulfillment"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "orders.assign_tasks"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/fulfillment/tasks/{id}/assign": {
+      "post": {
+        "operationId": "AdminFulfillmentController_assign",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignTaskDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/TaskDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Give the task to somebody, also when another one has it",
+        "tags": [
+          "admin: fulfillment"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "orders.assign_tasks"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/fulfillment/tasks/{id}/items/{itemId}": {
+      "patch": {
+        "description": "400 SCAN_MISMATCH when the scanned code is of another item.",
+        "operationId": "AdminFulfillmentController_check",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "itemId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckItemDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/TaskDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Tick units of a line",
+        "tags": [
+          "admin: fulfillment"
+        ],
+        "x-permissions": {
+          "mode": "any",
+          "permissions": [
+            "fulfillment.pick",
+            "fulfillment.verify"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/fulfillment/tasks/{id}/items/{itemId}/issue": {
+      "post": {
+        "description": "A damaged unit is written off and replaced when there is another one in stock; the task goes on. Otherwise the order is ON_HOLD until ADMIN decides.",
+        "operationId": "AdminFulfillmentController_reportIssue",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "itemId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportIssueDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/TaskDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Report a line that cannot be picked",
+        "tags": [
+          "admin: fulfillment"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "fulfillment.pick"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/fulfillment/tasks/{id}/complete": {
+      "post": {
+        "description": "409 TASK_INCOMPLETE otherwise. The next stage gets its task.",
+        "operationId": "AdminFulfillmentController_complete",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/TaskDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Picked, or verified: every unit is ticked",
+        "tags": [
+          "admin: fulfillment"
+        ],
+        "x-permissions": {
+          "mode": "any",
+          "permissions": [
+            "fulfillment.pick",
+            "fulfillment.verify"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/fulfillment/tasks/{id}/mismatch": {
+      "post": {
+        "description": "To the same picker when they still can; the other lines keep their ticks.",
+        "operationId": "AdminFulfillmentController_mismatch",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MismatchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/TaskDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Send the order back to be picked again",
+        "tags": [
+          "admin: fulfillment"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "fulfillment.verify"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/fulfillment/tasks/{id}/packages": {
+      "post": {
+        "description": "Runs in the worker; poll `booking`. Also corrects the parcels of a failed one.",
+        "operationId": "AdminFulfillmentController_packages",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PackagesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/BookingDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "The parcels are packed: book them with the courier",
+        "tags": [
+          "admin: fulfillment"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "fulfillment.pack"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/fulfillment/tasks/{id}/booking": {
+      "get": {
+        "operationId": "AdminFulfillmentController_booking",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/BookingDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "How the booking is going",
+        "tags": [
+          "admin: fulfillment"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "fulfillment.pack"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/fulfillment/tasks/{id}/ready": {
+      "post": {
+        "description": "409 BOOKING_REQUIRED without a booking and its label.",
+        "operationId": "AdminFulfillmentController_ready",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/TaskDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Labelled and boxed: ready for the rider",
+        "tags": [
+          "admin: fulfillment"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "fulfillment.pack"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/orders/{id}/fulfillment": {
+      "get": {
+        "operationId": "AdminOrderFulfillmentController_fulfillment",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/OrderFulfillmentDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Tasks, issues and shipments of the order",
+        "tags": [
+          "admin: orders"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "orders.view"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/orders/{id}/issues/{issueId}/resolve": {
+      "post": {
+        "description": "FOUND goes on. SUBSTITUTED and LINE_CANCELLED edit the order (orders.edit; 409 when a decision about the coupon or the balance is missing). WAIT_FOR_RESTOCK leaves it on hold with a note. ORDER_CANCELLED takes orders.cancel.",
+        "operationId": "AdminOrderFulfillmentController_resolve",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "issueId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolveIssueDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/OrderFulfillmentDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Decide about a line that could not be picked",
+        "tags": [
+          "admin: orders"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "orders.hold"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/orders/{id}/documents/invoice": {
+      "get": {
+        "description": "From what the order says now, in English or Urdu. 409 DOCUMENT_NOT_AVAILABLE before the order is confirmed and once it is cancelled. Without orders.view: only orders the caller packs. 503 when it could not be made in time.",
+        "operationId": "AdminOrderDocumentsController_invoice",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "lang",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "en",
+              "type": "string",
+              "enum": [
+                "en",
+                "ur"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The PDF"
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "The invoice, to print",
+        "tags": [
+          "admin: orders"
+        ],
+        "x-permissions": {
+          "mode": "any",
+          "permissions": [
+            "orders.view",
+            "fulfillment.pack"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/orders/{id}/documents/packing-slip": {
+      "get": {
+        "description": "From what the order says now, in English or Urdu. 409 DOCUMENT_NOT_AVAILABLE before the order is confirmed and once it is cancelled. Without orders.view: only orders the caller packs. 503 when it could not be made in time.",
+        "operationId": "AdminOrderDocumentsController_packingSlip",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "lang",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "en",
+              "type": "string",
+              "enum": [
+                "en",
+                "ur"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The PDF"
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "The packing slip, without prices",
+        "tags": [
+          "admin: orders"
+        ],
+        "x-permissions": {
+          "mode": "any",
+          "permissions": [
+            "orders.view",
+            "fulfillment.pack"
+          ]
+        }
+      }
     }
   },
   "info": {
@@ -16711,6 +19330,19 @@
               "NO_CHANGES",
               "DISCOUNT_DECISION_REQUIRED",
               "BALANCE_DECISION_REQUIRED",
+              "ALREADY_CLAIMED",
+              "SOD_PICKER_CANNOT_VERIFY",
+              "TASK_NOT_YOURS",
+              "TASK_NOT_OPEN",
+              "TASK_INCOMPLETE",
+              "SCAN_MISMATCH",
+              "STAFF_NOT_ELIGIBLE",
+              "FULFILLMENT_ISSUE_OPEN",
+              "DOCUMENT_NOT_AVAILABLE",
+              "BOOKING_IN_PROGRESS",
+              "BOOKING_EXISTS",
+              "BOOKING_REQUIRED",
+              "COURIER_REQUEST_FAILED",
               "CITY_IN_USE",
               "COURIER_UNAVAILABLE",
               "COURIER_NOT_SERVICEABLE",
@@ -24767,6 +27399,10 @@
             "type": "integer",
             "description": "Of toConfirm, those that need a review"
           },
+          "bookingFailed": {
+            "type": "integer",
+            "description": "The courier refused or could not be reached"
+          },
           "onHold": {
             "type": "integer"
           },
@@ -24777,6 +27413,7 @@
         "required": [
           "toConfirm",
           "flagged",
+          "bookingFailed",
           "onHold",
           "awaitingPayment"
         ]
@@ -26290,7 +28927,11 @@
             "type": "string",
             "nullable": true,
             "maxLength": 1000,
-            "description": "Required with OTHER"
+            "description": "Required with OTHER and with force"
+          },
+          "force": {
+            "type": "boolean",
+            "description": "Also when the courier refuses to cancel its booking: staff settle that with them"
           },
           "version": {
             "type": "number",
@@ -26567,6 +29208,1296 @@
         },
         "required": [
           "override"
+        ]
+      },
+      "ShipmentStatus": {
+        "type": "string",
+        "enum": [
+          "PENDING_BOOKING",
+          "BOOKED",
+          "BOOKING_FAILED",
+          "HANDED_OVER",
+          "PICKED_UP",
+          "PICKUP_FAILED",
+          "IN_TRANSIT",
+          "OUT_FOR_DELIVERY",
+          "DELIVERED",
+          "DELIVERY_FAILED",
+          "REATTEMPT_REQUESTED",
+          "RTO_IN_TRANSIT",
+          "RETURNED_TO_ORIGIN",
+          "LOST",
+          "CANCELLED"
+        ]
+      },
+      "ShipmentCourierDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CourierCode"
+              }
+            ]
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name"
+        ]
+      },
+      "ShipmentSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ShipmentStatus"
+              }
+            ]
+          },
+          "orderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderNumber": {
+            "type": "string"
+          },
+          "orderStatus": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OrderStatus"
+              }
+            ]
+          },
+          "cityEn": {
+            "type": "string"
+          },
+          "cityUr": {
+            "type": "string"
+          },
+          "courier": {
+            "$ref": "#/components/schemas/ShipmentCourierDto"
+          },
+          "trackingNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "trackingUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "The courier's public page"
+          },
+          "codAmount": {
+            "type": "integer",
+            "description": "Paisa the courier collects"
+          },
+          "bookingAttempts": {
+            "type": "integer"
+          },
+          "lastBookingError": {
+            "type": "string",
+            "nullable": true,
+            "description": "What the courier answered"
+          },
+          "hasLabel": {
+            "type": "boolean",
+            "description": "Its label can be printed"
+          },
+          "lastLabelError": {
+            "type": "string",
+            "nullable": true
+          },
+          "bookedBy": {
+            "type": "string",
+            "nullable": true,
+            "description": "Packer"
+          },
+          "bookedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "cancelledAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "cancelReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "orderId",
+          "orderNumber",
+          "orderStatus",
+          "cityEn",
+          "cityUr",
+          "courier",
+          "trackingNumber",
+          "trackingUrl",
+          "codAmount",
+          "bookingAttempts",
+          "lastBookingError",
+          "hasLabel",
+          "lastLabelError",
+          "bookedBy",
+          "bookedAt",
+          "cancelledAt",
+          "cancelReason",
+          "createdAt"
+        ]
+      },
+      "ShipmentPackageDto": {
+        "type": "object",
+        "properties": {
+          "packageNo": {
+            "type": "integer"
+          },
+          "weightGrams": {
+            "type": "integer"
+          },
+          "lengthCm": {
+            "type": "integer"
+          },
+          "widthCm": {
+            "type": "integer"
+          },
+          "heightCm": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "packageNo",
+          "weightGrams",
+          "lengthCm",
+          "widthCm",
+          "heightCm"
+        ]
+      },
+      "ShipmentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ShipmentStatus"
+              }
+            ]
+          },
+          "orderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderNumber": {
+            "type": "string"
+          },
+          "orderStatus": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OrderStatus"
+              }
+            ]
+          },
+          "cityEn": {
+            "type": "string"
+          },
+          "cityUr": {
+            "type": "string"
+          },
+          "courier": {
+            "$ref": "#/components/schemas/ShipmentCourierDto"
+          },
+          "trackingNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "trackingUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "The courier's public page"
+          },
+          "codAmount": {
+            "type": "integer",
+            "description": "Paisa the courier collects"
+          },
+          "bookingAttempts": {
+            "type": "integer"
+          },
+          "lastBookingError": {
+            "type": "string",
+            "nullable": true,
+            "description": "What the courier answered"
+          },
+          "hasLabel": {
+            "type": "boolean",
+            "description": "Its label can be printed"
+          },
+          "lastLabelError": {
+            "type": "string",
+            "nullable": true
+          },
+          "bookedBy": {
+            "type": "string",
+            "nullable": true,
+            "description": "Packer"
+          },
+          "bookedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "cancelledAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "cancelReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "packages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ShipmentPackageDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "orderId",
+          "orderNumber",
+          "orderStatus",
+          "cityEn",
+          "cityUr",
+          "courier",
+          "trackingNumber",
+          "trackingUrl",
+          "codAmount",
+          "bookingAttempts",
+          "lastBookingError",
+          "hasLabel",
+          "lastLabelError",
+          "bookedBy",
+          "bookedAt",
+          "cancelledAt",
+          "cancelReason",
+          "createdAt",
+          "packages"
+        ]
+      },
+      "RetryBookingDto": {
+        "type": "object",
+        "properties": {
+          "courierId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Books with another courier"
+          }
+        }
+      },
+      "CancelShipmentDto": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "courierId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The next booking is with this courier"
+          }
+        },
+        "required": [
+          "note"
+        ]
+      },
+      "FulfillmentStage": {
+        "type": "string",
+        "enum": [
+          "PICK",
+          "VERIFY",
+          "PACK"
+        ]
+      },
+      "FulfillmentTaskStatus": {
+        "type": "string",
+        "enum": [
+          "WAITING",
+          "CLAIMED",
+          "DONE",
+          "REJECTED",
+          "BLOCKED",
+          "CANCELLED"
+        ]
+      },
+      "TaskAssigneeDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fullName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "fullName"
+        ]
+      },
+      "QueueTaskDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "stage": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FulfillmentStage"
+              }
+            ]
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FulfillmentTaskStatus"
+              }
+            ]
+          },
+          "round": {
+            "type": "integer",
+            "description": "More than 1: done again"
+          },
+          "mismatch": {
+            "type": "boolean",
+            "description": "Sent back by a verifier"
+          },
+          "assignee": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TaskAssigneeDto"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "claimedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "orderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderNumber": {
+            "type": "string"
+          },
+          "lines": {
+            "type": "integer"
+          },
+          "units": {
+            "type": "integer"
+          },
+          "barred": {
+            "type": "boolean",
+            "description": "The caller picked it (or verified it) and may not take it"
+          }
+        },
+        "required": [
+          "id",
+          "stage",
+          "status",
+          "round",
+          "mismatch",
+          "assignee",
+          "createdAt",
+          "claimedAt",
+          "completedAt",
+          "orderId",
+          "orderNumber",
+          "lines",
+          "units",
+          "barred"
+        ]
+      },
+      "StageQueueDto": {
+        "type": "object",
+        "properties": {
+          "waiting": {
+            "description": "The oldest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QueueTaskDto"
+            }
+          },
+          "waitingTotal": {
+            "type": "integer"
+          },
+          "mine": {
+            "description": "The caller's, on hold included",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QueueTaskDto"
+            }
+          },
+          "others": {
+            "description": "Of others; only with orders.assign_tasks",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QueueTaskDto"
+            }
+          }
+        },
+        "required": [
+          "waiting",
+          "waitingTotal",
+          "mine",
+          "others"
+        ]
+      },
+      "TaskItemIssue": {
+        "type": "string",
+        "enum": [
+          "OUT_OF_STOCK",
+          "DAMAGED",
+          "MISMATCH_WRONG_ITEM",
+          "MISMATCH_QTY",
+          "MISSING"
+        ]
+      },
+      "PreviousProblemDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TaskItemIssue"
+              }
+            ]
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "reason",
+          "note"
+        ]
+      },
+      "TaskLineDto": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Once claimed"
+          },
+          "orderItemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "barcode": {
+            "type": "string",
+            "nullable": true
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "nameUr": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CartOptionDto"
+            }
+          },
+          "image": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StoreImageDto"
+              }
+            ]
+          },
+          "quantityExpected": {
+            "type": "integer"
+          },
+          "quantityChecked": {
+            "type": "integer"
+          },
+          "issue": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TaskItemIssue"
+              }
+            ]
+          },
+          "issueNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "previous": {
+            "nullable": true,
+            "description": "From the verifier",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PreviousProblemDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "itemId",
+          "orderItemId",
+          "sku",
+          "barcode",
+          "nameEn",
+          "nameUr",
+          "options",
+          "image",
+          "quantityExpected",
+          "quantityChecked",
+          "issue",
+          "issueNote",
+          "previous"
+        ]
+      },
+      "PackingDto": {
+        "type": "object",
+        "properties": {
+          "recipientName": {
+            "type": "string"
+          },
+          "recipientPhoneE164": {
+            "type": "string"
+          },
+          "cityEn": {
+            "type": "string"
+          },
+          "cityUr": {
+            "type": "string"
+          },
+          "addressLine1": {
+            "type": "string"
+          },
+          "addressLine2": {
+            "type": "string",
+            "nullable": true
+          },
+          "area": {
+            "type": "string",
+            "nullable": true
+          },
+          "landmark": {
+            "type": "string",
+            "nullable": true
+          },
+          "customerNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "paymentMethod": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaymentMethod"
+              }
+            ]
+          },
+          "amountToCollect": {
+            "type": "integer",
+            "description": "Paisa"
+          },
+          "courier": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ShipmentCourierDto"
+              }
+            ]
+          },
+          "estimatedWeightGrams": {
+            "type": "integer",
+            "nullable": true,
+            "description": "From the catalog"
+          },
+          "shipment": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ShipmentDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "recipientName",
+          "recipientPhoneE164",
+          "cityEn",
+          "cityUr",
+          "addressLine1",
+          "addressLine2",
+          "area",
+          "landmark",
+          "customerNote",
+          "paymentMethod",
+          "amountToCollect",
+          "courier",
+          "estimatedWeightGrams",
+          "shipment"
+        ]
+      },
+      "TaskDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "stage": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FulfillmentStage"
+              }
+            ]
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FulfillmentTaskStatus"
+              }
+            ]
+          },
+          "round": {
+            "type": "integer",
+            "description": "More than 1: done again"
+          },
+          "mismatch": {
+            "type": "boolean",
+            "description": "Sent back by a verifier"
+          },
+          "assignee": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TaskAssigneeDto"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "claimedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "orderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderNumber": {
+            "type": "string"
+          },
+          "orderStatus": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OrderStatus"
+              }
+            ]
+          },
+          "orderLocale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ur"
+            ],
+            "description": "Of the customer: papers are printed in it"
+          },
+          "barred": {
+            "type": "boolean"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaskLineDto"
+            }
+          },
+          "mismatchNote": {
+            "type": "string",
+            "nullable": true,
+            "description": "From the verifier"
+          },
+          "packing": {
+            "nullable": true,
+            "description": "PACK tasks only",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PackingDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "stage",
+          "status",
+          "round",
+          "mismatch",
+          "assignee",
+          "createdAt",
+          "claimedAt",
+          "completedAt",
+          "orderId",
+          "orderNumber",
+          "orderStatus",
+          "orderLocale",
+          "barred",
+          "lines",
+          "mismatchNote",
+          "packing"
+        ]
+      },
+      "AssigneeDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "eligible": {
+            "type": "boolean",
+            "description": "False: they did the other half of the check on this order"
+          }
+        },
+        "required": [
+          "id",
+          "fullName",
+          "eligible"
+        ]
+      },
+      "AssignTaskDto": {
+        "type": "object",
+        "properties": {
+          "staffUserId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "staffUserId"
+        ]
+      },
+      "CheckItemDto": {
+        "type": "object",
+        "properties": {
+          "quantityChecked": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 99,
+            "nullable": false,
+            "description": "Units in hand, not how many more"
+          },
+          "scannedValue": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 64,
+            "description": "SKU or barcode: must be of this line"
+          }
+        },
+        "required": [
+          "quantityChecked"
+        ]
+      },
+      "PickIssueType": {
+        "type": "string",
+        "enum": [
+          "OUT_OF_STOCK",
+          "DAMAGED"
+        ]
+      },
+      "ReportIssueDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PickIssueType"
+              }
+            ]
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 99,
+            "nullable": false,
+            "description": "Units affected"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "type",
+          "quantity"
+        ]
+      },
+      "MismatchReason": {
+        "type": "string",
+        "enum": [
+          "MISMATCH_WRONG_ITEM",
+          "MISMATCH_QTY",
+          "MISSING",
+          "DAMAGED"
+        ]
+      },
+      "MismatchItemDto": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Line of the task"
+          },
+          "reason": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MismatchReason"
+              }
+            ]
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "itemId",
+          "reason"
+        ]
+      },
+      "MismatchDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "minItems": 1,
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MismatchItemDto"
+            }
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "BookingDto": {
+        "type": "object",
+        "properties": {
+          "shipment": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ShipmentDto"
+              }
+            ]
+          },
+          "ready": {
+            "type": "boolean",
+            "description": "Booked, and the label is here: it can be marked ready"
+          }
+        },
+        "required": [
+          "shipment",
+          "ready"
+        ]
+      },
+      "PackageDto": {
+        "type": "object",
+        "properties": {
+          "weightGrams": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50000,
+            "nullable": false
+          },
+          "lengthCm": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "nullable": false
+          },
+          "widthCm": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "nullable": false
+          },
+          "heightCm": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "nullable": false
+          }
+        },
+        "required": [
+          "weightGrams",
+          "lengthCm",
+          "widthCm",
+          "heightCm"
+        ]
+      },
+      "PackagesDto": {
+        "type": "object",
+        "properties": {
+          "packages": {
+            "minItems": 1,
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PackageDto"
+            }
+          }
+        },
+        "required": [
+          "packages"
+        ]
+      },
+      "TaskSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "stage": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FulfillmentStage"
+              }
+            ]
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FulfillmentTaskStatus"
+              }
+            ]
+          },
+          "round": {
+            "type": "integer",
+            "description": "More than 1: done again"
+          },
+          "mismatch": {
+            "type": "boolean",
+            "description": "Sent back by a verifier"
+          },
+          "assignee": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TaskAssigneeDto"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "claimedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "stage",
+          "status",
+          "round",
+          "mismatch",
+          "assignee",
+          "createdAt",
+          "claimedAt",
+          "completedAt"
+        ]
+      },
+      "FulfillmentIssueStatus": {
+        "type": "string",
+        "enum": [
+          "OPEN",
+          "RESOLVED"
+        ]
+      },
+      "IssueResolution": {
+        "type": "string",
+        "enum": [
+          "FOUND",
+          "SUBSTITUTED",
+          "LINE_CANCELLED",
+          "WAIT_FOR_RESTOCK",
+          "ORDER_CANCELLED",
+          "REPLACED_FROM_STOCK"
+        ]
+      },
+      "IssueDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "taskId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderItemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "nameUr": {
+            "type": "string"
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PickIssueType"
+              }
+            ]
+          },
+          "quantity": {
+            "type": "integer"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "reportedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FulfillmentIssueStatus"
+              }
+            ]
+          },
+          "resolution": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/IssueResolution"
+              }
+            ]
+          },
+          "resolutionNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "resolvedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "resolvedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "taskId",
+          "orderItemId",
+          "sku",
+          "nameEn",
+          "nameUr",
+          "type",
+          "quantity",
+          "note",
+          "reportedBy",
+          "status",
+          "resolution",
+          "resolutionNote",
+          "resolvedBy",
+          "resolvedAt",
+          "createdAt"
+        ]
+      },
+      "OrderFulfillmentDto": {
+        "type": "object",
+        "properties": {
+          "tasks": {
+            "description": "The oldest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaskSummaryDto"
+            }
+          },
+          "issues": {
+            "description": "The latest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IssueDto"
+            }
+          },
+          "shipments": {
+            "description": "The latest first, cancelled ones too",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ShipmentDto"
+            }
+          }
+        },
+        "required": [
+          "tasks",
+          "issues",
+          "shipments"
+        ]
+      },
+      "AdminIssueResolution": {
+        "type": "string",
+        "enum": [
+          "FOUND",
+          "SUBSTITUTED",
+          "LINE_CANCELLED",
+          "WAIT_FOR_RESTOCK",
+          "ORDER_CANCELLED"
+        ]
+      },
+      "ResolveIssueDto": {
+        "type": "object",
+        "properties": {
+          "resolution": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdminIssueResolution"
+              }
+            ]
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 300,
+            "description": "Required with WAIT_FOR_RESTOCK"
+          },
+          "version": {
+            "type": "number",
+            "description": "The version you loaded"
+          },
+          "variantId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "SUBSTITUTED: the variant sold instead"
+          },
+          "couponDecision": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CouponDecision"
+              }
+            ]
+          },
+          "balanceChoice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BalanceChoice"
+              }
+            ]
+          }
+        },
+        "required": [
+          "resolution",
+          "version"
         ]
       }
     }

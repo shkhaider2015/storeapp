@@ -26,7 +26,7 @@ Design background: [07-integrations.md](../07-integrations.md),
 ## Mocks
 
 - Every interface has a mock used in development, unit tests, API e2e and Playwright.
-- Test-only endpoints (read the last message, simulate gateway result, push courier event) exist
+- Test-only endpoints (read the last message, run the bookings, push courier event) exist
   only when `NODE_ENV=test` and are never registered otherwise.
 
 ## Payments
@@ -57,6 +57,8 @@ Design background: [07-integrations.md](../07-integrations.md),
   available and respecting rate limits.
 - Booking happens when the packer submits package details. Store tracking number, booking
   request/response (redacted) and label on the shipment.
+- Throw `CourierRejectedError` only when the courier understood and refused: it is not retried
+  and staff read its message. Send our shipment id as the booking's reference on every try.
 - A booking failure leaves the order in PACKING and puts it on ADMIN's failed bookings
   list.
 - City serviceability comes from the coverage table (synced + ADMIN overrides); blocked

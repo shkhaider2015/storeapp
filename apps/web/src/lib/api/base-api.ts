@@ -36,6 +36,10 @@ export const baseApi = createApi({
     'AdminOrderList',
     'Courier',
     'Coverage',
+    'TaskQueue',
+    'Task',
+    'OrderFulfillment',
+    'Shipment',
   ],
   endpoints: () => ({}),
 });

@@ -43,6 +43,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const [logout, { isLoading: loggingOut }] = useLogoutMutation();
   const { hasAny } = usePermissions();
   const [collapsed, setCollapsed] = useState(false);
+  const [narrow, setNarrow] = useState(false);
 
   const signedOut = sessionEnded || (error && 'status' in error && error.status === 401);
   const mustChangePassword = Boolean(me?.passwordChangeRequired) && path !== CHANGE_PASSWORD;
@@ -123,6 +124,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
         collapsedWidth={0}
         collapsed={collapsed}
         onCollapse={setCollapsed}
+        onBreakpoint={setNarrow}
+        // In the header, which leaves room for it: below, it covers the page's title.
+        zeroWidthTriggerStyle={{ insetBlockStart: 20 }}
         className={styles.sider}
         width={232}
       >
@@ -136,7 +140,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
         </nav>
       </Layout.Sider>
       <Layout>
-        <Layout.Header className={styles.header}>
+        <Layout.Header
+          className={[styles.header, narrow && styles.withTrigger].filter(Boolean).join(' ')}
+        >
           <Typography.Text type="secondary" className={styles.area}>
             {t('area')}
           </Typography.Text>

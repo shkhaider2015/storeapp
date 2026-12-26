@@ -1,7 +1,9 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
 import {
   ActorType,
   type AdminCancelReason,
+  CourierAction,
   ErrorCode,
   findTransition,
   MessageChannel,
@@ -17,6 +19,7 @@ import {
   riskScore,
 } from '@storeapp/shared';
 import type Redis from 'ioredis';
+import { DataSource } from 'typeorm';
 import { type AuthenticatedStaff } from '../../../core/auth/authenticated-staff';
 import { AppConfig } from '../../../core/config/app-config.service';
 import { DomainError } from '../../../core/http/domain-error';
@@ -26,9 +29,12 @@ import { type Actor } from '../../../core/state-machine/state-machine.service';
 import { TransactionService } from '../../../core/state-machine/transaction.service';
 import { PhoneRiskService } from '../../cod/services/phone-risk.service';
 import { CouriersService } from '../../couriers/services/couriers.service';
+import { FulfillmentFlowService } from '../../fulfillment/services/fulfillment-flow.service';
+import { FulfillmentIssuesService } from '../../fulfillment/services/fulfillment-issues.service';
 import { MessagingService } from '../../messaging/services/messaging.service';
+import { BookingChangesService } from '../../shipments/services/booking-changes.service';
 import { OrderNote } from '../entities/order-note.entity';
-import { type Order } from '../entities/order.entity';
+import { Order } from '../entities/order.entity';
 import { OrderConfirmedEvent } from '../events/order.events';
 import { OrderCancellationService } from './order-cancellation.service';
 import { OrderStatusService } from './order-status.service';
@@ -42,6 +48,8 @@ export interface ConfirmOrderInput {
 export interface CancelOrderInput {
   reasonCode: AdminCancelReason;
   note: string | null;
+  /** Also when the courier refuses to cancel the booking. */
+  force?: boolean;
   version: number;
 }
 
@@ -71,6 +79,10 @@ export class AdminOrderActionsService {
     private readonly tx: TransactionService,
     private readonly status: OrderStatusService,
     private readonly cancellation: OrderCancellationService,
+    private readonly flow: FulfillmentFlowService,
+    private readonly issues: FulfillmentIssuesService,
+    private readonly bookings: BookingChangesService,
+    @InjectDataSource() private readonly dataSource: DataSource,
     private readonly couriers: CouriersService,
     private readonly phones: PhoneRiskService,
     @Inject(REDIS) private readonly redis: Redis,
@@ -123,48 +135,55 @@ export class AdminOrderActionsService {
           confirmedBy: staff.id,
         }),
       );
+      await this.flow.startPicking(tx, order, staffActor(staff));
       tx.publishAfterCommit(new OrderConfirmedEvent(order.id, courier.id));
     });
   }
 
   /**
-   * Before the handover only. Stock, coupon and payments follow; a paid order stays PAID until
-   * its refund (Phase 16).
+   * Before the handover only; a booked courier is asked first. Stock, coupon and payments
+   * follow; a paid order stays PAID until its refund (Phase 16).
    */
   async cancel(id: string, input: CancelOrderInput, staff: AuthenticatedStaff): Promise<void> {
-    await this.tx.run(async (tx) => {
-      const order = await this.locked(tx.manager, id, input.version, 'CANCEL');
-      await this.cancellation.cancel(tx, order, {
-        event: 'CANCEL',
-        actor: staffActor(staff),
-        reasonCode: input.reasonCode,
-        note: input.note,
-      });
-    });
+    const actor = staffActor(staff);
+    const { manager } = this.dataSource;
+    const seen = await manager.findOneBy(Order, { id });
+    if (!seen) throw DomainError.notFound('Order not found');
+    assertCurrent(seen, input.version, 'CANCEL');
+    const shipment = await this.bookings.live(manager, id);
+    const request = { action: CourierAction.CANCEL, force: input.force };
+    await this.bookings.withCourier(seen, shipment, request, actor, (booking) =>
+      this.tx.run(async (tx) => {
+        const order = await this.locked(tx.manager, id, input.version, 'CANCEL');
+        await this.cancellation.cancel(tx, order, {
+          event: 'CANCEL',
+          actor,
+          reasonCode: input.reasonCode,
+          note: input.note,
+          booking,
+        });
+      }),
+    );
   }
 
-  /** Stops the order where it is; `held_from_status` remembers where. */
+  /** Stops the order where it is, and whoever works on it. A courier booking stays. */
   async hold(id: string, input: HoldInput, staff: AuthenticatedStaff): Promise<void> {
     await this.tx.run(async (tx) => {
       const order = await this.locked(tx.manager, id, input.version, 'HOLD');
-      // Before the status: the CHECK wants it set whenever the order is ON_HOLD.
-      await tx.manager.save(Object.assign(order, { heldFromStatus: order.status }));
-      await this.status.move(tx, order, 'HOLD', staffActor(staff), {
+      await this.flow.hold(tx, order, staffActor(staff), 'HOLD', {
         ...(input.note && { note: input.note }),
       });
     });
   }
 
-  /** Back to CONFIRMED: waiting for a picker again. */
+  /** Goes on where it was held, with the same person when they still can. */
   async release(id: string, input: HoldInput, staff: AuthenticatedStaff): Promise<void> {
     await this.tx.run(async (tx) => {
       const order = await this.locked(tx.manager, id, input.version, 'RESUME');
-      const heldFrom = order.heldFromStatus;
-      await this.status.move(tx, order, 'RESUME', staffActor(staff), {
+      await this.issues.assertNone(tx.manager, order.id);
+      await this.flow.resume(tx, order, staffActor(staff), 'RESUME', {
         ...(input.note && { note: input.note }),
-        metadata: { heldFrom },
       });
-      await tx.manager.save(Object.assign(order, { heldFromStatus: null }));
     });
   }
 
@@ -256,14 +275,18 @@ export class AdminOrderActionsService {
     event: string,
   ): Promise<Order> {
     const order = await this.status.lock(manager, id);
-    if (order.version !== version) throw versionConflict();
-    if (!findTransition(orderMachine, order.status, event)) {
-      throw DomainError.conflict(
-        ErrorCode.INVALID_STATUS_TRANSITION,
-        `Cannot apply ${event} to an order in status ${order.status}`,
-      );
-    }
+    assertCurrent(order, version, event);
     return order;
+  }
+}
+
+function assertCurrent(order: Order, version: number, event: string): void {
+  if (order.version !== version) throw versionConflict();
+  if (!findTransition(orderMachine, order.status, event)) {
+    throw DomainError.conflict(
+      ErrorCode.INVALID_STATUS_TRANSITION,
+      `Cannot apply ${event} to an order in status ${order.status}`,
+    );
   }
 }
 

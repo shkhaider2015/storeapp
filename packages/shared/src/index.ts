@@ -16,6 +16,7 @@ export * from './enums/error-code';
 export * from './enums/payment-method';
 export * from './enums/statuses';
 export * from './format';
+export * from './fulfillment/fulfillment';
 export * from './geography/provinces';
 export * from './inventory/inventory';
 export * from './media/images';

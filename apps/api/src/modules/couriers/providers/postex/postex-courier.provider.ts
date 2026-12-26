@@ -11,4 +11,8 @@ export class PostExCourierProvider implements CourierProvider {
   readonly configured = false;
   readonly capabilities = NO_CAPABILITIES;
   listServiceableCities = courierNotConfigured;
+  bookShipment = courierNotConfigured;
+  getLabel = courierNotConfigured;
+  cancelShipment = courierNotConfigured;
+  updateBooking = courierNotConfigured;
 }

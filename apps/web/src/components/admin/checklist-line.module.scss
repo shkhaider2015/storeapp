@@ -1,0 +1,45 @@
+@use 'tokens' as *;
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-4;
+  padding-block: $space-4;
+  border-block-end: 1px solid $color-border;
+}
+
+// Big enough for a thumb on a tablet.
+.tick.tick {
+  padding: $space-3;
+}
+
+.image {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  inline-size: 72px;
+  block-size: 72px;
+  background: $color-background;
+  border: 1px solid $color-border;
+  border-radius: $radius-sm;
+
+  img {
+    object-fit: cover;
+  }
+}
+
+.what {
+  display: flex;
+  flex: 1 1 14rem;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.muted {
+  color: $color-text-muted;
+}
+
+.count {
+  white-space: nowrap;
+}

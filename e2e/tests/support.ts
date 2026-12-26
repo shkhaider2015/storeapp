@@ -96,6 +96,15 @@ export async function refreshStorefront(request: APIRequestContext): Promise<voi
 /** Fails on WCAG 2.1 A and AA problems axe can find in the page as it is now. */
 export async function expectAccessible(page: Page): Promise<void> {
   await page.evaluate(axe.source);
+  // Halfway through a transition colours are neither the old nor the new ones.
+  await page.evaluate(() =>
+    Promise.allSettled(
+      document
+        .getAnimations()
+        .filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity)
+        .map((animation) => animation.finished),
+    ),
+  );
   const violations = await page.evaluate(async () => {
     const { axe: runner } = window as unknown as { axe: typeof axe };
     const result = await runner.run(document, {
@@ -192,6 +201,58 @@ export async function addToCart(page: Page, slug: string) {
   await page.goto(`/en/p/${slug}`);
   await page.getByRole('button', { name: 'Add to cart' }).click();
   await expect(page.getByText('Added to your cart.')).toBeVisible();
+}
+
+/** A shopper orders one product, cash on delivery to Lahore. Returns the order number. */
+export async function placeCodOrder(
+  page: Page,
+  request: APIRequestContext,
+  slug: string,
+  phone: { typed: string; e164: string },
+  quantity = 1,
+): Promise<string> {
+  for (let i = 0; i < quantity; i++) await addToCart(page, slug);
+  await page.goto('/en/checkout');
+  await page.getByLabel('Full name').fill('Sana Iqbal');
+  await page.getByLabel('Mobile number', { exact: true }).fill(phone.typed);
+  await page.getByLabel('City').selectOption({ label: 'Lahore' });
+  await page.getByLabel('Address', { exact: true }).fill('House 3, Street 8, Garden Town');
+  await page.getByLabel('Cash on delivery').check();
+  await page.getByRole('button', { name: 'Place order', exact: true }).click();
+  // The code is sent by then.
+  await expect(page.getByRole('heading', { name: 'Confirm your mobile number' })).toBeFocused();
+  const { values } = await lastMessage(request, phone.e164);
+  await page.getByLabel('Code', { exact: true }).fill(values.code!);
+  await page.getByRole('button', { name: 'Confirm and place order' }).click();
+  await expect(page.getByRole('heading', { name: /^Thank you! We have your/ })).toBeVisible();
+  return /ORD-\d{4}-\d{6}/.exec(page.url())![0];
+}
+
+const STAFF_PASSWORD = 'a long e2e passphrase for the warehouse';
+
+/** Invites somebody with one role, as the signed-in super admin, and accepts for them. */
+export async function hireStaff(
+  admin: Page,
+  request: APIRequestContext,
+  roleCode: string,
+  fullName: string,
+): Promise<{ email: string; password: string }> {
+  const roles = await callApi<{ id: string; code: string }[]>(admin, 'GET', '/admin/roles');
+  const email = `${fullName.toLowerCase().replaceAll(' ', '.')}@e2e.test`;
+  const { id } = await callApi<Created>(admin, 'POST', '/admin/staff', {
+    fullName,
+    email,
+    roleIds: [roles.find((role) => role.code === roleCode)!.id],
+  });
+  const queued = await request.get('/api/v1/test/messages/staff-link', {
+    params: { staffUserId: id },
+  });
+  const { data } = (await queued.json()) as { data: { token: string } };
+  const accepted = await request.post('/api/v1/auth/staff/accept-invite', {
+    data: { token: data.token, password: STAFF_PASSWORD },
+  });
+  expect(accepted.status()).toBe(204);
+  return { email, password: STAFF_PASSWORD };
 }
 
 /** Fails when something is wider than its place, e.g. on a small phone. */

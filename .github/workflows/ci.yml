@@ -108,14 +108,15 @@ jobs:
           pnpm --filter @storeapp/api db:seed:demo
           pnpm --filter @storeapp/api db:seed:demo | grep -q 'products: already present'
 
+      # Also prints the invoice in the API e2e tests, as the worker does.
+      - name: Install Playwright Chromium
+        run: pnpm --filter @storeapp/e2e exec playwright install --with-deps chromium
+
       - name: API e2e tests
         run: pnpm --filter @storeapp/api test:e2e
 
       - name: Build API and web for browser tests
         run: pnpm turbo run build --filter=@storeapp/api --filter=@storeapp/web
-
-      - name: Install Playwright Chromium
-        run: pnpm --filter @storeapp/e2e exec playwright install --with-deps chromium
 
       - name: Browser e2e tests (Playwright)
         run: pnpm test:browser

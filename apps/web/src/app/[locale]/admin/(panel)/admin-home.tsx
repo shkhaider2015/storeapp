@@ -1,12 +1,15 @@
 'use client';
 
+import { Permission } from '@storeapp/shared';
 import { Card, Col, Empty, Row, Typography } from 'antd';
 import { useTranslations } from 'next-intl';
 import { ADMIN_NAV } from '@/components/admin/admin-nav';
 import { PageHeader } from '@/components/admin/page-header';
 import { usePermissions } from '@/components/admin/use-permissions';
 import { useMeQuery } from '@/features/auth/auth-api';
+import { STAGE_PERMISSIONS } from '@/features/fulfillment/stages';
 import { Link } from '@/i18n/navigation';
+import { ToFirstQueue } from './fulfillment/to-first-queue';
 
 /** Welcome page: the sections this user can open. A dashboard replaces it in Phase 16. */
 export function AdminHome() {
@@ -14,8 +17,11 @@ export function AdminHome() {
   const tNav = useTranslations('admin.nav');
   const tSections = useTranslations('admin.home.sections');
   const { data: me } = useMeQuery();
-  const { hasAny } = usePermissions();
+  const { has, hasAny } = usePermissions();
   const sections = ADMIN_NAV.filter((item) => item.key !== 'home' && item.any && hasAny(item.any));
+
+  // Whoever only works in the warehouse starts at their queue (docs/04-permissions.md).
+  if (hasAny(STAGE_PERMISSIONS) && !has(Permission.ORDERS_VIEW)) return <ToFirstQueue />;
 
   return (
     <>

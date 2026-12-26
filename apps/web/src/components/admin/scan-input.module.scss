@@ -1,0 +1,12 @@
+@use 'tokens' as *;
+
+.scan {
+  display: flex;
+  flex-direction: column;
+  gap: $space-1;
+  max-inline-size: 28rem;
+}
+
+.feedback {
+  min-block-size: $space-5;
+}

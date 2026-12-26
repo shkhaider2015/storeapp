@@ -121,8 +121,13 @@ sequenceDiagram
 
 **Built in Phase 12** (`modules/couriers`): `CourierProvider` with `code`, `configured`,
 `capabilities` (the list above plus `bookingUpdate`: change a booking instead of booking again)
-and `listServiceableCities()`; the other operations come with Phases 13–17. `MockCourierProvider`
-serves the seeded cities with cash on delivery (tests set `cities` or `unreachable`); it exists
+and `listServiceableCities()`; Phase 13 added `bookShipment`, `getLabel`, `cancelShipment` and
+`updateBooking`; tracking and the rest come with Phases 14–17. A provider throws
+`CourierRejectedError` when the courier says no (final, its words are shown to staff) and any
+other error when it cannot be reached (tried again). Every booking carries our shipment id as
+`reference`, the same on each retry, so that a booking whose answer got lost is not made twice:
+each real provider must use it that way. `MockCourierProvider`
+serves the seeded cities with cash on delivery (tests set `cities`, `rejects` or `unreachable`); it exists
 with `MOCK_COURIER` (default on in development and tests, refused in production).
 `PostExCourierProvider` and `TcsCourierProvider` are stubs that answer "not configured": nothing
 about their APIs is assumed. Business code asks `CouriersService` (`options`,

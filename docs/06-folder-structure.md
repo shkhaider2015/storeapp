@@ -98,10 +98,10 @@ apps/api/
 │  │  │  │  ├─ mock/                     pretend gateway for dev + e2e, with a payment page
 │  │  │  │  └─ rapid/                    placeholder until docs arrive
 │  │  ├─ cod/                      COD rules, phone risk profiles; later settlements
-│  │  ├─ fulfillment/
-│  │  ├─ couriers/                 coverage, overrides and the nightly city sync (Phase 12)
+│  │  ├─ fulfillment/              tasks, checklists, issues and their resolution
+│  │  ├─ couriers/                 coverage, overrides and the nightly city sync
 │  │  │  └─ providers/  courier-provider.interface.ts, mock/, postex/, tcs/ (stubs)
-│  │  ├─ shipments/
+│  │  ├─ shipments/                bookings, labels, changes agreed with the courier
 │  │  ├─ returns/
 │  │  ├─ refunds/
 │  │  ├─ messaging/
@@ -109,7 +109,8 @@ apps/api/
 │  │  │                 mailbox/ (dev: shows texts in Mailpit), mock/
 │  │  ├─ email/
 │  │  │  └─ providers/  email-provider.interface.ts, ses/, smtp/ (mailpit), mock/
-│  │  ├─ documents/                    PDF templates (en/ur)
+│  │  ├─ documents/                invoice and packing slip: templates/ (en/ur), renderers/
+│  │  │                                (Chromium in the worker, mock in tests)
 │  │  ├─ content/
 │  │  ├─ analytics/
 │  │  ├─ imports/
@@ -159,7 +160,7 @@ apps/web/
 │  │  │     │                        accept-invite (token in the URL fragment)
 │  │  │     └─ (panel)/              signed in: AdminShell (permission-aware menu),
 │  │  │                              change-password, then the sections below
-│  │  │        dashboard/  orders/  fulfillment/{pick,verify,pack,handover}/
+│  │  │        dashboard/  orders/  fulfillment/{[stage],tasks/[id]}/
 │  │  │        shipments/  returns/  refunds/  cod/  phone-risk/
 │  │  │        catalog/{products,categories,attributes}/  inventory/  imports/
 │  │  │        coupons/  shipping/  content/  customers/
@@ -234,11 +235,13 @@ e2e/                                workspace package @storeapp/e2e
    ├─ cart.spec.ts                  Phase 10: cart, coupon, merge on sign-in
    ├─ checkout.spec.ts              Phase 11: code, online success, failure → retry, switch
    │                                to COD, COD, cancel, tracking, account orders, axe
-   ├─ fulfillment.spec.ts           later: confirm → pick → verify → pack → handover
+   ├─ fulfillment.spec.ts           Phase 13: pick → mismatch → pick → verify → pack → failed
+   │                                booking → retry → ready; issue → hold → decision, axe
    ├─ redelivery.spec.ts            later: failed delivery → re-attempt; RTO path
    └─ returns.spec.ts               later: request → approve → receive → inspect → refund
 ```
 Mock providers expose test-only endpoints (enabled only when `NODE_ENV=test`) to read the
-last message (`GET /test/messages/last?to=`, Phase 9), and later push courier
-tracking events. Payments need none: the mock gateway has a payment page with buttons for each
+last message (`GET /test/messages/last?to=`) or a staff invite's token
+(`/test/messages/staff-link?staffUserId=`), to do the worker's part of a booking
+(`POST /test/shipments/run`, Phase 13), and later push courier tracking events. Payments need none: the mock gateway has a payment page with buttons for each
 result.

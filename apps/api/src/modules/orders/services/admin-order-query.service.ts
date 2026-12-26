@@ -73,6 +73,7 @@ export interface QueueCounts {
   toConfirm: number;
   flagged: number;
   onHold: number;
+  bookingFailed: number;
   awaitingPayment: number;
 }
 
@@ -144,7 +145,9 @@ export class AdminOrderQueryService {
               count(*) FILTER (WHERE status = 'PENDING_CONFIRMATION' AND requires_manual_review)::int
                 AS flagged,
               count(*) FILTER (WHERE status = 'ON_HOLD')::int AS "onHold",
-              count(*) FILTER (WHERE status = 'PENDING_PAYMENT')::int AS "awaitingPayment"
+              count(*) FILTER (WHERE status = 'PENDING_PAYMENT')::int AS "awaitingPayment",
+              (SELECT count(*)::int FROM shipments WHERE status = 'BOOKING_FAILED')
+                AS "bookingFailed"
          FROM orders
         WHERE status IN ('PENDING_CONFIRMATION', 'ON_HOLD', 'PENDING_PAYMENT')`,
     )) as [QueueCounts];

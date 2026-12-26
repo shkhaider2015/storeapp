@@ -1,11 +1,11 @@
-import { type APIRequestContext, expect, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import {
-  addToCart,
   callApi,
   choose,
   type Created,
   createProduct,
   lastMessage,
+  placeCodOrder,
   refreshStorefront,
   signInAsSuperAdmin,
 } from './support';
@@ -53,25 +53,6 @@ test.beforeAll(async ({ browser, request }) => {
   await refreshStorefront(request);
 });
 
-/** A shopper orders one shawl, cash on delivery. */
-async function placeCodOrder(page: Page, request: APIRequestContext): Promise<string> {
-  await addToCart(page, 'cotton-shawl');
-  await page.goto('/en/checkout');
-  await page.getByLabel('Full name').fill('Sana Iqbal');
-  await page.getByLabel('Mobile number', { exact: true }).fill(phone.typed);
-  await page.getByLabel('City').selectOption({ label: 'Lahore' });
-  await page.getByLabel('Address', { exact: true }).fill('House 3, Street 8, Garden Town');
-  await page.getByLabel('Cash on delivery').check();
-  await page.getByRole('button', { name: 'Place order', exact: true }).click();
-  // The code is sent by then.
-  await expect(page.getByRole('heading', { name: 'Confirm your mobile number' })).toBeFocused();
-  const { values } = await lastMessage(request, phone.e164);
-  await page.getByLabel('Code', { exact: true }).fill(values.code!);
-  await page.getByRole('button', { name: 'Confirm and place order' }).click();
-  await expect(page.getByRole('heading', { name: /^Thank you! We have your/ })).toBeVisible();
-  return /ORD-\d{4}-\d{6}/.exec(page.url())![0];
-}
-
 test('lets the mock courier deliver to Lahore', async ({ page }) => {
   await signInAsSuperAdmin(page);
   await page.getByRole('link', { name: 'Couriers' }).first().click();
@@ -98,7 +79,7 @@ test('confirms, changes, holds, logs a call and cancels an order', async ({
 }) => {
   test.setTimeout(120_000);
   const shop = await browser.newPage();
-  const orderNumber = await placeCodOrder(shop, request);
+  const orderNumber = await placeCodOrder(shop, request, 'cotton-shawl', phone);
   await shop.close();
 
   await signInAsSuperAdmin(page);

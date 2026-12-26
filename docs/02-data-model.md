@@ -668,24 +668,26 @@ job has asked the gateway, and is `FAILED` when the job gives up.
 |---|---|
 | id, order_id | |
 | stage | `PICK`, `VERIFY`, `PACK` |
-| round | 1, 2, … (re-pick after mismatch) |
+| round | 1, 2, … (re-pick after a mismatch, or because the items changed); unique per order and stage |
 | status | `WAITING`, `CLAIMED`, `DONE`, `REJECTED` (verify mismatch), `BLOCKED` (issue), `CANCELLED` |
 | assigned_to | staff; set on claim or ADMIN assignment |
 | claimed_at, completed_at, completed_by | |
-| result_note | mismatch reason etc. |
+| mismatch_task_id | on a re-pick: the VERIFY task that sent it back; its items say what was wrong |
+| result_note | the verifier's note |
 Partial unique `(order_id) WHERE status IN ('WAITING','CLAIMED','BLOCKED')` — one active
 task per order. Index `(stage, status, created_at)` for queues.
 
 ### `fulfillment_task_items`
 `task_id`, `order_item_id`, `quantity_expected`, `quantity_checked`, `checked_at`,
-`checked_by`, `scanned_value` (future barcode), `issue` (`OUT_OF_STOCK`, `DAMAGED`,
+`checked_by`, `scanned_value` (barcode or SKU, when it was scanned), `issue` (`OUT_OF_STOCK`, `DAMAGED`,
 `MISMATCH_WRONG_ITEM`, `MISMATCH_QTY`, `MISSING`), `issue_note`.
 
 ### `fulfillment_issues`
 `id`, `order_id`, `task_id`, `order_item_id`, `type` (`OUT_OF_STOCK`, `DAMAGED`),
 `quantity`, `reported_by`, `status` (`OPEN`, `RESOLVED`), `resolution` (`FOUND`,
-`SUBSTITUTED`, `LINE_CANCELLED`, `WAIT_FOR_RESTOCK`, `ORDER_CANCELLED`), `resolved_by`,
-`resolved_at`, `note`.
+`SUBSTITUTED`, `LINE_CANCELLED`, `WAIT_FOR_RESTOCK`, `ORDER_CANCELLED`, and
+`REPLACED_FROM_STOCK` for damage the picker replaced at once), `resolved_by`, `resolved_at`,
+`resolution_note`, `note`. An issue that waits for stock stays `OPEN` with its resolution set.
 
 ---
 
@@ -701,17 +703,19 @@ task per order. Index `(stage, status, created_at)` for queues.
 | tracking_number, courier_reference | unique `(courier_id, tracking_number)` |
 | courier_charges | bigint NULL; what the courier billed (forward, RTO, reverse pickup), paid by the store |
 | cod_amount | amount the courier should collect (0 for ONLINE) |
-| declared_value | |
-| booking_request, booking_response | jsonb (redacted) |
-| booked_at, booked_by | |
+| declared_value | the order's total |
+| booking_request, booking_response | jsonb (redacted; name, phone and address masked) |
+| booked_at, booked_by | `booked_by` is the packer who asked for the booking |
 | booking_attempts, last_booking_error | |
-| label_file_key, label_format | stored in private bucket |
+| label_file_key, label_format | stored in private bucket, streamed through the API |
+| label_revision, last_label_error | a changed booking needs a new label: the revision goes up and the key is emptied |
 | manifest_id | |
 | handed_over_at, delivered_at, returned_at | |
 | last_external_status, last_tracked_at, next_poll_at | polling |
 | cancelled_at, cancel_reason | |
 Partial unique `(order_id) WHERE direction='FORWARD' AND status NOT IN ('CANCELLED','BOOKING_FAILED')`.
-Index `(status, next_poll_at)` for the polling job.
+Index `(status, next_poll_at)` for the polling job. Phase 13 built the booking and label columns;
+charges, manifest, tracking dates and `return_request_id` come with the phases that fill them.
 
 ### `shipment_packages`
 `shipment_id`, `package_no`, `weight_grams`, `length_cm`, `width_cm`, `height_cm`.

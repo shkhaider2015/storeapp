@@ -6,6 +6,7 @@ import { SentryModule } from '@sentry/nestjs/setup';
 import { CoreModule } from './core/core.module';
 import { CouriersWorkerModule } from './modules/couriers/couriers.module';
 import { ALL_QUEUES } from './core/queues/queue-names';
+import { DocumentsWorkerModule } from './modules/documents/documents.module';
 import { EmailWorkerModule } from './modules/email/email.module';
 import { HealthModule } from './modules/health/health.module';
 import { MaintenanceModule } from './modules/maintenance/maintenance.module';
@@ -13,6 +14,7 @@ import { MediaWorkerModule } from './modules/media/media.module';
 import { MessagingWorkerModule } from './modules/messaging/messaging.module';
 import { OrdersWorkerModule } from './modules/orders/orders.module';
 import { CatalogCacheModule } from './modules/storefront/catalog-cache.module';
+import { ShipmentsWorkerModule } from './modules/shipments/shipments.module';
 import { WebCacheWorkerModule } from './modules/web-cache/web-cache.module';
 
 /** Queue dashboard, development only (it has no authentication). */
@@ -41,6 +43,8 @@ function bullBoard(): DynamicModule[] {
     WebCacheWorkerModule,
     OrdersWorkerModule,
     CouriersWorkerModule,
+    ShipmentsWorkerModule,
+    DocumentsWorkerModule,
     ...bullBoard(),
   ],
 })

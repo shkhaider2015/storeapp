@@ -1,4 +1,4 @@
-import { type Locale, type ThemeTokens } from '@storeapp/shared';
+import { contrastRatio, type Locale, type ThemeTokens } from '@storeapp/shared';
 import type { ThemeConfig } from 'antd';
 import { mix } from './color';
 import { type ThemeMode } from './css-vars';
@@ -10,6 +10,12 @@ interface Options {
   mode: ThemeMode;
   locale: Locale;
   surface: ThemeSurface;
+}
+
+/** A step away from the label's colour, so a filled button stays readable while hovered. */
+function hover(t: ThemeTokens, fill: string): string {
+  const [text, background] = [t.text, t.background].map((c) => contrastRatio(t.onPrimary, c));
+  return mix(fill, text! > background! ? t.text : t.background, 0.15);
 }
 
 /**
@@ -25,6 +31,8 @@ export function antdThemeConfig({ tokens: t, mode, locale, surface }: Options): 
     hashed: false,
     token: {
       colorPrimary: t.primaryStrong,
+      colorPrimaryHover: hover(t, t.primaryStrong),
+      colorErrorHover: hover(t, t.error),
       colorTextLightSolid: t.onPrimary,
       colorLink: t.link,
       colorInfo: t.link,
@@ -68,6 +76,9 @@ export function antdThemeConfig({ tokens: t, mode, locale, surface }: Options): 
         : {}),
     },
     components: {
+      // Their own defaults are too pale to read.
+      Descriptions: { labelColor: t.textMuted },
+      Tag: { colorWarning: t.warningText },
       Table: { cellPaddingBlock: urdu ? 20 : 12 },
       Layout: {
         headerBg: t.background,

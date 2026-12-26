@@ -87,11 +87,18 @@ const transitions: Transition<OrderStatus>[] = [
     actors: [WEBHOOK, JOB],
   },
 
-  // Holds (fulfillment issues or manual hold); resuming goes back to CONFIRMED
+  // A changed or cancelled booking needs a new label: back to the packing table
+  { from: S.READY_FOR_COURIER, to: S.PACKING, event: 'REBOOK', actors: [STAFF] },
+
+  // Holds (fulfillment issues or manual hold). The work goes on where it stopped; without a
+  // task to go on with (nobody had it, or the items changed) the order is picked from the start
   ...([S.CONFIRMED, S.PICKING, S.VERIFYING, S.PACKING] as const).map(
     (from): Transition<OrderStatus> => ({ from, to: S.ON_HOLD, event: 'HOLD', actors: [STAFF] }),
   ),
   { from: S.ON_HOLD, to: S.CONFIRMED, event: 'RESUME', actors: [STAFF] },
+  { from: S.ON_HOLD, to: S.PICKING, event: 'RESUME_PICK', actors: [STAFF] },
+  { from: S.ON_HOLD, to: S.VERIFYING, event: 'RESUME_VERIFY', actors: [STAFF] },
+  { from: S.ON_HOLD, to: S.PACKING, event: 'RESUME_PACK', actors: [STAFF] },
   // ADMIN changed the items after picking started: picked again (docs/11-workflows.md §6)
   ...FULFILLMENT_STARTED.map((from): Transition<OrderStatus> => ({
     from,

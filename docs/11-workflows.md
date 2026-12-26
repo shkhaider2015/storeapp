@@ -116,7 +116,24 @@ option to switch per deployment if a courier needs earlier notice.
   Booking failure → shipment `BOOKING_FAILED`, order stays PACKING, appears in ADMIN's
   "Failed bookings" with the courier error; ADMIN retries, edits, or changes courier.
 
-### Item out of stock or damaged at picking (proposal)
+**Built in Phase 13** (`modules/fulfillment`, `modules/shipments`, `modules/documents`; the rules
+per stage are `STAGE_RULES` in `packages/shared/fulfillment`). Decisions made while building it:
+- Separation of duties counts in both directions and over all rounds: whoever picked an order
+  never verifies it, and whoever verified it never picks it again.
+- After a mismatch the right lines keep their ticks for the original picker. If that person may
+  no longer pick, the task waits in the queue, unticked.
+- Scanning is typing: a barcode or SKU and Enter ticks one unit. A code that is not in the order
+  is refused.
+- Booking runs in the worker. A refusal by the courier fails at once; an unreachable courier is
+  tried again first. The packer may correct the parcels and book again, or ADMIN does it from
+  **Shipments**, also with another courier. "Mark ready" needs the booking **and** its label.
+- Holding an order keeps its booking. A hold that ends gives the work back to the same person at
+  the same stage. Taking a PACK task back also keeps the booking.
+- Cancelling a booking (not the order) sends the order back to its packer.
+- Invoice and packing slip are printed in the customer's language unless staff choose the other.
+  The packing slip has no prices. A customer's own invoice download is still to come.
+
+### Item out of stock or damaged at picking
 
 Picker reports the issue on the line (type, quantity, note) → task BLOCKED → order ON_HOLD
 → ADMIN gets it in "On hold". ADMIN chooses:
@@ -131,6 +148,11 @@ Picker reports the issue on the line (type, quantity, note) → task BLOCKED →
 
 Damaged unit: `DAMAGED_WRITE_OFF` movement for the damaged unit. If another sellable unit
 exists the picker continues (the write-off consumed stock that was free); else as above.
+**Built in Phase 13**: `IssueResolutionService`. While an issue is open the order can only leave
+the hold through a decision (or by being cancelled). Substituting and cancelling lines are
+order edits and may ask for the coupon and balance decisions of §6. The corrections above are
+posted together with the decision, so nobody has to remember them.
+
 Whenever a physical count disagrees with the system, ADMIN is prompted to post an
 inventory adjustment so the ledger stays true.
 
@@ -168,8 +190,12 @@ made while building it:
 - A removed line keeps its row with quantity 0. An order keeps at least one item; to drop all,
   cancel it.
 - The courier column is recorded on the edit (`courier_action`) and published (`order.edited`).
-  Bookings arrive in Phase 13, which cancels or changes the booking before the edit (and refuses
-  the edit when the courier refuses). For charges, the courier is involved only when the amount
+  Since Phase 13 (`BookingChangesService`) the courier is asked first, outside the transaction,
+  and the edit is saved only when it agreed; otherwise 409 `COURIER_REQUEST_FAILED` and nothing
+  changes. `UPDATE` becomes `REBOOK` for a courier that cannot change bookings. Either way there
+  is a new label, so an order that was ready goes back to its packer. While a booking is being
+  made, edits answer 409 `BOOKING_IN_PROGRESS`. Only the recipient's name and phone are the
+  courier's business; a change of the contact alone leaves the booking as it is. For charges, the courier is involved only when the amount
   to collect changes.
 - A new city re-checks the courier chosen at confirmation; when it does not serve the city, the
   edit needs `courierId` of one that does. Before confirmation nothing is checked: confirming does.

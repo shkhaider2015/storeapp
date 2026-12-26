@@ -648,6 +648,254 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/fulfillment/queues/{stage}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What waits at a stage, what the caller has and what others have */
+        get: operations["AdminFulfillmentController_queue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/fulfillment/tasks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One task with its checklist
+         * @description Customer data only on PACK tasks.
+         */
+        get: operations["AdminFulfillmentController_task"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/fulfillment/tasks/{id}/assign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Give the task to somebody, also when another one has it */
+        post: operations["AdminFulfillmentController_assign"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/fulfillment/tasks/{id}/assignees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who can be given the task */
+        get: operations["AdminFulfillmentController_assignees"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/fulfillment/tasks/{id}/booking": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How the booking is going */
+        get: operations["AdminFulfillmentController_booking"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/fulfillment/tasks/{id}/claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Take a waiting task
+         * @description 409 ALREADY_CLAIMED when somebody was faster, SOD_PICKER_CANNOT_VERIFY for who picked the order (and the other way round).
+         */
+        post: operations["AdminFulfillmentController_claim"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/fulfillment/tasks/{id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Picked, or verified: every unit is ticked
+         * @description 409 TASK_INCOMPLETE otherwise. The next stage gets its task.
+         */
+        post: operations["AdminFulfillmentController_complete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/fulfillment/tasks/{id}/items/{itemId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Tick units of a line
+         * @description 400 SCAN_MISMATCH when the scanned code is of another item.
+         */
+        patch: operations["AdminFulfillmentController_check"];
+        trace?: never;
+    };
+    "/api/v1/admin/fulfillment/tasks/{id}/items/{itemId}/issue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Report a line that cannot be picked
+         * @description A damaged unit is written off and replaced when there is another one in stock; the task goes on. Otherwise the order is ON_HOLD until ADMIN decides.
+         */
+        post: operations["AdminFulfillmentController_reportIssue"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/fulfillment/tasks/{id}/mismatch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send the order back to be picked again
+         * @description To the same picker when they still can; the other lines keep their ticks.
+         */
+        post: operations["AdminFulfillmentController_mismatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/fulfillment/tasks/{id}/packages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * The parcels are packed: book them with the courier
+         * @description Runs in the worker; poll `booking`. Also corrects the parcels of a failed one.
+         */
+        post: operations["AdminFulfillmentController_packages"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/fulfillment/tasks/{id}/ready": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Labelled and boxed: ready for the rider
+         * @description 409 BOOKING_REQUIRED without a booking and its label.
+         */
+        post: operations["AdminFulfillmentController_ready"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/fulfillment/tasks/{id}/release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Put a task back in the queue
+         * @description One's own; somebody else's takes orders.assign_tasks. Ticks are forgotten.
+         */
+        post: operations["AdminFulfillmentController_release"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/images/{id}": {
         parameters: {
             query?: never;
@@ -797,7 +1045,7 @@ export interface paths {
         head?: never;
         /**
          * Edit the order
-         * @description Contact, address, items, delivery fee and discounts (a staff discount takes orders.edit_discount). 409 when a decision is missing: the coupon minimum (DISCOUNT_DECISION_REQUIRED), a paid order that costs more (BALANCE_DECISION_REQUIRED), a courier for the new city (COURIER_NOT_SERVICEABLE).
+         * @description Contact, address, items, delivery fee and discounts (a staff discount takes orders.edit_discount). 409 when a decision is missing: the coupon minimum (DISCOUNT_DECISION_REQUIRED), a paid order that costs more (BALANCE_DECISION_REQUIRED), a courier for the new city (COURIER_NOT_SERVICEABLE). When the order is booked the courier has to agree first (BOOKING_IN_PROGRESS, COURIER_REQUEST_FAILED).
          */
         patch: operations["AdminOrdersController_edit"];
         trace?: never;
@@ -813,7 +1061,7 @@ export interface paths {
         put?: never;
         /**
          * Cancel the order (before the handover)
-         * @description Stock comes back and the coupon can be used again. A paid order stays PAID until its refund.
+         * @description Stock comes back and the coupon can be used again. A paid order stays PAID until its refund. A booked courier is asked first: 409 COURIER_REQUEST_FAILED when it refuses, unless `force`.
          */
         post: operations["AdminOrdersController_cancel"];
         delete?: never;
@@ -862,6 +1110,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/orders/{id}/documents/invoice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The invoice, to print
+         * @description From what the order says now, in English or Urdu. 409 DOCUMENT_NOT_AVAILABLE before the order is confirmed and once it is cancelled. Without orders.view: only orders the caller packs. 503 when it could not be made in time.
+         */
+        get: operations["AdminOrderDocumentsController_invoice"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{id}/documents/packing-slip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The packing slip, without prices
+         * @description From what the order says now, in English or Urdu. 409 DOCUMENT_NOT_AVAILABLE before the order is confirmed and once it is cancelled. Without orders.view: only orders the caller packs. 503 when it could not be made in time.
+         */
+        get: operations["AdminOrderDocumentsController_packingSlip"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/orders/{id}/edit-preview": {
         parameters: {
             query?: never;
@@ -882,6 +1170,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/orders/{id}/fulfillment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tasks, issues and shipments of the order */
+        get: operations["AdminOrderFulfillmentController_fulfillment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/orders/{id}/hold": {
         parameters: {
             query?: never;
@@ -893,6 +1198,26 @@ export interface paths {
         put?: never;
         /** Put the order on hold, with why */
         post: operations["AdminOrdersController_hold"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{id}/issues/{issueId}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decide about a line that could not be picked
+         * @description FOUND goes on. SUBSTITUTED and LINE_CANCELLED edit the order (orders.edit; 409 when a decision about the coupon or the balance is missing). WAIT_FOR_RESTOCK leaves it on hold with a note. ORDER_CANCELLED takes orders.cancel.
+         */
+        post: operations["AdminOrderFulfillmentController_resolve"];
         delete?: never;
         options?: never;
         head?: never;
@@ -928,7 +1253,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Release the hold: the order waits for a picker again */
+        /**
+         * Release the hold: the order goes on where it stopped
+         * @description 409 FULFILLMENT_ISSUE_OPEN while an item that could not be picked is undecided.
+         */
         post: operations["AdminOrdersController_release"];
         delete?: never;
         options?: never;
@@ -1429,6 +1757,100 @@ export interface paths {
         head?: never;
         /** Update brand, theme, contact, order numbers, timers and analytics IDs */
         patch: operations["AdminSettingsController_updateStore"];
+        trace?: never;
+    };
+    "/api/v1/admin/shipments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Shipments, the newest first
+         * @description `bookingFailed=true` is the list of failed bookings. Without shipments.manage: only those the caller booked or is packing.
+         */
+        get: operations["AdminShipmentsController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/shipments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One shipment with its parcels */
+        get: operations["AdminShipmentsController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/shipments/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel a booking before the handover
+         * @description The courier is asked first (409 COURIER_REQUEST_FAILED when it refuses). The order stays, and goes back to its packer to be booked again.
+         */
+        post: operations["AdminShipmentsController_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/shipments/{id}/label": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The courier's label, to print */
+        get: operations["AdminShipmentsController_label"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/shipments/{id}/retry-booking": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Try a failed booking again, maybe with another courier
+         * @description With the address and the amount the order has now. Runs in the worker: the shipment is PENDING_BOOKING until the courier has answered.
+         */
+        post: operations["AdminShipmentsController_retry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/admin/shipping/zones": {
@@ -2505,7 +2927,9 @@ export interface components {
             variantId: string;
         };
         AdminCancelOrderDto: {
-            /** @description Required with OTHER */
+            /** @description Also when the courier refuses to cancel its booking: staff settle that with them */
+            force?: boolean;
+            /** @description Required with OTHER and with force */
             note?: string | null;
             reasonCode: components["schemas"]["AdminCancelReason"];
             /** @description The version you loaded */
@@ -2527,6 +2951,8 @@ export interface components {
             shippingZone: components["schemas"]["CityZoneDto"] | null;
             version: number;
         };
+        /** @enum {string} */
+        AdminIssueResolution: "FOUND" | "SUBSTITUTED" | "LINE_CANCELLED" | "WAIT_FOR_RESTOCK" | "ORDER_CANCELLED";
         AdminOrderAddressDto: {
             addressLine1: string;
             addressLine2: string | null;
@@ -2805,6 +3231,17 @@ export interface components {
             type: "SELECT" | "COLOR_SWATCH" | "TEXT" | "NUMBER";
             unit: string | null;
         };
+        AssigneeDto: {
+            /** @description False: they did the other half of the check on this order */
+            eligible: boolean;
+            fullName: string;
+            /** Format: uuid */
+            id: string;
+        };
+        AssignTaskDto: {
+            /** Format: uuid */
+            staffUserId: string;
+        };
         AttributeDto: {
             /** @description Categories that assign it directly */
             categoryCount: number;
@@ -2917,6 +3354,11 @@ export interface components {
          * @enum {string}
          */
         BalanceChoice: "COLLECT_DIFFERENCE";
+        BookingDto: {
+            /** @description Booked, and the label is here: it can be marked ready */
+            ready: boolean;
+            shipment: components["schemas"]["ShipmentDto"] | null;
+        };
         BulkUpdateVariantsDto: {
             /** @description The crossed-out old price, in paisa. Higher than the price */
             compareAtPrice?: number | null;
@@ -2932,6 +3374,14 @@ export interface components {
         CancelOrderDto: {
             note?: string | null;
             reason: components["schemas"]["CustomerCancelReason"];
+        };
+        CancelShipmentDto: {
+            /**
+             * Format: uuid
+             * @description The next booking is with this courier
+             */
+            courierId?: string;
+            note: string;
         };
         CartCouponDto: {
             code: string;
@@ -3090,6 +3540,12 @@ export interface components {
             locale: "en" | "ur";
             /** @example 0300 1234567 */
             phone: string;
+        };
+        CheckItemDto: {
+            /** @description Units in hand, not how many more */
+            quantityChecked: number;
+            /** @description SKU or barcode: must be of this line */
+            scannedValue?: string | null;
         };
         CheckoutAddressDto: {
             addressLine1: string;
@@ -3764,7 +4220,7 @@ export interface components {
              * @example VALIDATION_FAILED
              * @enum {string}
              */
-            code: "VALIDATION_FAILED" | "BAD_REQUEST" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "VERSION_CONFLICT" | "PAYLOAD_TOO_LARGE" | "RATE_LIMITED" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_INVALID" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_REQUEST_IN_PROGRESS" | "INVALID_CREDENTIALS" | "ACCOUNT_LOCKED" | "SESSION_EXPIRED" | "CSRF_TOKEN_INVALID" | "PASSWORD_CHANGE_REQUIRED" | "PASSWORD_REUSED" | "LINK_INVALID" | "OTP_INVALID" | "OTP_ATTEMPTS_EXCEEDED" | "OTP_RATE_LIMITED" | "IDENTIFIER_IN_USE" | "PASSWORD_REQUIRED" | "EMAIL_NOT_VERIFIED" | "ACCOUNT_SUSPENDED" | "ADDRESS_LIMIT_REACHED" | "TEMPLATE_REQUIRED" | "WEBHOOK_SIGNATURE_INVALID" | "SELF_ACTION_FORBIDDEN" | "LAST_SUPER_ADMIN" | "ROLE_NOT_EDITABLE" | "ROLE_IN_USE" | "PERMISSION_NOT_GRANTABLE" | "EXPORT_TOO_LARGE" | "URDU_REQUIRED" | "CATEGORY_HAS_CHILDREN" | "CATEGORY_MOVE_INVALID" | "ATTRIBUTE_IN_USE" | "ATTRIBUTE_ROLE_CONFLICT" | "CATEGORY_HAS_PRODUCTS" | "PRODUCT_NOT_READY" | "PRODUCT_PUBLISHED" | "PRODUCT_HAS_VARIANTS" | "VARIANT_HAS_STOCK" | "INSUFFICIENT_STOCK" | "CART_FULL" | "QUANTITY_LIMIT_REACHED" | "COUPON_NOT_FOUND" | "COUPON_NOT_STARTED" | "COUPON_EXPIRED" | "COUPON_USED_UP" | "COUPON_ALREADY_USED" | "COUPON_NOT_APPLICABLE" | "COUPON_MIN_ORDER" | "COUPON_PAYMENT_METHOD" | "CART_EMPTY" | "CART_NOT_ORDERABLE" | "TOTAL_CHANGED" | "PHONE_NOT_VERIFIED" | "COD_NOT_AVAILABLE" | "PAYMENT_WINDOW_CLOSED" | "ORDER_ALREADY_PAID" | "PAYMENT_PROVIDER_FAILED" | "ORDER_NOT_EDITABLE" | "ORDER_EDIT_REATTEMPT_ONLY" | "NO_CHANGES" | "DISCOUNT_DECISION_REQUIRED" | "BALANCE_DECISION_REQUIRED" | "CITY_IN_USE" | "COURIER_UNAVAILABLE" | "COURIER_NOT_SERVICEABLE" | "IMAGE_TYPE_UNSUPPORTED" | "IMAGE_DIMENSIONS_INVALID" | "INVALID_STATUS_TRANSITION" | "STATUS_ACTOR_NOT_ALLOWED" | "STATUS_CHANGED_CONCURRENTLY" | "NOT_CONFIGURED" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR";
+            code: "VALIDATION_FAILED" | "BAD_REQUEST" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "VERSION_CONFLICT" | "PAYLOAD_TOO_LARGE" | "RATE_LIMITED" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_INVALID" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_REQUEST_IN_PROGRESS" | "INVALID_CREDENTIALS" | "ACCOUNT_LOCKED" | "SESSION_EXPIRED" | "CSRF_TOKEN_INVALID" | "PASSWORD_CHANGE_REQUIRED" | "PASSWORD_REUSED" | "LINK_INVALID" | "OTP_INVALID" | "OTP_ATTEMPTS_EXCEEDED" | "OTP_RATE_LIMITED" | "IDENTIFIER_IN_USE" | "PASSWORD_REQUIRED" | "EMAIL_NOT_VERIFIED" | "ACCOUNT_SUSPENDED" | "ADDRESS_LIMIT_REACHED" | "TEMPLATE_REQUIRED" | "WEBHOOK_SIGNATURE_INVALID" | "SELF_ACTION_FORBIDDEN" | "LAST_SUPER_ADMIN" | "ROLE_NOT_EDITABLE" | "ROLE_IN_USE" | "PERMISSION_NOT_GRANTABLE" | "EXPORT_TOO_LARGE" | "URDU_REQUIRED" | "CATEGORY_HAS_CHILDREN" | "CATEGORY_MOVE_INVALID" | "ATTRIBUTE_IN_USE" | "ATTRIBUTE_ROLE_CONFLICT" | "CATEGORY_HAS_PRODUCTS" | "PRODUCT_NOT_READY" | "PRODUCT_PUBLISHED" | "PRODUCT_HAS_VARIANTS" | "VARIANT_HAS_STOCK" | "INSUFFICIENT_STOCK" | "CART_FULL" | "QUANTITY_LIMIT_REACHED" | "COUPON_NOT_FOUND" | "COUPON_NOT_STARTED" | "COUPON_EXPIRED" | "COUPON_USED_UP" | "COUPON_ALREADY_USED" | "COUPON_NOT_APPLICABLE" | "COUPON_MIN_ORDER" | "COUPON_PAYMENT_METHOD" | "CART_EMPTY" | "CART_NOT_ORDERABLE" | "TOTAL_CHANGED" | "PHONE_NOT_VERIFIED" | "COD_NOT_AVAILABLE" | "PAYMENT_WINDOW_CLOSED" | "ORDER_ALREADY_PAID" | "PAYMENT_PROVIDER_FAILED" | "ORDER_NOT_EDITABLE" | "ORDER_EDIT_REATTEMPT_ONLY" | "NO_CHANGES" | "DISCOUNT_DECISION_REQUIRED" | "BALANCE_DECISION_REQUIRED" | "ALREADY_CLAIMED" | "SOD_PICKER_CANNOT_VERIFY" | "TASK_NOT_YOURS" | "TASK_NOT_OPEN" | "TASK_INCOMPLETE" | "SCAN_MISMATCH" | "STAFF_NOT_ELIGIBLE" | "FULFILLMENT_ISSUE_OPEN" | "DOCUMENT_NOT_AVAILABLE" | "BOOKING_IN_PROGRESS" | "BOOKING_EXISTS" | "BOOKING_REQUIRED" | "COURIER_REQUEST_FAILED" | "CITY_IN_USE" | "COURIER_UNAVAILABLE" | "COURIER_NOT_SERVICEABLE" | "IMAGE_TYPE_UNSUPPORTED" | "IMAGE_DIMENSIONS_INVALID" | "INVALID_STATUS_TRANSITION" | "STATUS_ACTOR_NOT_ALLOWED" | "STATUS_CHANGED_CONCURRENTLY" | "NOT_CONFIGURED" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR";
             details?: components["schemas"]["ErrorDetailDto"][];
             /** @example Validation failed */
             message: string;
@@ -3841,6 +4297,12 @@ export interface components {
         ForgotPasswordDto: {
             email: string;
         };
+        /** @enum {string} */
+        FulfillmentIssueStatus: "OPEN" | "RESOLVED";
+        /** @enum {string} */
+        FulfillmentStage: "PICK" | "VERIFY" | "PACK";
+        /** @enum {string} */
+        FulfillmentTaskStatus: "WAITING" | "CLAIMED" | "DONE" | "REJECTED" | "BLOCKED" | "CANCELLED";
         GenerateVariantsDto: {
             combinations: components["schemas"]["NewVariantDto"][];
         };
@@ -3964,6 +4426,31 @@ export interface components {
             preferredLocale: "en" | "ur";
             roleIds: string[];
         };
+        IssueDto: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            nameEn: string;
+            nameUr: string;
+            note: string | null;
+            /** Format: uuid */
+            orderItemId: string;
+            quantity: number;
+            reportedBy: string | null;
+            resolution: components["schemas"]["IssueResolution"] | null;
+            resolutionNote: string | null;
+            /** Format: date-time */
+            resolvedAt: string | null;
+            resolvedBy: string | null;
+            sku: string;
+            status: components["schemas"]["FulfillmentIssueStatus"];
+            /** Format: uuid */
+            taskId: string;
+            type: components["schemas"]["PickIssueType"];
+        };
+        /** @enum {string} */
+        IssueResolution: "FOUND" | "SUBSTITUTED" | "LINE_CANCELLED" | "WAIT_FOR_RESTOCK" | "ORDER_CANCELLED" | "REPLACED_FROM_STOCK";
         LivenessDto: {
             /** @example ok */
             status: string;
@@ -4006,6 +4493,21 @@ export interface components {
             subject: string | null;
             text: string;
         };
+        MismatchDto: {
+            items: components["schemas"]["MismatchItemDto"][];
+            note?: string | null;
+        };
+        MismatchItemDto: {
+            /**
+             * Format: uuid
+             * @description Line of the task
+             */
+            itemId: string;
+            note?: string | null;
+            reason: components["schemas"]["MismatchReason"];
+        };
+        /** @enum {string} */
+        MismatchReason: "MISMATCH_WRONG_ITEM" | "MISMATCH_QTY" | "MISSING" | "DAMAGED";
         MoveCategoryDto: {
             /**
              * Format: uuid
@@ -4110,6 +4612,14 @@ export interface components {
             /** @description Paisa, before a free-shipping coupon; null = the rate of the city again */
             shippingFee?: number | null;
         };
+        OrderFulfillmentDto: {
+            /** @description The latest first */
+            issues: components["schemas"]["IssueDto"][];
+            /** @description The latest first, cancelled ones too */
+            shipments: components["schemas"]["ShipmentDto"][];
+            /** @description The oldest first */
+            tasks: components["schemas"]["TaskSummaryDto"][];
+        };
         OrderLineDto: {
             /** @description Paisa: its share of the discount */
             discount: number;
@@ -4174,6 +4684,33 @@ export interface components {
         };
         /** @enum {string} */
         OrderTimelineKind: "STATUS" | "PAYMENT_STATUS" | "EDIT" | "NOTE";
+        PackageDto: {
+            heightCm: number;
+            lengthCm: number;
+            weightGrams: number;
+            widthCm: number;
+        };
+        PackagesDto: {
+            packages: components["schemas"]["PackageDto"][];
+        };
+        PackingDto: {
+            addressLine1: string;
+            addressLine2: string | null;
+            /** @description Paisa */
+            amountToCollect: number;
+            area: string | null;
+            cityEn: string;
+            cityUr: string;
+            courier: components["schemas"]["ShipmentCourierDto"] | null;
+            customerNote: string | null;
+            /** @description From the catalog */
+            estimatedWeightGrams: number | null;
+            landmark: string | null;
+            paymentMethod: components["schemas"]["PaymentMethod"];
+            recipientName: string;
+            recipientPhoneE164: string;
+            shipment: components["schemas"]["ShipmentDto"] | null;
+        };
         /**
          * @description PENDING: we do not know yet whether the payment went through
          * @enum {string}
@@ -4235,6 +4772,8 @@ export interface components {
         };
         /** @enum {string} */
         PhoneRiskStatus: "NORMAL" | "FLAGGED" | "BLOCKED";
+        /** @enum {string} */
+        PickIssueType: "OUT_OF_STOCK" | "DAMAGED";
         PlacedOrderDto: {
             order: components["schemas"]["CustomerOrderDto"];
             /** @description Null for cash on delivery. Null for ONLINE too when the gateway did not open a page: the order page offers another try */
@@ -4271,6 +4810,10 @@ export interface components {
         PreviewVariantsDto: {
             /** @description The values to combine, for every axis; empty for a product without axes */
             selections: components["schemas"]["AxisSelectionDto"][];
+        };
+        PreviousProblemDto: {
+            note: string | null;
+            reason: components["schemas"]["TaskItemIssue"];
         };
         ProductDto: {
             /** @description What the variants differ in */
@@ -4427,10 +4970,36 @@ export interface components {
         };
         QueueCountsDto: {
             awaitingPayment: number;
+            /** @description The courier refused or could not be reached */
+            bookingFailed: number;
             /** @description Of toConfirm, those that need a review */
             flagged: number;
             onHold: number;
             toConfirm: number;
+        };
+        QueueTaskDto: {
+            assignee: components["schemas"]["TaskAssigneeDto"] | null;
+            /** @description The caller picked it (or verified it) and may not take it */
+            barred: boolean;
+            /** Format: date-time */
+            claimedAt: string | null;
+            /** Format: date-time */
+            completedAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            lines: number;
+            /** @description Sent back by a verifier */
+            mismatch: boolean;
+            /** Format: uuid */
+            orderId: string;
+            orderNumber: string;
+            /** @description More than 1: done again */
+            round: number;
+            stage: components["schemas"]["FulfillmentStage"];
+            status: components["schemas"]["FulfillmentTaskStatus"];
+            units: number;
         };
         ReadinessChecksDto: {
             /** @enum {string} */
@@ -4506,6 +5075,12 @@ export interface components {
             /** @description The version you loaded */
             version: number;
         };
+        ReportIssueDto: {
+            note?: string | null;
+            /** @description Units affected */
+            quantity: number;
+            type: components["schemas"]["PickIssueType"];
+        };
         RequestCodeDto: {
             /**
              * @description Language of the message, and of a new account
@@ -4528,6 +5103,27 @@ export interface components {
             password: string;
             /** @description The token from the emailed link */
             token: string;
+        };
+        ResolveIssueDto: {
+            balanceChoice?: components["schemas"]["BalanceChoice"];
+            couponDecision?: components["schemas"]["CouponDecision"];
+            /** @description Required with WAIT_FOR_RESTOCK */
+            note?: string | null;
+            resolution: components["schemas"]["AdminIssueResolution"];
+            /**
+             * Format: uuid
+             * @description SUBSTITUTED: the variant sold instead
+             */
+            variantId?: string;
+            /** @description The version you loaded */
+            version: number;
+        };
+        RetryBookingDto: {
+            /**
+             * Format: uuid
+             * @description Books with another courier
+             */
+            courierId?: string;
         };
         /** @enum {string} */
         RiskSignal: "PHONE_FLAGGED" | "PHONE_BLOCKED" | "HIGH_REFUSAL_RATE" | "HIGH_VALUE_FIRST_ORDER" | "MANY_ORDERS_PHONE" | "MANY_ORDERS_IP" | "CHANGING_DETAILS" | "WEAK_ADDRESS" | "HIGH_REFUSAL_CITY" | "DISPOSABLE_EMAIL" | "UNREACHABLE";
@@ -4597,6 +5193,86 @@ export interface components {
             settings: components["schemas"]["AdminSettingsDto"];
             /** @description WCAG AA contrast failures in the theme. Saving is not blocked. */
             themeWarnings: components["schemas"]["ContrastWarningDto"][];
+        };
+        ShipmentCourierDto: {
+            code: components["schemas"]["CourierCode"];
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        ShipmentDto: {
+            /** Format: date-time */
+            bookedAt: string | null;
+            /** @description Packer */
+            bookedBy: string | null;
+            bookingAttempts: number;
+            /** Format: date-time */
+            cancelledAt: string | null;
+            cancelReason: string | null;
+            cityEn: string;
+            cityUr: string;
+            /** @description Paisa the courier collects */
+            codAmount: number;
+            courier: components["schemas"]["ShipmentCourierDto"];
+            /** Format: date-time */
+            createdAt: string;
+            /** @description Its label can be printed */
+            hasLabel: boolean;
+            /** Format: uuid */
+            id: string;
+            /** @description What the courier answered */
+            lastBookingError: string | null;
+            lastLabelError: string | null;
+            /** Format: uuid */
+            orderId: string;
+            orderNumber: string;
+            orderStatus: components["schemas"]["OrderStatus"];
+            packages: components["schemas"]["ShipmentPackageDto"][];
+            status: components["schemas"]["ShipmentStatus"];
+            trackingNumber: string | null;
+            /** @description The courier's public page */
+            trackingUrl: string | null;
+        };
+        ShipmentPackageDto: {
+            heightCm: number;
+            lengthCm: number;
+            packageNo: number;
+            weightGrams: number;
+            widthCm: number;
+        };
+        /** @enum {string} */
+        ShipmentStatus: "PENDING_BOOKING" | "BOOKED" | "BOOKING_FAILED" | "HANDED_OVER" | "PICKED_UP" | "PICKUP_FAILED" | "IN_TRANSIT" | "OUT_FOR_DELIVERY" | "DELIVERED" | "DELIVERY_FAILED" | "REATTEMPT_REQUESTED" | "RTO_IN_TRANSIT" | "RETURNED_TO_ORIGIN" | "LOST" | "CANCELLED";
+        ShipmentSummaryDto: {
+            /** Format: date-time */
+            bookedAt: string | null;
+            /** @description Packer */
+            bookedBy: string | null;
+            bookingAttempts: number;
+            /** Format: date-time */
+            cancelledAt: string | null;
+            cancelReason: string | null;
+            cityEn: string;
+            cityUr: string;
+            /** @description Paisa the courier collects */
+            codAmount: number;
+            courier: components["schemas"]["ShipmentCourierDto"];
+            /** Format: date-time */
+            createdAt: string;
+            /** @description Its label can be printed */
+            hasLabel: boolean;
+            /** Format: uuid */
+            id: string;
+            /** @description What the courier answered */
+            lastBookingError: string | null;
+            lastLabelError: string | null;
+            /** Format: uuid */
+            orderId: string;
+            orderNumber: string;
+            orderStatus: components["schemas"]["OrderStatus"];
+            status: components["schemas"]["ShipmentStatus"];
+            trackingNumber: string | null;
+            /** @description The courier's public page */
+            trackingUrl: string | null;
         };
         ShippingZoneDto: {
             /** @description Inactive ones too */
@@ -4733,6 +5409,15 @@ export interface components {
             updatedAt: string;
             /** @description Send back on PATCH; a stale value gets 409 VERSION_CONFLICT */
             version: number;
+        };
+        StageQueueDto: {
+            /** @description The caller's, on hold included */
+            mine: components["schemas"]["QueueTaskDto"][];
+            /** @description Of others; only with orders.assign_tasks */
+            others: components["schemas"]["QueueTaskDto"][];
+            /** @description The oldest first */
+            waiting: components["schemas"]["QueueTaskDto"][];
+            waitingTotal: number;
         };
         StoreAnalyticsDto: {
             /** @description Empty = disabled */
@@ -4923,6 +5608,83 @@ export interface components {
         SuggestionsDto: {
             categories: components["schemas"]["StoreCategoryLinkDto"][];
             products: components["schemas"]["StoreProductCardDto"][];
+        };
+        TaskAssigneeDto: {
+            fullName: string;
+            /** Format: uuid */
+            id: string;
+        };
+        TaskDto: {
+            assignee: components["schemas"]["TaskAssigneeDto"] | null;
+            barred: boolean;
+            /** Format: date-time */
+            claimedAt: string | null;
+            /** Format: date-time */
+            completedAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            lines: components["schemas"]["TaskLineDto"][];
+            /** @description Sent back by a verifier */
+            mismatch: boolean;
+            /** @description From the verifier */
+            mismatchNote: string | null;
+            /** Format: uuid */
+            orderId: string;
+            /**
+             * @description Of the customer: papers are printed in it
+             * @enum {string}
+             */
+            orderLocale: "en" | "ur";
+            orderNumber: string;
+            orderStatus: components["schemas"]["OrderStatus"];
+            /** @description PACK tasks only */
+            packing: components["schemas"]["PackingDto"] | null;
+            /** @description More than 1: done again */
+            round: number;
+            stage: components["schemas"]["FulfillmentStage"];
+            status: components["schemas"]["FulfillmentTaskStatus"];
+        };
+        /** @enum {string} */
+        TaskItemIssue: "OUT_OF_STOCK" | "DAMAGED" | "MISMATCH_WRONG_ITEM" | "MISMATCH_QTY" | "MISSING";
+        TaskLineDto: {
+            barcode: string | null;
+            image: components["schemas"]["StoreImageDto"] | null;
+            issue: components["schemas"]["TaskItemIssue"] | null;
+            issueNote: string | null;
+            /**
+             * Format: uuid
+             * @description Once claimed
+             */
+            itemId: string | null;
+            nameEn: string;
+            nameUr: string;
+            options: components["schemas"]["CartOptionDto"][];
+            /** Format: uuid */
+            orderItemId: string;
+            /** @description From the verifier */
+            previous: components["schemas"]["PreviousProblemDto"] | null;
+            quantityChecked: number;
+            quantityExpected: number;
+            sku: string;
+        };
+        TaskSummaryDto: {
+            assignee: components["schemas"]["TaskAssigneeDto"] | null;
+            /** Format: date-time */
+            claimedAt: string | null;
+            /** Format: date-time */
+            completedAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            /** @description Sent back by a verifier */
+            mismatch: boolean;
+            /** @description More than 1: done again */
+            round: number;
+            stage: components["schemas"]["FulfillmentStage"];
+            status: components["schemas"]["FulfillmentTaskStatus"];
         };
         ThemeDto: {
             /** @enum {string} */
@@ -8853,6 +9615,984 @@ export interface operations {
             };
         };
     };
+    AdminFulfillmentController_queue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stage: "pick" | "verify" | "pack";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["StageQueueDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminFulfillmentController_task: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TaskDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminFulfillmentController_assign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignTaskDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TaskDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Conflict (stale version, invalid status change, duplicate) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminFulfillmentController_assignees: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AssigneeDto"][];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminFulfillmentController_booking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["BookingDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminFulfillmentController_claim: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TaskDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Conflict (stale version, invalid status change, duplicate) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminFulfillmentController_complete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TaskDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Conflict (stale version, invalid status change, duplicate) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminFulfillmentController_check: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckItemDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TaskDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Conflict (stale version, invalid status change, duplicate) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminFulfillmentController_reportIssue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportIssueDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TaskDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Conflict (stale version, invalid status change, duplicate) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminFulfillmentController_mismatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MismatchDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TaskDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Conflict (stale version, invalid status change, duplicate) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminFulfillmentController_packages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PackagesDto"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["BookingDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Conflict (stale version, invalid status change, duplicate) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminFulfillmentController_ready: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TaskDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Conflict (stale version, invalid status change, duplicate) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminFulfillmentController_release: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TaskDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Conflict (stale version, invalid status change, duplicate) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
     AdminImagesController_get: {
         parameters: {
             query?: never;
@@ -9879,6 +11619,176 @@ export interface operations {
             };
         };
     };
+    AdminOrderDocumentsController_invoice: {
+        parameters: {
+            query?: {
+                lang?: "en" | "ur";
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The PDF */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Conflict (stale version, invalid status change, duplicate) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminOrderDocumentsController_packingSlip: {
+        parameters: {
+            query?: {
+                lang?: "en" | "ur";
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The PDF */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Conflict (stale version, invalid status change, duplicate) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
     AdminOrdersController_preview: {
         parameters: {
             query?: never;
@@ -9960,6 +11870,74 @@ export interface operations {
             };
         };
     };
+    AdminOrderFulfillmentController_fulfillment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OrderFulfillmentDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
     AdminOrdersController_hold: {
         parameters: {
             query?: never;
@@ -9982,6 +11960,88 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["AdminOrderDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Conflict (stale version, invalid status change, duplicate) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminOrderFulfillmentController_resolve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                issueId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResolveIssueDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OrderFulfillmentDto"];
                     };
                 };
             };
@@ -12612,6 +14672,378 @@ export interface operations {
             };
             /** @description Not allowed */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Conflict (stale version, invalid status change, duplicate) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminShipmentsController_list: {
+        parameters: {
+            query?: {
+                /** @description Only bookings that failed and wait for a decision */
+                bookingFailed?: boolean;
+                courierId?: string;
+                page?: number;
+                pageSize?: number;
+                status?: components["schemas"]["ShipmentStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ShipmentSummaryDto"][];
+                        meta: {
+                            /** @example 1 */
+                            page: number;
+                            /** @example 20 */
+                            pageSize: number;
+                            /** @example 134 */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminShipmentsController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ShipmentDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminShipmentsController_cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelShipmentDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ShipmentDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Conflict (stale version, invalid status change, duplicate) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminShipmentsController_label: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The file as the courier sent it */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": components["schemas"]["ErrorResponseDto"];
+                    "application/pdf": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": components["schemas"]["ErrorResponseDto"];
+                    "application/pdf": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": components["schemas"]["ErrorResponseDto"];
+                    "application/pdf": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": components["schemas"]["ErrorResponseDto"];
+                    "application/pdf": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": components["schemas"]["ErrorResponseDto"];
+                    "application/pdf": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminShipmentsController_retry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RetryBookingDto"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ShipmentDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

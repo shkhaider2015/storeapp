@@ -5,6 +5,7 @@ import {
   availableTransitions,
   editableParts,
   formatDateTime,
+  FulfillmentIssueStatus,
   type Locale,
   orderMachine,
   OrderStatus,
@@ -18,6 +19,7 @@ import { OrderStatusTag, PaymentStatusTag } from '@/components/admin/order-statu
 import { PageHeader } from '@/components/admin/page-header';
 import { usePermissions } from '@/components/admin/use-permissions';
 import { useErrorText } from '@/components/common/use-error-text';
+import { useOrderFulfillmentQuery } from '@/features/fulfillment/fulfillment-api';
 import { useAdminOrderQuery, useResendTrackingMutation } from '@/features/orders/admin-orders-api';
 import { Link } from '@/i18n/navigation';
 import styles from '../orders.module.scss';
@@ -26,8 +28,13 @@ import { ConfirmOrderModal } from './confirm-order-modal';
 import { EditOrderDrawer } from './edit-order-drawer';
 import { HoldOrderModal } from './hold-order-modal';
 import { CustomerCard, ItemsCard, PaymentsCard, RiskCard } from './order-cards';
+import { FulfillmentCard } from './fulfillment-card';
 import { OrderNotesCard } from './order-notes-card';
 import { OrderTimelineCard } from './order-timeline-card';
+import { ShipmentCard } from './shipment-card';
+
+/** The warehouse and the courier move the order while somebody looks at it. */
+const REFRESH_MS = 15_000;
 
 type Dialog = 'confirm' | 'edit' | 'cancel' | 'hold' | 'release';
 
@@ -38,9 +45,12 @@ export function OrderDetailScreen({ id }: { id: string }) {
   const { message } = App.useApp();
   const errorText = useErrorText();
   const { has } = usePermissions();
-  const { data: order, error, isLoading } = useAdminOrderQuery(id);
-  const [resend, resending] = useResendTrackingMutation();
   const [dialog, setDialog] = useState<Dialog | null>(null);
+  // Not under an open form: it must notice (VERSION_CONFLICT) that somebody else was faster.
+  const polling = { pollingInterval: dialog ? 0 : REFRESH_MS };
+  const { data: order, error, isLoading } = useAdminOrderQuery(id, polling);
+  const { data: fulfillment } = useOrderFulfillmentQuery(id, polling);
+  const [resend, resending] = useResendTrackingMutation();
 
   if (isLoading) return <Skeleton active />;
   if (!order) {
@@ -62,6 +72,9 @@ export function OrderDetailScreen({ id }: { id: string }) {
   const events = new Set(
     availableTransitions(orderMachine, order.status, ActorType.STAFF).map((tr) => tr.event),
   );
+  const issueOpen = Boolean(
+    fulfillment?.issues.some((issue) => issue.status === FulfillmentIssueStatus.OPEN),
+  );
   const canEdit = has(Permission.ORDERS_EDIT) && editableParts(order.status).length > 0;
   const actions = [
     events.has('CONFIRM') && has(Permission.ORDERS_CONFIRM) ? (
@@ -79,7 +92,7 @@ export function OrderDetailScreen({ id }: { id: string }) {
         {t('actions.hold')}
       </Button>
     ) : null,
-    events.has('RESUME') && has(Permission.ORDERS_HOLD) ? (
+    events.has('RESUME') && has(Permission.ORDERS_HOLD) && !issueOpen ? (
       <Button key="release" onClick={() => setDialog('release')}>
         {t('actions.release')}
       </Button>
@@ -127,7 +140,7 @@ export function OrderDetailScreen({ id }: { id: string }) {
           <Alert type="error" showIcon title={t('needsReview')} />
         ) : null}
         {order.status === OrderStatus.ON_HOLD && order.heldFromStatus ? (
-          <Alert type="warning" showIcon title={t('onHold')} />
+          <Alert type="warning" showIcon title={issueOpen ? t('issueOpen') : t('onHold')} />
         ) : null}
         {order.cancellation ? (
           <Alert
@@ -160,6 +173,12 @@ export function OrderDetailScreen({ id }: { id: string }) {
           <OrderTimelineCard id={order.id} />
         </div>
         <div className={styles.column}>
+          {fulfillment ? (
+            <>
+              <FulfillmentCard order={order} fulfillment={fulfillment} />
+              <ShipmentCard order={order} shipments={fulfillment.shipments} />
+            </>
+          ) : null}
           <CustomerCard order={order} />
           <RiskCard order={order} />
           <PaymentsCard order={order} />

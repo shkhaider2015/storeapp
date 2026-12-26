@@ -1,4 +1,4 @@
-import { DEFAULT_THEME } from '@storeapp/shared';
+import { contrastRatio, DEFAULT_THEME, PRIMARY_PRESETS, WCAG_AA } from '@storeapp/shared';
 import { antdThemeConfig } from './antd-theme';
 
 const tokens = DEFAULT_THEME.light;
@@ -22,6 +22,16 @@ describe('Ant Design theme config', () => {
     // CSS variables without hashed class names: the server and client render the same.
     expect(cssVar).toEqual({ prefix: 'ant', key: 'sa-admin-light' });
     expect(hashed).toBe(false);
+  });
+
+  it.each(['light', 'dark'] as const)('keeps hovered buttons readable (%s)', (mode) => {
+    for (const preset of Object.values(PRIMARY_PRESETS)) {
+      const theme = { ...DEFAULT_THEME[mode], ...preset[mode] };
+      const { token } = antdThemeConfig({ tokens: theme, mode, locale: 'en', surface: 'admin' });
+      expect(contrastRatio(theme.onPrimary, token!.colorPrimaryHover!)).toBeGreaterThanOrEqual(
+        WCAG_AA.text,
+      );
+    }
   });
 
   it('gives Urdu taller controls and lines', () => {

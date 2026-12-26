@@ -228,7 +228,7 @@ with `rules: ["unique"]` for a taken slug, SKU, barcode or combination.
 | Method | Path | Auth |
 |---|---|---|
 | POST | `/admin/orders/search` (body: statuses, payment status, method, courier, city, `from`/`to` business days, flagged, q = order number, mobile, name or email; a POST so phone numbers stay out of addresses and logs) | `orders.view` |
-| GET | `/admin/orders/queue-counts` (to confirm, of those flagged, on hold, awaiting payment) | `orders.view` |
+| GET | `/admin/orders/queue-counts` (to confirm, of those flagged, on hold, awaiting payment, bookings that failed) | `orders.view` |
 | GET | `/admin/orders/:id` (full detail) and `/admin/orders/:id/timeline` | `orders.view` |
 | GET | `/admin/orders/:id/courier-options` (serviceability per courier for the ship city) | `orders.confirm` |
 | POST | `/admin/orders/:id/confirm` (`{courierId, note}`) | `orders.confirm` (+ `confirm_flagged` if flagged) |
@@ -241,7 +241,7 @@ with `rules: ["unique"]` for a taken slug, SKU, barcode or combination.
 | POST | `/admin/orders/:id/resend-tracking` | `orders.edit` |
 | GET | `/admin/orders/:id/documents/invoice`, `/packing-slip` (PDF, `?lang=en|ur`) | `orders.view` / `fulfillment.pack` |
 
-**Built in Phase 12**: everything above except issues (Phase 13) and documents (Phase 13).
+**Built in Phases 12 and 13**: everything above.
 Every change sends the `version` the screen loaded (409 `VERSION_CONFLICT`) and answers with the
 whole order. Errors: `ORDER_NOT_EDITABLE` and `ORDER_EDIT_REATTEMPT_ONLY` (the rule table of
 docs/11 §6), `NO_CHANGES` (400), `DISCOUNT_DECISION_REQUIRED`, `BALANCE_DECISION_REQUIRED`,
@@ -257,25 +257,42 @@ still needed. Resending the tracking link: at most once a minute per order (429 
 | GET | `/admin/fulfillment/queues/:stage` (`pick`, `verify`, `pack`; waiting + mine) | `fulfillment.{stage}` |
 | POST | `/admin/fulfillment/tasks/:id/claim` / `release` | `fulfillment.{stage}` |
 | POST | `/admin/fulfillment/tasks/:id/assign` (`{staffUserId}`) | `orders.assign_tasks` |
-| GET | `/admin/fulfillment/tasks/:id` (items checklist, no customer PII for PICK/VERIFY) | `fulfillment.{stage}` |
-| PATCH | `/admin/fulfillment/tasks/:id/items/:itemId` (`checked qty`, `scannedValue`, `issue`) | `fulfillment.{stage}` |
+| GET | `/admin/fulfillment/tasks/:id` (items checklist, no customer PII for PICK/VERIFY) | `fulfillment.{stage}` / `orders.assign_tasks` |
+| GET | `/admin/fulfillment/tasks/:id/assignees` (who may take it) | `orders.assign_tasks` |
+| PATCH | `/admin/fulfillment/tasks/:id/items/:itemId` (`quantityChecked`, `scannedValue`) | `fulfillment.pick` / `verify` |
+| POST | `/admin/fulfillment/tasks/:id/items/:itemId/issue` (`{type, quantity, note}`) | `fulfillment.pick` |
 | POST | `/admin/fulfillment/tasks/:id/complete` (PICK → PICKED; VERIFY → VERIFIED) | `fulfillment.pick` / `verify` |
-| POST | `/admin/fulfillment/tasks/:id/mismatch` (`{reason, items}`) | `fulfillment.verify` |
+| POST | `/admin/fulfillment/tasks/:id/mismatch` (`{items: [{itemId, reason, note}], note}`) | `fulfillment.verify` |
 | POST | `/admin/fulfillment/tasks/:id/packages` (package details → booking job) | `fulfillment.pack` |
-| GET | `/admin/fulfillment/tasks/:id/booking` (poll booking result, label link) | `fulfillment.pack` |
+| GET | `/admin/fulfillment/tasks/:id/booking` (poll the booking; `ready` once the label is there) | `fulfillment.pack` |
 | POST | `/admin/fulfillment/tasks/:id/ready` (READY_FOR_COURIER) | `fulfillment.pack` |
 | GET/POST | `/admin/manifests` (create per courier) | `fulfillment.handover` |
 | POST | `/admin/manifests/:id/items` (`{trackingNumber}` scan or `{shipmentIds}`) / DELETE item | `fulfillment.handover` |
 | POST | `/admin/manifests/:id/handover` (`{riderName, riderPhone}`) → HANDED_TO_COURIER | `fulfillment.handover` |
 | GET | `/admin/manifests/:id/pdf` | `fulfillment.handover` |
+| GET | `/admin/orders/:id/fulfillment` (tasks, issues and shipments of an order) | `orders.view` |
+
+**Built in Phase 13**: everything except manifests (Phase 14). A stage's own permission is checked
+against the task, so a PICKER gets 403 for a PACK task. Errors (409): `ALREADY_CLAIMED`,
+`SOD_PICKER_CANNOT_VERIFY`, `STAFF_NOT_ELIGIBLE`, `TASK_NOT_YOURS`, `TASK_NOT_OPEN`,
+`TASK_INCOMPLETE`, `SCAN_MISMATCH`, `FULFILLMENT_ISSUE_OPEN`, `BOOKING_EXISTS`,
+`BOOKING_REQUIRED` (ready without a booking and label), `BOOKING_IN_PROGRESS` (editing or
+cancelling while the courier is being asked), `COURIER_REQUEST_FAILED` (the courier refused a
+change or cancellation, or could not be reached; nothing changed) and `DOCUMENT_NOT_AVAILABLE`
+(no papers before confirmation or after cancellation). Resolving an issue needs `orders.hold`,
+and `orders.edit` or `orders.cancel` as well for a decision that edits or cancels the order.
+Cancelling an order takes `force: true` with a note when the courier refuses to cancel.
+Documents are made by the worker while the request waits (503 after 25 seconds); the same
+content is made once.
 
 ### Shipments and couriers
 | Method | Path | Auth |
 |---|---|---|
 | GET | `/admin/shipments` (filters incl. `bookingFailed`, `deliveryFailed`) | `shipments.view` |
 | GET | `/admin/shipments/:id` (events, attempts, label) | `shipments.view` |
+| GET | `/admin/shipments/:id/label` (the courier's file) | `shipments.view` |
 | POST | `/admin/shipments/:id/retry-booking` (`{courierId?}`) | `shipments.manage` |
-| POST | `/admin/shipments/:id/cancel` | `shipments.manage` |
+| POST | `/admin/shipments/:id/cancel` (`{note}`; the order goes back to its packer) | `shipments.manage` |
 | POST | `/admin/shipments/:id/refresh-tracking` | `shipments.view` |
 | POST | `/admin/shipments/:id/delivery-decision` (`{decision: REATTEMPT|RTO, address?, phone?, note}`) | `shipments.delivery_decisions` |
 | POST | `/admin/orders/:id/redispatch` (after RETURNED) | `shipments.delivery_decisions` |
@@ -289,7 +306,8 @@ still needed. Resending the tracking link: at most once a minute per order (429 
 `capabilities`; also for `orders.confirm`) and the three coverage routes (filters: `search`,
 `override` = `ALLOW`, `BLOCK` or `NONE`, `served`). An override needs a reason; the sync answers
 202 and runs in the worker, 409 `COURIER_UNAVAILABLE` for a courier without credentials.
-Activation and mappings (SA) come with the courier phases.
+Activation and mappings (SA) come with the courier phases. **Phase 13** added the shipments list
+(filters `status`, `courierId`, `bookingFailed`), detail, label, retry and cancel.
 
 ### Shipping, coupons, content, customers, risk
 | Method | Path | Auth |
@@ -343,7 +361,7 @@ Activation and mappings (SA) come with the courier phases.
 | `messaging` | send SMS or WhatsApp; check delivery (→ WhatsApp fallback) | on demand, 3 tries, exponential; check after 2 min (codes) or 10 min |
 | `email` | send email | on demand, 5 tries, exponential |
 | `images` | process upload, purge deleted images, sweep (lost jobs, unused uploads) | on demand; sweep every 30 min |
-| `courier-booking` | book shipment, fetch label, cancel | on demand, retries 2× then BOOKING_FAILED |
+| `courier-booking` | book shipment, fetch label, sweep (lost jobs) | on demand, retries with back-off, then BOOKING_FAILED (a refusal fails at once); sweep every 5 min |
 | `courier-tracking` | poll active shipments (bulk where possible) | every 30 min **[ASSUMPTION]**, per-courier rate limiter |
 | `courier-city-sync` | sync serviceable cities (all configured couriers, or one on request) | daily 03:00 PKT; once at the worker's start for couriers never synced; on demand |
 | `payments` | verify pending payments, process webhook events (later: gateway refunds) | attempts open for 10 min: every 5 min; events: on demand, 8 tries, exponential |
@@ -351,4 +369,4 @@ Activation and mappings (SA) come with the courier phases.
 | `revalidate` | call web revalidation | on demand |
 | `maintenance` | ledger check, best-sellers, audit partitions, SLA alerts | nightly / hourly |
 | `imports` | validate/apply CSV | on demand |
-| `documents` | render PDFs | on demand |
+| `documents` | invoice and packing slip PDFs | on demand, 2 tries |

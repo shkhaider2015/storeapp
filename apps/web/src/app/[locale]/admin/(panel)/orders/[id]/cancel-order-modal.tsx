@@ -1,7 +1,7 @@
 'use client';
 
-import { AdminCancelReason, OrderAdminLimits, PaymentStatus } from '@storeapp/shared';
-import { Alert, App, Input, Modal, Select } from 'antd';
+import { AdminCancelReason, ErrorCode, OrderAdminLimits, PaymentStatus } from '@storeapp/shared';
+import { Alert, App, Checkbox, Input, Modal, Select } from 'antd';
 import { useFormik } from 'formik';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
@@ -9,6 +9,7 @@ import { ApiErrorAlert } from '@/components/admin/api-error-alert';
 import { FormField, FormikForm } from '@/components/admin/formik-form';
 import { type AdminOrder, useCancelAdminOrderMutation } from '@/features/orders/admin-orders-api';
 import { adminCancelSchema } from '@/forms/order-admin';
+import { isApiError } from '@/lib/api/api-error';
 import styles from '../orders.module.scss';
 
 /** Cancels the order before the handover; stock and coupon come back. */
@@ -19,15 +20,16 @@ export function CancelOrderModal({ order, onClose }: { order: AdminOrder; onClos
   const [cancel, { error }] = useCancelAdminOrderMutation();
   const schema = useMemo(() => adminCancelSchema(tv), [tv]);
   const formik = useFormik({
-    initialValues: { reasonCode: '' as AdminCancelReason | '', note: '' },
+    initialValues: { reasonCode: '' as AdminCancelReason | '', note: '', force: false },
     validationSchema: schema,
     onSubmit: async (values) => {
-      const { reasonCode, note } = schema.cast(values);
+      const { reasonCode, note, force } = schema.cast(values);
       try {
         await cancel({
           id: order.id,
           reasonCode: reasonCode as AdminCancelReason,
           note: note ?? null,
+          force: force || undefined,
           version: order.version,
         }).unwrap();
         void message.success(t('done'));
@@ -37,6 +39,7 @@ export function CancelOrderModal({ order, onClose }: { order: AdminOrder; onClos
       }
     },
   });
+  const refused = isApiError(error) && error.code === ErrorCode.COURIER_REQUEST_FAILED;
   return (
     <Modal
       open
@@ -53,6 +56,19 @@ export function CancelOrderModal({ order, onClose }: { order: AdminOrder; onClos
           <Alert type="warning" showIcon className={styles.alert} title={t('paid')} />
         ) : null}
         <ApiErrorAlert error={error} className={styles.alert} />
+        {refused || formik.values.force ? (
+          <FormField formik={formik} name="force" label={null} extra={t('forceHint')}>
+            {({ id }) => (
+              <Checkbox
+                id={id}
+                checked={formik.values.force}
+                onChange={(event) => void formik.setFieldValue('force', event.target.checked)}
+              >
+                {t('force')}
+              </Checkbox>
+            )}
+          </FormField>
+        ) : null}
         <FormField formik={formik} name="reasonCode" label={t('reason')} required>
           {({ id, status }) => (
             <Select
@@ -72,7 +88,7 @@ export function CancelOrderModal({ order, onClose }: { order: AdminOrder; onClos
           formik={formik}
           name="note"
           label={t('note')}
-          required={formik.values.reasonCode === AdminCancelReason.OTHER}
+          required={formik.values.reasonCode === AdminCancelReason.OTHER || formik.values.force}
         >
           {(control) => (
             <Input.TextArea

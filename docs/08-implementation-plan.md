@@ -216,10 +216,7 @@ phases **L1–L3** at the end; everything before them runs on mock providers.
   engine and the forms; API e2e `order-edits` (every row of doc 11 §6, money, coupon, lines,
   races), `admin-orders`, `couriers`, and the nightly sync in `worker`;
   `e2e/tests/order-admin.spec.ts` (coverage override, then confirm, edit, hold, call, cancel).
-- **Later**: Phase 13 creates the PICK task on `order.confirmed`, ends open tasks on
-  `EDIT_RESTART`, and makes the courier column of an edit real (update, rebook or cancel the
-  booking before the edit is saved); it also resolves fulfillment issues and prints documents.
-  Phase 15 brings the re-attempt that `ORDER_EDIT_REATTEMPT_ONLY` points to. Phase 16 pays out
+- **Later**: Phase 15 brings the re-attempt that `ORDER_EDIT_REATTEMPT_ONLY` points to. Phase 16 pays out
   `refundDue`. Changing the courier without a new city, courier activation and status mappings
   (SA) come with the courier phases (L2, L3). A payment link for a balance needs Rapid Gateway
   (L1).
@@ -231,6 +228,18 @@ phases **L1–L3** at the end; everything before them runs on mock providers.
 - Documents: invoice, packing slip (en/ur PDFs).
 - **Done when**: Playwright full fulfillment flow incl. mismatch path and a booking
   failure + retry.
+- **Built**: API modules `fulfillment` (tasks, checklists, mismatch, issues and their
+  resolution), `shipments` (booking and label jobs, failed bookings, changes the courier agreed
+  to) and `documents` (invoice and packing slip, Chromium in the worker). Confirming opens the
+  PICK task; edits, holds and cancelling end or resume tasks and settle the booking first.
+  Tables `fulfillment_tasks`, `fulfillment_task_items`, `fulfillment_issues`, `shipments`,
+  `shipment_packages`. Web: `/admin/fulfillment/<stage>`, `/admin/fulfillment/tasks/<id>`,
+  `/admin/shipments`, and the Warehouse and Shipment cards of an order. Decisions: doc 11 §5–6.
+  Tests: unit tests for the stage rules, templates, scanning and forms; API e2e `fulfillment`,
+  `shipments`, `documents`, `order-edits` and `worker` (prints with real Chromium);
+  `e2e/tests/fulfillment.spec.ts`.
+- **Later**: Phase 14 hands parcels over and tracks them. The customer's own invoice download
+  (`/account/orders/:orderNumber/invoice`). Real bookings need the courier phases (L2, L3).
 
 ### Phase 14 · Handover, tracking and notifications
 - Pickup manifests (scan/select, PDF), handover → HANDED_TO_COURIER, tracking polling
