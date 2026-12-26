@@ -1,9 +1,8 @@
-import { Permission } from '@storeapp/shared';
+import { Permission, WebCacheTag } from '@storeapp/shared';
 import { revalidateTag } from 'next/cache';
 import { type NextRequest, NextResponse } from 'next/server';
 import { CSRF_COOKIE, CSRF_HEADER } from '@/lib/admin-paths';
 import { serverEnv } from '@/lib/env';
-import { SETTINGS_TAG } from '@/lib/settings/public-settings';
 
 const empty = (status: number) => new NextResponse(null, { status });
 
@@ -31,6 +30,6 @@ export async function POST(request: NextRequest) {
   const body = (await res.json()) as { data?: { permissions?: string[] } };
   if (!body.data?.permissions?.includes(Permission.SETTINGS_STORE)) return empty(403);
 
-  revalidateTag(SETTINGS_TAG, { expire: 0 });
+  revalidateTag(WebCacheTag.SETTINGS, { expire: 0 });
   return empty(204);
 }

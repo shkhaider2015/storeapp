@@ -1,6 +1,6 @@
 import { type Schema } from '@storeapp/api-client';
-import { DEFAULT_THEME, type Theme, themeSchema } from '@storeapp/shared';
-import { serverEnv } from '../env';
+import { DEFAULT_THEME, type Theme, themeSchema, WebCacheTag } from '@storeapp/shared';
+import { serverFetch } from '../api/server-fetch';
 
 /** Server components only. What every page needs from the store settings (brand and theme). */
 export interface SiteSettings {
@@ -15,28 +15,23 @@ export const FALLBACK_SETTINGS: SiteSettings = {
   contact: { email: null, phoneE164: null, whatsappE164: null },
 };
 
-/** Cache tag cleared by app/api/revalidate/settings after staff save brand or theme. */
-export const SETTINGS_TAG = 'settings';
-
 /**
- * Public store settings from the API, cached for 10 minutes. Falls back to the seeded
- * defaults so pages still render (with the default theme) if the API is unreachable.
+ * Public store settings from the API, cached until staff change them. Falls back to the
+ * seeded defaults so pages still render (with the default theme) if the API is unreachable.
  */
 export async function getSiteSettings(): Promise<SiteSettings> {
   // No API during `next build`; every page reading settings renders per request anyway.
   if (process.env.NEXT_PHASE === 'phase-production-build') return FALLBACK_SETTINGS;
   try {
-    const res = await fetch(`${serverEnv().apiInternalUrl}/api/v1/store/settings`, {
-      next: { revalidate: 600, tags: [SETTINGS_TAG] },
-      signal: AbortSignal.timeout(3000),
+    const data = await serverFetch<Schema<'PublicSettingsDto'>>('/store/settings', {
+      tags: [WebCacheTag.SETTINGS],
     });
-    if (!res.ok) throw new Error(`settings request failed with ${res.status}`);
-    const body = (await res.json()) as { data: Schema<'PublicSettingsDto'> };
-    const theme = themeSchema.safeParse(body.data.theme);
+    if (!data) throw new Error('the API has no store settings');
+    const theme = themeSchema.safeParse(data.theme);
     return {
-      brandName: body.data.brandName,
+      brandName: data.brandName,
       theme: theme.success ? theme.data : DEFAULT_THEME,
-      contact: body.data.contact,
+      contact: data.contact,
     };
   } catch (err) {
     console.warn('[settings] using fallback settings:', (err as Error).message); // eslint-disable-line no-console

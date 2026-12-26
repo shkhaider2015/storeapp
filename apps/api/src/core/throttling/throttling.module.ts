@@ -4,7 +4,9 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import type Redis from 'ioredis';
 import { AppConfig } from '../config/app-config.service';
 import { REDIS } from '../redis/redis.module';
+import type { Request } from 'express';
 import { AUTH_RATE_LIMIT } from './auth-rate-limit.decorator';
+import { isInternalRead } from './internal-request';
 import { RedisThrottlerStorage } from './redis-throttler.storage';
 
 /**
@@ -22,6 +24,11 @@ import { RedisThrottlerStorage } from './redis-throttler.storage';
             name: 'default',
             ttl: config.get('THROTTLE_TTL_SECONDS') * 1000,
             limit: config.get('THROTTLE_LIMIT'),
+            skipIf: (context) =>
+              isInternalRead(
+                context.switchToHttp().getRequest<Request>(),
+                config.get('INTERNAL_API_SECRET'),
+              ),
           },
           {
             name: 'auth',

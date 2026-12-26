@@ -155,7 +155,7 @@ export class ProductVariantsService {
     return this.records.edit(
       productId,
       { actorId: actor.id },
-      async ({ manager, product, variants }) => {
+      async ({ tx, manager, product, variants }) => {
         if (variants.length + inputs.length > ProductLimits.VARIANTS_MAX) {
           throw tooManyVariants('combinations');
         }
@@ -227,7 +227,7 @@ export class ProductVariantsService {
           created.push({ id, stock: input.stock ?? 0 });
         }
         await this.inventory.change(
-          manager,
+          tx,
           created.map(({ id, stock }) => ({ variantId: id, delta: stock })),
           {
             type: InventoryMovementType.INITIAL,

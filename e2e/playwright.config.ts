@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { INTERNAL_API_SECRET } from './tests/support';
 
 /**
  * Browser tests against the built API and web app (docs/conventions/testing.md).
@@ -42,7 +43,11 @@ export default defineConfig({
           command: 'node --env-file-if-exists=.env -r ./test/support/test-env.js dist/main.js',
           cwd: '../apps/api',
           url: `http://localhost:${API_PORT}/api/v1/health/live`,
-          env: { API_PORT: String(API_PORT), WEB_BASE_URL: `http://localhost:${WEB_PORT}` },
+          env: {
+            API_PORT: String(API_PORT),
+            WEB_BASE_URL: `http://localhost:${WEB_PORT}`,
+            TEST_INTERNAL_API_SECRET: INTERNAL_API_SECRET,
+          },
           reuseExistingServer: false,
           timeout: 60_000,
           stdout: 'ignore',
@@ -53,7 +58,11 @@ export default defineConfig({
           command: `pnpm exec next start --port ${WEB_PORT}`,
           cwd: '../apps/web',
           url: `http://localhost:${WEB_PORT}/api/health`,
-          env: { API_INTERNAL_URL: `http://localhost:${API_PORT}` },
+          env: {
+            API_INTERNAL_URL: `http://localhost:${API_PORT}`,
+            WEB_BASE_URL: `http://localhost:${WEB_PORT}`,
+            INTERNAL_API_SECRET,
+          },
           reuseExistingServer: false,
           timeout: 60_000,
           stdout: 'ignore',

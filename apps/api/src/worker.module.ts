@@ -9,6 +9,8 @@ import { EmailWorkerModule } from './modules/email/email.module';
 import { HealthModule } from './modules/health/health.module';
 import { MaintenanceModule } from './modules/maintenance/maintenance.module';
 import { MediaWorkerModule } from './modules/media/media.module';
+import { CatalogCacheModule } from './modules/storefront/catalog-cache.module';
+import { WebCacheWorkerModule } from './modules/web-cache/web-cache.module';
 
 /** Queue dashboard, development only (it has no authentication). */
 function bullBoard(): DynamicModule[] {
@@ -31,6 +33,8 @@ function bullBoard(): DynamicModule[] {
     MaintenanceModule,
     EmailWorkerModule,
     MediaWorkerModule,
+    CatalogCacheModule,
+    WebCacheWorkerModule,
     ...bullBoard(),
   ],
 })

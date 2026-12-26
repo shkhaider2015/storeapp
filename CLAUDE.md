@@ -121,7 +121,8 @@ Read the matching file before working in that area:
 
 Node 24.15+ and pnpm (via `corepack enable pnpm`). Run from the repo root:
 
-- `cp .env.example .env` and `cp apps/api/.env.example apps/api/.env`, then
+- `cp .env.example .env`, `cp apps/api/.env.example apps/api/.env` and
+  `cp apps/web/.env.example apps/web/.env.local` (same `INTERNAL_API_SECRET` in both), then
   `pnpm services:up` / `pnpm services:down`: Postgres, Redis, SeaweedFS (S3), Mailpit.
   Change ports in both `.env` files if they clash with local services.
 - `pnpm install`, `pnpm db:migrate`, `pnpm db:seed`, then `pnpm dev`: web http://localhost:3000, API

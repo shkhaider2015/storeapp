@@ -22,15 +22,26 @@ in [i18n-and-theming.md](i18n-and-theming.md).
 
 | Page type | Mode |
 |---|---|
-| Product, category, content pages | ISR with tags (`product:{id}`, `category:{id}`), revalidated on demand by the API |
+| Home, product, category, content pages | Rendered per request from cached API data (`WebCacheTag`), refreshed on demand by the API ([01 §7](../01-architecture.md#7-caching-and-rendering)) |
+| Search and filtered listings | Same, but not cached on the web |
 | Public tracking `/[locale]/track/[token]` | Dynamic SSR, `no-store`, `noindex` |
 | Cart, checkout, account | SSR shell + client components |
 | Admin | Dynamic, client-heavy |
 
 - Prefer server components; add `"use client"` only where interaction or browser APIs are
   needed, as low in the tree as possible.
-- Server components fetch through the typed fetch wrapper in `lib/`, forwarding cookies
-  to the internal API URL.
+- Server components read public data with `serverFetch()` (`lib/api/server-fetch.ts`): pass
+  `tags` to cache an answer. It returns null for 404, which pages turn into `notFound()`.
+  Catalog reads live in `features/storefront/server.ts`.
+- Don't add `loading.tsx` to public pages: streaming would answer 200 before `notFound()`.
+- `@ant-design/icons` needs a client component.
+
+## Listings
+
+The URL is the state of a listing (`features/storefront/listing-params.ts`):
+`?f_<attribute>=navy,red&f_volume=50-100&price=1000-5000&stock=1&sort=price_asc&page=2`, prices
+in rupees. Anything invalid there is ignored, never an error. Filters are drawn from the
+`facets` the API returns; no component knows an attribute by name.
 
 ## Data and state
 
@@ -112,7 +123,10 @@ in [i18n-and-theming.md](i18n-and-theming.md).
 
 ## SEO and analytics
 
-- Product pages: localized metadata, Open Graph, JSON-LD `Product`, hreflang alternates.
+- Public pages build their metadata with `pageMetadata()` (`lib/seo/alternates.ts`): canonical,
+  hreflang and Open Graph. Product pages add JSON-LD `Product` and breadcrumbs
+  (`lib/seo/json-ld.tsx`; always render it with `JsonLd`, which escapes `<`). Search results and
+  filtered listings are `noindex`. New kinds of public pages go into `app/sitemap.ts`.
 - Analytics events go through `lib/analytics` (GA4 + Meta), only when IDs are set in
   settings, never on admin routes. `purchase` fires once per order.
 

@@ -1,0 +1,30 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+.price {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: $space-1 $space-2;
+  align-items: baseline;
+}
+
+.current {
+  font-weight: 700;
+}
+
+.old {
+  font-size: 0.875em;
+  color: $color-text-muted;
+}
+
+.md {
+  font-size: 1rem;
+}
+
+.lg {
+  font-size: 1.5rem;
+}
+
+.hidden {
+  @include visually-hidden;
+}

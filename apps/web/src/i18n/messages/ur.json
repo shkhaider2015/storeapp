@@ -112,18 +112,21 @@
     "sku": "انگریزی حروف اور ہندسے، درمیان میں - _ . یا /، مثلاً KURTA-NAVY-M",
     "barcode": "4 سے 48 انگریزی حروف، ہندسے یا ہائفن",
     "notInStock": "اسٹاک میں صرف {stock} ہیں",
-    "notZero": "0 کے علاوہ کوئی عدد درج کریں"
+    "notZero": "0 کے علاوہ کوئی عدد درج کریں",
+    "number": "نمبر درج کریں، مثلاً 50 یا 2.5",
+    "rangeOrder": "پہلی قدر دوسری سے زیادہ نہیں ہو سکتی"
   },
   "store": {
     "layout": {
       "skipToContent": "مواد پر جائیں",
-      "footer": "© {year} {brand}"
+      "footer": "© {year} {brand}",
+      "categories": "زمرے"
     },
     "home": {
       "hero": {
-        "badge": "جلد آ رہا ہے",
         "title": "{brand} میں خوش آمدید",
-        "description": "ہم اپنی دکان سجا رہے ہیں۔ ہمارا آن لائن اسٹور جلد کھلے گا، انگریزی اور اردو دونوں میں۔"
+        "description": "ہماری مصنوعات دیکھیں اور آن لائن خریدیں، انگریزی یا اردو میں۔",
+        "browse": "تمام مصنوعات دیکھیں"
       },
       "contact": {
         "whatsapp": "واٹس ایپ پر پیغام بھیجیں",
@@ -143,7 +146,82 @@
           "title": "ہر آرڈر پر نظر رکھیں",
           "description": "اپنا پارسل ہمارے گودام سے اپنے دروازے تک ٹریک کریں۔"
         }
-      }
+      },
+      "categories": "زمرے کے لحاظ سے خریداری",
+      "featured": "نمایاں مصنوعات",
+      "new": "نئی آمد"
+    },
+    "breadcrumbs": {
+      "label": "آپ یہاں ہیں",
+      "home": "ہوم"
+    },
+    "price": {
+      "from": "<price></price> سے شروع",
+      "was": "پرانی قیمت:"
+    },
+    "product": {
+      "inStock": "دستیاب ہے",
+      "soldOut": "ختم ہو گیا",
+      "pictures": "تصاویر",
+      "picture": "تصویر {number} از {total}",
+      "valueState": {
+        "soldOut": "(ختم ہو گیا)",
+        "otherCombination": "(آپ کا دوسرا انتخاب بدل جائے گا)"
+      },
+      "sku": "پروڈکٹ کوڈ: <sku></sku>",
+      "returnable": "یہ پروڈکٹ واپس کی جا سکتی ہے۔",
+      "notReturnable": "یہ پروڈکٹ واپس نہیں کی جا سکتی۔",
+      "description": "تفصیل",
+      "specifications": "خصوصیات",
+      "listSeparator": "، "
+    },
+    "listing": {
+      "products": "مصنوعات",
+      "subcategories": "ذیلی زمرے",
+      "total": "{count, plural, =0 {کوئی پروڈکٹ نہیں} one {# پروڈکٹ} other {# مصنوعات}}",
+      "filters": "فلٹر",
+      "sortBy": "ترتیب",
+      "sort": {
+        "relevance": "بہترین مطابقت",
+        "newest": "نئی پہلے",
+        "price_asc": "قیمت: کم سے زیادہ",
+        "price_desc": "قیمت: زیادہ سے کم"
+      },
+      "active": "لگے ہوئے فلٹر",
+      "remove": "فلٹر ہٹائیں: {filter}",
+      "clear": "سب ہٹائیں",
+      "inStock": "دستیاب",
+      "range": "{min} تا {max}",
+      "atLeast": "{min} یا زیادہ",
+      "atMost": "{max} تک",
+      "empty": "کوئی پروڈکٹ نہیں ملی۔ کم فلٹر لگائیں یا کوئی اور لفظ آزمائیں۔"
+    },
+    "filters": {
+      "inStock": "صرف دستیاب",
+      "price": "قیمت",
+      "rupees": "روپے",
+      "min": "سے",
+      "max": "تک",
+      "minOf": "{name}: کم از کم",
+      "maxOf": "{name}: زیادہ سے زیادہ",
+      "apply": "لاگو کریں",
+      "applyOf": "لاگو کریں: {name}",
+      "count": "{count, plural, one {(# پروڈکٹ)} other {(# مصنوعات)}}"
+    },
+    "pagination": {
+      "label": "صفحات",
+      "previous": "پچھلا صفحہ",
+      "next": "اگلا صفحہ",
+      "page": "صفحہ {page}"
+    },
+    "search": {
+      "label": "مصنوعات تلاش کریں",
+      "placeholder": "مصنوعات تلاش کریں",
+      "submit": "تلاش کریں",
+      "suggestions": "تجاویز",
+      "category": "زمرہ",
+      "results": "”{q}“ کے نتائج",
+      "all": "تمام مصنوعات"
     }
   },
   "admin": {

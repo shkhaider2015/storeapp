@@ -14,6 +14,8 @@ export function configureApp(app: NestExpressApplication): void {
   app.useLogger(app.get(Logger));
   app.setGlobalPrefix(API_PREFIX, { exclude: [SWAGGER_PATH, `${SWAGGER_PATH}-json`] });
   app.set('trust proxy', config.get('TRUST_PROXY_HOPS'));
+  // Reads `filters[color]=navy` as an object; Express's default parser does not.
+  app.set('query parser', 'extended');
   app.disable('x-powered-by');
   app.use(
     helmet({

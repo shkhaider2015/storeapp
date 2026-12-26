@@ -14,6 +14,7 @@ import {
   type StoredObject,
 } from '../../storage/storage-service.interface';
 import { Image, type StoredRendition, type StoredRenditions } from '../entities/image.entity';
+import { ImageChangedEvent } from '../events/image.events';
 import { type RenderedFile, renderImage } from './image-file';
 import { unreferencedSql } from './image-references';
 import { ImageJob, type ImageJobData } from './image-jobs';
@@ -79,6 +80,7 @@ export class ImageProcessingService {
         Object.assign(current, { renditions, blurDataUrl: rendered.blurDataUrl }),
       );
       await this.transition(tx, current, 'COMPLETE');
+      tx.publishAfterCommit(new ImageChangedEvent(id));
       return true;
     });
     // Deleted while it was being processed: its purge may already have run.

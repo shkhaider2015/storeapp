@@ -14,6 +14,8 @@ function applyTestEnv(env = process.env) {
   env.JWT_ACCESS_SECRET = env.JWT_ACCESS_SECRET || 'e2e-only-access-token-secret-0123456789';
   env.EMAIL_PROVIDER = 'mock';
   env.STORAGE_PROVIDER = 'mock';
+  // Off unless asked for (the browser tests do), so no test run calls a web app by accident.
+  env.INTERNAL_API_SECRET = env.TEST_INTERNAL_API_SECRET || '';
   // Suites sign in many times from one address, so .env's limit (10) would fail them;
   // the auth limit has its own test with a low limit (createTestApp override).
   env.AUTH_THROTTLE_LIMIT = env.TEST_AUTH_THROTTLE_LIMIT || '1000';

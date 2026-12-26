@@ -1,0 +1,87 @@
+@use 'tokens' as *;
+@use 'breakpoints' as *;
+@use 'mixins' as *;
+@use 'clay' as *;
+
+.layout {
+  display: grid;
+  gap: $space-5;
+
+  @include from(lg) {
+    grid-template-columns: 16rem minmax(0, 1fr);
+  }
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-3;
+  align-items: center;
+
+  @include from(lg) {
+    grid-column: 1 / -1;
+  }
+}
+
+.total {
+  flex: 1;
+  margin: 0;
+  color: $color-text-muted;
+}
+
+.toggle {
+  @include from(lg) {
+    display: none;
+  }
+}
+
+.sort {
+  display: flex;
+  gap: $space-2;
+  align-items: center;
+}
+
+.select {
+  @include clay-input;
+
+  padding-inline: $space-3;
+  font-size: 1rem;
+}
+
+.filters {
+  @include clay-surface(1);
+
+  display: none;
+  align-self: start;
+  padding: $space-5;
+
+  @include from(lg) {
+    display: block;
+  }
+}
+
+.open {
+  display: block;
+}
+
+.results {
+  min-inline-size: 0;
+}
+
+.pending {
+  opacity: 0.5;
+  transition: opacity 120ms ease;
+
+  @include reduced-motion {
+    transition: none;
+  }
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2;
+  padding: 0;
+  margin-block: 0 $space-4;
+  list-style: none;
+}

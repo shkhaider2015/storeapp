@@ -8154,6 +8154,497 @@
           ]
         }
       }
+    },
+    "/api/v1/store/categories": {
+      "get": {
+        "operationId": "StoreCatalogController_listCategories",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/StoreCategoryDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Visible categories, each parent before its children",
+        "tags": [
+          "store"
+        ]
+      }
+    },
+    "/api/v1/store/categories/{slug}": {
+      "get": {
+        "operationId": "StoreCatalogController_getCategory",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/StoreCategoryDetailDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "One category with its ancestors and subcategories",
+        "tags": [
+          "store"
+        ]
+      }
+    },
+    "/api/v1/store/products": {
+      "get": {
+        "description": "All filters must hold for one and the same variant. Unknown attributes and values are ignored.",
+        "operationId": "StoreCatalogController_listProducts",
+        "parameters": [
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "description": "Slug of a category; its subcategories count too",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Search text, in English or Urdu",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "priceMin",
+            "required": false,
+            "in": "query",
+            "description": "Lowest variant price, in paisa",
+            "schema": {
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "priceMax",
+            "required": false,
+            "in": "query",
+            "description": "Highest variant price, in paisa",
+            "schema": {
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "inStock",
+            "required": false,
+            "in": "query",
+            "description": "true: only what can be bought now",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "featured",
+            "required": false,
+            "in": "query",
+            "description": "true: only featured products",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "Default: relevance with a search text, else newest",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "relevance",
+                "newest",
+                "price_asc",
+                "price_desc"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 500,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 48,
+              "default": 24,
+              "type": "number"
+            }
+          },
+          {
+            "name": "filters",
+            "required": false,
+            "in": "query",
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "description": "By attribute code: value codes separated by commas (filters[color]=navy,red), or a range for RANGE attributes (filters[volume]=50-100, 50- or -100)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/StoreProductListDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Products of a category, a search or the whole store, with filters and counts",
+        "tags": [
+          "store"
+        ]
+      }
+    },
+    "/api/v1/store/products/{slug}": {
+      "get": {
+        "operationId": "StoreCatalogController_getProduct",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/StoreProductDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "A product with its variants, pictures and specifications",
+        "tags": [
+          "store"
+        ]
+      }
+    },
+    "/api/v1/store/search/suggest": {
+      "get": {
+        "operationId": "StoreCatalogController_suggest",
+        "parameters": [
+          {
+            "name": "q",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SuggestionsDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Categories and products while typing, in English or Urdu",
+        "tags": [
+          "store"
+        ]
+      }
+    },
+    "/api/v1/store/sitemap": {
+      "get": {
+        "operationId": "StoreCatalogController_sitemap",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SitemapDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Slugs of every public category and product",
+        "tags": [
+          "store"
+        ]
+      }
     }
   },
   "info": {
@@ -12350,6 +12841,792 @@
           "delta",
           "type",
           "reason"
+        ]
+      },
+      "StoreImageDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "altEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "altUr": {
+            "type": "string",
+            "nullable": true
+          },
+          "blurDataUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "Tiny placeholder; null until READY"
+          },
+          "renditions": {
+            "description": "Narrowest first; empty until READY. Small originals have fewer",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImageRenditionDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "altEn",
+          "altUr",
+          "blurDataUrl",
+          "renditions"
+        ]
+      },
+      "StoreCategoryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slug": {
+            "type": "string",
+            "example": "mens-shirts"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "nameUr": {
+            "type": "string",
+            "nullable": true
+          },
+          "parentId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Null = top level"
+          },
+          "image": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StoreImageDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "nameEn",
+          "nameUr",
+          "parentId",
+          "image"
+        ]
+      },
+      "StoreCategoryLinkDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slug": {
+            "type": "string",
+            "example": "mens-shirts"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "nameUr": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "nameEn",
+          "nameUr"
+        ]
+      },
+      "StoreCategoryDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slug": {
+            "type": "string",
+            "example": "mens-shirts"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "nameUr": {
+            "type": "string",
+            "nullable": true
+          },
+          "parentId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Null = top level"
+          },
+          "image": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StoreImageDto"
+              }
+            ]
+          },
+          "descriptionEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "descriptionUr": {
+            "type": "string",
+            "nullable": true
+          },
+          "seoTitleEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "seoTitleUr": {
+            "type": "string",
+            "nullable": true
+          },
+          "seoDescriptionEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "seoDescriptionUr": {
+            "type": "string",
+            "nullable": true
+          },
+          "ancestors": {
+            "description": "From the top level down to the parent; empty for a top-level category",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StoreCategoryLinkDto"
+            }
+          },
+          "children": {
+            "description": "Direct subcategories, in display order",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StoreCategoryDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "nameEn",
+          "nameUr",
+          "parentId",
+          "image",
+          "descriptionEn",
+          "descriptionUr",
+          "seoTitleEn",
+          "seoTitleUr",
+          "seoDescriptionEn",
+          "seoDescriptionUr",
+          "ancestors",
+          "children"
+        ]
+      },
+      "StoreProductCardDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "nameUr": {
+            "type": "string",
+            "nullable": true
+          },
+          "image": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StoreImageDto"
+              }
+            ]
+          },
+          "minPrice": {
+            "type": "number",
+            "description": "Lowest price, in paisa"
+          },
+          "maxPrice": {
+            "type": "number",
+            "description": "Highest price, in paisa; the same as minPrice for one price"
+          },
+          "compareAtPrice": {
+            "type": "number",
+            "nullable": true,
+            "description": "Old price of the cheapest variant, in paisa"
+          },
+          "inStock": {
+            "type": "boolean",
+            "description": "False: sold out"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "nameEn",
+          "nameUr",
+          "image",
+          "minPrice",
+          "maxPrice",
+          "compareAtPrice",
+          "inStock"
+        ]
+      },
+      "FacetValueDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Use it in filters[<attribute code>]",
+            "example": "navy"
+          },
+          "labelEn": {
+            "type": "string"
+          },
+          "labelUr": {
+            "type": "string",
+            "nullable": true
+          },
+          "colorHex": {
+            "type": "string",
+            "nullable": true,
+            "example": "#1F2A44"
+          },
+          "count": {
+            "type": "number",
+            "description": "Products left when this value is chosen for the attribute"
+          },
+          "selected": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "labelEn",
+          "labelUr",
+          "colorHex",
+          "count",
+          "selected"
+        ]
+      },
+      "NumberRangeDto": {
+        "type": "object",
+        "properties": {
+          "min": {
+            "type": "number"
+          },
+          "max": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "min",
+          "max"
+        ]
+      },
+      "FacetDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "color"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "nameUr": {
+            "type": "string",
+            "nullable": true
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "SELECT",
+              "COLOR_SWATCH",
+              "TEXT",
+              "NUMBER"
+            ]
+          },
+          "unit": {
+            "type": "string",
+            "nullable": true,
+            "example": "ml"
+          },
+          "display": {
+            "type": "string",
+            "enum": [
+              "CHECKBOX",
+              "SWATCH",
+              "RANGE"
+            ]
+          },
+          "values": {
+            "description": "Empty for RANGE",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FacetValueDto"
+            }
+          },
+          "range": {
+            "nullable": true,
+            "description": "RANGE only: the numbers there are. Filter with filters[<code>]=50-100",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NumberRangeDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "nameEn",
+          "nameUr",
+          "type",
+          "unit",
+          "display",
+          "values",
+          "range"
+        ]
+      },
+      "FacetsDto": {
+        "type": "object",
+        "properties": {
+          "attributes": {
+            "description": "In display order. Counts apply every other filter but not the one on the attribute itself",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FacetDto"
+            }
+          },
+          "price": {
+            "nullable": true,
+            "description": "In paisa",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NumberRangeDto"
+              }
+            ]
+          },
+          "inStock": {
+            "type": "number",
+            "description": "Products that can be bought now"
+          }
+        },
+        "required": [
+          "attributes",
+          "price",
+          "inStock"
+        ]
+      },
+      "StoreProductListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StoreProductCardDto"
+            }
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          },
+          "facets": {
+            "$ref": "#/components/schemas/FacetsDto"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "total",
+          "facets"
+        ]
+      },
+      "StoreAxisValueDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "labelEn": {
+            "type": "string"
+          },
+          "labelUr": {
+            "type": "string",
+            "nullable": true
+          },
+          "colorHex": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "labelEn",
+          "labelUr",
+          "colorHex"
+        ]
+      },
+      "StoreAxisDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "size"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "nameUr": {
+            "type": "string",
+            "nullable": true
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "SELECT",
+              "COLOR_SWATCH",
+              "TEXT",
+              "NUMBER"
+            ]
+          },
+          "unit": {
+            "type": "string",
+            "nullable": true
+          },
+          "values": {
+            "description": "Only values some variant has",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StoreAxisValueDto"
+            }
+          }
+        },
+        "required": [
+          "code",
+          "nameEn",
+          "nameUr",
+          "type",
+          "unit",
+          "values"
+        ]
+      },
+      "StoreVariantDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "price": {
+            "type": "number",
+            "description": "In paisa"
+          },
+          "compareAtPrice": {
+            "type": "number",
+            "nullable": true,
+            "description": "Old price, in paisa"
+          },
+          "inStock": {
+            "type": "boolean"
+          },
+          "valueIds": {
+            "description": "One value id per axis, in order",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "imageIds": {
+            "description": "Ids from the gallery; may be empty",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "sku",
+          "price",
+          "compareAtPrice",
+          "inStock",
+          "valueIds",
+          "imageIds"
+        ]
+      },
+      "StoreSpecificationTextDto": {
+        "type": "object",
+        "properties": {
+          "en": {
+            "type": "string"
+          },
+          "ur": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "en",
+          "ur"
+        ]
+      },
+      "StoreSpecificationDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "fabric"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "nameUr": {
+            "type": "string",
+            "nullable": true
+          },
+          "unit": {
+            "type": "string",
+            "nullable": true
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StoreSpecificationTextDto"
+            }
+          }
+        },
+        "required": [
+          "code",
+          "nameEn",
+          "nameUr",
+          "unit",
+          "values"
+        ]
+      },
+      "StoreProductDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "nameUr": {
+            "type": "string",
+            "nullable": true
+          },
+          "shortDescriptionEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "shortDescriptionUr": {
+            "type": "string",
+            "nullable": true
+          },
+          "descriptionEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "descriptionUr": {
+            "type": "string",
+            "nullable": true
+          },
+          "seoTitleEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "seoTitleUr": {
+            "type": "string",
+            "nullable": true
+          },
+          "seoDescriptionEn": {
+            "type": "string",
+            "nullable": true
+          },
+          "seoDescriptionUr": {
+            "type": "string",
+            "nullable": true
+          },
+          "breadcrumbs": {
+            "description": "From the top level down to the primary category",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StoreCategoryLinkDto"
+            }
+          },
+          "images": {
+            "description": "The first one is the main image",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StoreImageDto"
+            }
+          },
+          "minPrice": {
+            "type": "number",
+            "description": "Lowest price, in paisa"
+          },
+          "maxPrice": {
+            "type": "number",
+            "description": "Highest price, in paisa"
+          },
+          "inStock": {
+            "type": "boolean",
+            "description": "False: every variant is sold out"
+          },
+          "isReturnable": {
+            "type": "boolean"
+          },
+          "axes": {
+            "description": "Empty for a product without choices",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StoreAxisDto"
+            }
+          },
+          "variants": {
+            "description": "Active ones; at least one",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StoreVariantDto"
+            }
+          },
+          "specifications": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StoreSpecificationDto"
+            }
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "nameEn",
+          "nameUr",
+          "shortDescriptionEn",
+          "shortDescriptionUr",
+          "descriptionEn",
+          "descriptionUr",
+          "seoTitleEn",
+          "seoTitleUr",
+          "seoDescriptionEn",
+          "seoDescriptionUr",
+          "breadcrumbs",
+          "images",
+          "minPrice",
+          "maxPrice",
+          "inStock",
+          "isReturnable",
+          "axes",
+          "variants",
+          "specifications",
+          "updatedAt"
+        ]
+      },
+      "SuggestionsDto": {
+        "type": "object",
+        "properties": {
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StoreCategoryLinkDto"
+            }
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StoreProductCardDto"
+            }
+          }
+        },
+        "required": [
+          "categories",
+          "products"
+        ]
+      },
+      "SitemapEntryDto": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "slug",
+          "updatedAt"
+        ]
+      },
+      "SitemapDto": {
+        "type": "object",
+        "properties": {
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SitemapEntryDto"
+            }
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SitemapEntryDto"
+            }
+          }
+        },
+        "required": [
+          "categories",
+          "products"
         ]
       }
     }

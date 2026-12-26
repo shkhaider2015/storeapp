@@ -9,6 +9,7 @@ import {
   OPERATIONAL_SETTING_FIELDS,
   themeContrastWarnings,
   themeSchema,
+  WebCacheTag,
 } from '@storeapp/shared';
 import type Redis from 'ioredis';
 import { ClsService } from 'nestjs-cls';
@@ -18,6 +19,7 @@ import { DomainError } from '../../core/http/domain-error';
 import { REDIS } from '../../core/redis/redis.module';
 import { TransactionService } from '../../core/state-machine/transaction.service';
 import { ImagesService } from '../media/services/images.service';
+import { WebCacheService } from '../web-cache/web-cache.service';
 import { STORE_SETTINGS_ID, StoreSettings } from './store-settings.entity';
 
 export const SETTINGS_CACHE_KEY = 'settings:v1';
@@ -92,6 +94,7 @@ export class SettingsService {
     private readonly tx: TransactionService,
     private readonly cls: ClsService<RequestContextStore>,
     private readonly images: ImagesService,
+    private readonly webCache: WebCacheService,
   ) {}
 
   async get(): Promise<StoreSettings> {
@@ -192,6 +195,7 @@ export class SettingsService {
       return saved;
     });
     await this.cache(settings);
+    await this.webCache.expire([WebCacheTag.SETTINGS]);
     return { settings, themeWarnings: themeContrastWarnings(settings.theme) };
   }
 

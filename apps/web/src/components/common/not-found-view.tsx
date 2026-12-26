@@ -6,18 +6,21 @@ export function NotFoundView({
   title,
   description,
   home,
+  as: Tag = 'main',
 }: {
   title: string;
   description: string;
   home: string;
+  /** `div` inside a layout that already has a <main>. */
+  as?: 'main' | 'div';
 }) {
   return (
-    <main className={styles.page}>
+    <Tag className={styles.page}>
       <h1 className={styles.title}>{title}</h1>
       <p className={styles.description}>{description}</p>
       <Link href="/" className={styles.link}>
         {home}
       </Link>
-    </main>
+    </Tag>
   );
 }

@@ -15,7 +15,7 @@ import { TransactionService, type Tx } from '../../../core/state-machine/transac
 import { STORAGE_SERVICE, type StorageService } from '../../storage/storage-service.interface';
 import { type ImageDto } from '../dto/image.dto';
 import { Image } from '../entities/image.entity';
-import { ImageDeletedEvent, ImageUploadedEvent } from '../events/image.events';
+import { ImageChangedEvent, ImageDeletedEvent, ImageUploadedEvent } from '../events/image.events';
 import { inspectImage, RENDITION_ORDER } from './image-file';
 import { isReferenced } from './image-references';
 
@@ -100,7 +100,8 @@ export class ImagesService {
     alt: { altEn?: string | null; altUr?: string | null },
     actor: AuthenticatedStaff,
   ): Promise<ImageDto> {
-    return this.tx.run(async ({ manager }) => {
+    return this.tx.run(async (tx) => {
+      const { manager } = tx;
       const image = await manager.findOne(Image, {
         where: { id },
         lock: { mode: 'pessimistic_write' },
@@ -118,7 +119,9 @@ export class ImagesService {
       }
       if (alt.altEn !== undefined) image.altEn = alt.altEn;
       if (alt.altUr !== undefined) image.altUr = alt.altUr;
-      return this.toDto(await manager.save(image));
+      const saved = await manager.save(image);
+      tx.publishAfterCommit(new ImageChangedEvent(id));
+      return this.toDto(saved);
     });
   }
 

@@ -1,4 +1,5 @@
 import { type AnchorHTMLAttributes, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { Link } from '@/i18n/navigation';
 import styles from './clay-button.module.scss';
 
 export interface ClayButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -45,7 +46,10 @@ export interface ClayButtonLinkProps extends AnchorHTMLAttributes<HTMLAnchorElem
   children?: ReactNode;
 }
 
-/** A link that looks like a ClayButton (navigation, mailto:, external chat links). */
+/**
+ * A link that looks like a ClayButton. Paths (`/search`) keep the locale; anything else
+ * (mailto:, external chat links) is used as it is.
+ */
 export function ClayButtonLink({
   variant = 'primary',
   block = false,
@@ -54,14 +58,18 @@ export function ClayButtonLink({
   children,
   ...rest
 }: ClayButtonLinkProps) {
+  const Tag = rest.href.startsWith('/') ? Link : 'a';
   return (
-    <a className={classesFor(variant, block, `${styles.link} ${className ?? ''}`.trim())} {...rest}>
+    <Tag
+      className={classesFor(variant, block, `${styles.link} ${className ?? ''}`.trim())}
+      {...rest}
+    >
       {icon ? (
         <span className={styles.icon} aria-hidden>
           {icon}
         </span>
       ) : null}
       {children}
-    </a>
+    </Tag>
   );
 }

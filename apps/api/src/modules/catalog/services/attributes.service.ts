@@ -13,9 +13,11 @@ import {
 import { DataSource, type EntityManager } from 'typeorm';
 import { DomainError } from '../../../core/http/domain-error';
 import { TransactionService } from '../../../core/state-machine/transaction.service';
+import { SearchService } from '../../search/search.service';
 import { AttributeValue } from '../entities/attribute-value.entity';
 import { Attribute } from '../entities/attribute.entity';
 import { CategoryAttribute } from '../entities/category-attribute.entity';
+import { CatalogStructureChangedEvent } from '../events/catalog.events';
 import {
   assertUrduComplete,
   assignDefined,
@@ -68,6 +70,7 @@ export class AttributesService {
   constructor(
     @InjectDataSource() private readonly dataSource: DataSource,
     private readonly tx: TransactionService,
+    private readonly search: SearchService,
   ) {}
 
   async list(): Promise<AttributeView[]> {
@@ -101,7 +104,8 @@ export class AttributesService {
   }
 
   update(id: string, { version, ...changes }: UpdateAttributeInput): Promise<AttributeView> {
-    return this.tx.run(async ({ manager }) => {
+    return this.tx.run(async (tx) => {
+      const { manager } = tx;
       // With the assignments, so nobody makes it filterable while its filter goes away.
       await lockCatalogStructure(manager);
       const attribute = await this.lock(manager, id);
@@ -115,6 +119,7 @@ export class AttributesService {
         throw inUse('Some categories offer this attribute as a filter');
       }
       await manager.save(attribute);
+      tx.publishAfterCommit(new CatalogStructureChangedEvent());
       return this.view(manager, id);
     });
   }
@@ -178,7 +183,10 @@ export class AttributesService {
     valueId: string,
     { version, ...changes }: UpdateValueInput,
   ): Promise<AttributeValue> {
-    return this.tx.run(async ({ manager }) => {
+    return this.tx.run(async (tx) => {
+      const { manager } = tx;
+      // A new label changes the products' search text: keep product edits out meanwhile.
+      await lockCatalogStructure(manager);
       const attribute = await this.lock(manager, attributeId);
       const value = await this.findValue(manager, attributeId, valueId, version);
       if (attribute.type === AttributeType.NUMBER) {
@@ -197,17 +205,24 @@ export class AttributesService {
           'Only colour attributes have a colour',
         );
       }
+      const oldLabels = [value.labelEn, value.labelUr];
       assignDefined<AttributeValue>(value, {
         ...changes,
         colorHex: changes.colorHex?.toUpperCase(),
       });
       if (value.isActive) assertUrduComplete(value, ATTRIBUTE_VALUE_BILINGUAL_FIELDS);
-      return manager.save(value);
+      const saved = await manager.save(value);
+      if (saved.labelEn !== oldLabels[0] || saved.labelUr !== oldLabels[1]) {
+        await this.search.indexValueProducts(manager, valueId);
+      }
+      tx.publishAfterCommit(new CatalogStructureChangedEvent());
+      return saved;
     });
   }
 
   reorderValues(attributeId: string, ids: string[]): Promise<AttributeValue[]> {
-    return this.tx.run(async ({ manager }) => {
+    return this.tx.run(async (tx) => {
+      const { manager } = tx;
       await this.lock(manager, attributeId);
       const current = await this.values(manager, attributeId);
       const currentIds = current.map((v) => v.id);
@@ -219,6 +234,7 @@ export class AttributesService {
         value.sortOrder = index;
         await manager.save(value);
       }
+      tx.publishAfterCommit(new CatalogStructureChangedEvent());
       return this.values(manager, attributeId);
     });
   }

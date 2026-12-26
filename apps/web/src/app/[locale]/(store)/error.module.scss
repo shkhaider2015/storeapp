@@ -1,0 +1,16 @@
+@use 'tokens' as *;
+@use 'typography' as *;
+
+.page {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  min-block-size: 50vh;
+  text-align: center;
+}
+
+.title {
+  @include heading(2rem);
+
+  margin: 0;
+}

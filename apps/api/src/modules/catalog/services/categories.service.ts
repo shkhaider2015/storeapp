@@ -18,8 +18,10 @@ import { StateMachineService } from '../../../core/state-machine/state-machine.s
 import { TransactionService } from '../../../core/state-machine/transaction.service';
 import { type ImageDto } from '../../media/dto/image.dto';
 import { ImagesService } from '../../media/services/images.service';
+import { SearchService } from '../../search/search.service';
 import { CategoryAttribute } from '../entities/category-attribute.entity';
 import { Category } from '../entities/category.entity';
+import { CatalogStructureChangedEvent } from '../events/catalog.events';
 import {
   assertUrduComplete,
   assignDefined,
@@ -86,6 +88,7 @@ export class CategoriesService {
     private readonly stateMachine: StateMachineService,
     private readonly categoryAttributes: CategoryAttributesService,
     private readonly images: ImagesService,
+    private readonly search: SearchService,
   ) {}
 
   /** The whole tree, parents before their children. */
@@ -128,6 +131,8 @@ export class CategoriesService {
   update(id: string, { version, ...changes }: UpdateCategoryInput): Promise<CategoryView> {
     return this.tx.run(async (tx) => {
       const { manager } = tx;
+      // A new name changes the products' search text: keep product edits out meanwhile.
+      await lockCatalogStructure(manager);
       const category = await this.lock(manager, id, version);
       if (changes.isReturnable === null && category.parentId === null) {
         throw DomainError.invalidField(
@@ -140,6 +145,7 @@ export class CategoriesService {
         await this.assertSlugFree(manager, changes.slug, id);
       }
       const oldImageId = category.imageId;
+      const oldNames = [category.nameEn, category.nameUr];
       if (changes.imageId && changes.imageId !== oldImageId) {
         await this.attachImage(manager, changes.imageId);
       }
@@ -149,13 +155,18 @@ export class CategoriesService {
       }
       await manager.save(category);
       if (oldImageId && oldImageId !== category.imageId) await this.images.release(tx, oldImageId);
+      if (category.nameEn !== oldNames[0] || category.nameUr !== oldNames[1]) {
+        await this.search.indexCategoryProducts(manager, id);
+      }
+      tx.publishAfterCommit(new CatalogStructureChangedEvent());
       return this.view(manager, id);
     });
   }
 
   /** Moves a category, with everything below it, to the end of another parent's children. */
   move(id: string, parentId: string | null, version: number): Promise<CategoryView> {
-    return this.tx.run(async ({ manager }) => {
+    return this.tx.run(async (tx) => {
+      const { manager } = tx;
       await lockCatalogStructure(manager);
       const category = await this.lock(manager, id, version);
       if (category.parentId === parentId) return this.view(manager, id);
@@ -196,13 +207,16 @@ export class CategoriesService {
       );
       await this.categoryAttributes.assertRolesConsistent(manager, category.path);
       await this.categoryAttributes.assertProductsKeepAttributes(manager, category.path);
+      await this.search.indexCategoryProducts(manager, id);
+      tx.publishAfterCommit(new CatalogStructureChangedEvent());
       return this.view(manager, id);
     });
   }
 
   /** Sets the order of all children of one parent (null = the top level). */
   reorder(parentId: string | null, ids: string[]): Promise<CategoryView[]> {
-    return this.tx.run(async ({ manager }) => {
+    return this.tx.run(async (tx) => {
+      const { manager } = tx;
       await lockCatalogStructure(manager);
       if (parentId) await this.findParent(manager, parentId);
       const siblings = await manager.find(Category, {
@@ -219,6 +233,7 @@ export class CategoriesService {
         category.sortOrder = index;
         await manager.save(category);
       }
+      tx.publishAfterCommit(new CatalogStructureChangedEvent());
       return this.toViews(manager, await this.nodes(manager));
     });
   }
@@ -258,6 +273,7 @@ export class CategoriesService {
         await this.images.release(tx, imageId);
       }
       await manager.softRemove(category);
+      tx.publishAfterCommit(new CatalogStructureChangedEvent());
     });
   }
 
@@ -278,6 +294,7 @@ export class CategoriesService {
         event,
         actor: { type: ActorType.STAFF, id: actorId },
       });
+      tx.publishAfterCommit(new CatalogStructureChangedEvent());
       return this.view(tx.manager, id);
     });
   }

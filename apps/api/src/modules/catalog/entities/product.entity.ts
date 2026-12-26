@@ -27,12 +27,25 @@ import { Category } from './category.entity';
 @Entity('products')
 @Audited({
   entityType: 'product',
-  exclude: ['urduComplete', 'minPrice', 'maxPrice', 'hasStock', 'createdBy', 'updatedBy'],
+  exclude: [
+    'urduComplete',
+    'minPrice',
+    'maxPrice',
+    'hasStock',
+    'searchEn',
+    'searchUr',
+    'searchText',
+    'createdBy',
+    'updatedBy',
+  ],
 })
 @Index('uq_products_slug', ['slug'], { unique: true, where: '"deleted_at" IS NULL' })
 @Index('ix_products_status_published', ['status', 'publishedAt'])
 @Index('ix_products_category_status', ['primaryCategoryId', 'status'])
 @Index('ix_products_min_price', ['minPrice'])
+@Index('ix_products_search_en', ['searchEn'], { type: 'gin' })
+@Index('ix_products_search_ur', ['searchUr'], { type: 'gin' })
+@Index('ix_products_search_text', { synchronize: false }) // GIN with gin_trgm_ops
 @Index('ix_products_created_by', ['createdBy'])
 @Index('ix_products_updated_by', ['updatedBy'])
 @Check('ck_products_status', `"status" IN ('DRAFT', 'PUBLISHED', 'ARCHIVED')`)
@@ -116,6 +129,17 @@ export class Product {
   /** Any active variant has stock. */
   @Column({ name: 'has_stock', type: 'boolean', default: false })
   hasStock!: boolean;
+
+  /** Written by refresh_product_search() only, and read in SQL: never loaded. */
+  @Column({ name: 'search_en', type: 'tsvector', nullable: true, select: false })
+  searchEn?: string | null;
+
+  @Column({ name: 'search_ur', type: 'tsvector', nullable: true, select: false })
+  searchUr?: string | null;
+
+  /** Names and categories in both languages, for misspelled words. */
+  @Column({ name: 'search_text', type: 'text', nullable: true, select: false })
+  searchText?: string | null;
 
   @Column({ name: 'created_by', type: 'uuid', nullable: true })
   createdBy!: string | null;

@@ -37,6 +37,7 @@ packages/shared/src/
 ├─ money/                          minor-unit helpers, allocation (largest remainder)
 ├─ phone/                          E.164 normalization (libphonenumber-js)
 ├─ dates/                          Karachi business-day helpers (dayjs)
+├─ catalog/                        attribute, product and storefront rules, web cache tags
 ├─ theme/                          ThemeTokens type + JSON schema, default palettes
 ├─ audit/                          redaction key list
 └─ index.ts
@@ -76,7 +77,9 @@ apps/api/
 │  │  ├─ storage/
 │  │  │  └─ providers/  s3/ (SeaweedFS in dev), mock/; storage-service.interface.ts above
 │  │  ├─ inventory/                InventoryService (the only writer of stock), ledger check
-│  │  ├─ search/
+│  │  ├─ search/                   SearchService + PostgresSearchService
+│  │  ├─ storefront/               public catalog reads (/store/*), facets, their cache
+│  │  ├─ web-cache/                `revalidate` queue: expires the web's cached data
 │  │  ├─ cart/
 │  │  ├─ pricing/
 │  │  ├─ coupons/
@@ -131,7 +134,8 @@ apps/web/
 │  │  │  ├─ layout.tsx               <html lang dir>, fonts, theme CSS vars, providers
 │  │  │  ├─ (store)/                 Claymorphism storefront
 │  │  │  │  ├─ page.tsx              home
-│  │  │  │  ├─ c/[...slug]/          category listing + filters
+│  │  │  │  ├─ c/[slug]/              category listing + filters (slugs are unique,
+│  │  │  │  │                      so the path has no parents)
 │  │  │  │  ├─ p/[slug]/             product page
 │  │  │  │  ├─ search/
 │  │  │  │  ├─ cart/  checkout/  order/[orderNumber]/
@@ -150,14 +154,16 @@ apps/web/
 │  │  │        catalog/{products,categories,attributes}/  inventory/  imports/
 │  │  │        coupons/  shipping/  content/  customers/
 │  │  │        settings/  staff/  roles/  audit-logs/  system/
-│  │  ├─ api/revalidate/route.ts     on-demand ISR (secret, called by the API; Phase 8)
+│  │  ├─ api/revalidate/route.ts     expires cached API data by tag (secret, called by
+│  │  │                              the API's worker)
 │  │  ├─ api/revalidate/settings/    staff-only: drop cached store settings after a save
 │  │  ├─ api/health/route.ts
 │  │  ├─ global-error.tsx            last-resort error page (no providers)
 │  │  ├─ sitemap.ts  robots.ts
 │  ├─ components/
 │  │  ├─ clay/                       ClayCard, ClayButton, ClayInput, ClayChip … (+ stories)
-│  │  ├─ store/                      ProductCard, FilterPanel, VariantPicker, CartDrawer …
+│  │  ├─ store/                      ProductCard, ListingView, FilterPanel, VariantPicker,
+│  │  │                              SearchBox …; story-data.ts = sample records
 │  │  ├─ admin/                      BilingualField, StatusTag, Timeline, PermissionGate …
 │  │  └─ common/                     Price, Money, PhoneInput, LocaleSwitch, ThemeSwitch
 │  ├─ features/                      Redux slices + RTK Query endpoints by domain
@@ -177,7 +183,8 @@ apps/web/
 │  │  ├─ _tokens.scss               maps CSS vars to SCSS names (no hex values)
 │  │  ├─ _mixins.scss  _breakpoints.scss  _clay.scss  _typography.scss
 │  │  └─ globals.scss
-│  ├─ lib/                          api/ (base query, ApiError), settings/, sentry/,
+│  ├─ lib/                          api/ (base query, server-fetch, ApiError), settings/,
+│  │                                 seo/ (hreflang, Open Graph, JSON-LD), sentry/,
 │  │                                 admin-paths.ts, image-widths.ts; later analytics
 │  ├─ instrumentation.ts  instrumentation-client.ts   Sentry (server, edge, browser)
 │  └─ proxy.ts                      Next 16 "middleware": /api/v1 → API (runtime URL),
@@ -208,6 +215,8 @@ e2e/                                workspace package @storeapp/e2e
    │                                trees, inheritance, publishing, order and moves
    ├─ images.spec.ts                Phase 6: upload through the page and the proxy
    ├─ products.spec.ts              Phase 7: draft to published, variants, pictures, stock
+   ├─ storefront.spec.ts            Phase 8: filters, variants, search, SEO tags, cache
+   │                                refresh, axe checks (light/dark × en/ur)
    ├─ checkout-online.spec.ts       later: OTP + mock gateway: success, failure → retry, COD
    ├─ checkout-cod.spec.ts          later: OTP flow (mock SMS reads code from test endpoint)
    ├─ fulfillment.spec.ts           later: confirm → pick → verify → pack → handover

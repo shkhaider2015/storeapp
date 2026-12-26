@@ -61,8 +61,8 @@ describe('Inventory (e2e)', () => {
       .set('Idempotency-Key', key);
   /** What placing an order will do. */
   const sell = (changes: StockChange[]) =>
-    app.get(TransactionService).run(({ manager }) =>
-      inventory.change(manager, changes, {
+    app.get(TransactionService).run((tx) =>
+      inventory.change(tx, changes, {
         type: SALE,
         actor: { type: ActorType.SYSTEM },
         reference: { type: InventoryReferenceType.ORDER, id: uuidv7() },

@@ -1,4 +1,5 @@
-import { type BrowserContext, expect, type Page } from '@playwright/test';
+import { type APIRequestContext, type BrowserContext, expect, type Page } from '@playwright/test';
+import axe from 'axe-core';
 
 /** The seeded SUPER_ADMIN of the test database (apps/api/test/support/test-env.js). */
 export const SUPER_ADMIN = {
@@ -6,6 +7,9 @@ export const SUPER_ADMIN = {
   temporaryPassword: 'e2e-temporary-password',
   newPassword: 'a long e2e passphrase for the super admin',
 };
+
+/** Shared by the API and web servers under test (playwright.config.ts). */
+export const INTERNAL_API_SECRET = 'e2e-only-internal-secret-0123456789abcdef';
 
 export type ThemeMode = 'light' | 'dark';
 
@@ -69,4 +73,33 @@ export async function callApi<T>(
     },
     [method, path, body] as const,
   ) as Promise<T>;
+}
+
+/**
+ * Drops the web server's cached catalog after a test changed it. In production the API's
+ * worker sends this; no worker runs in the browser tests.
+ */
+export async function refreshStorefront(request: APIRequestContext): Promise<void> {
+  const response = await request.post('/api/revalidate', {
+    headers: { 'x-internal-key': INTERNAL_API_SECRET },
+    data: { tags: ['products', 'categories'] },
+  });
+  expect(response.status()).toBe(204);
+}
+
+/** Fails on WCAG 2.1 A and AA problems axe can find in the page as it is now. */
+export async function expectAccessible(page: Page): Promise<void> {
+  await page.evaluate(axe.source);
+  const violations = await page.evaluate(async () => {
+    const { axe: runner } = window as unknown as { axe: typeof axe };
+    const result = await runner.run(document, {
+      runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'],
+    });
+    return result.violations.map(({ id, help, nodes }) => ({
+      id,
+      help,
+      where: nodes.map((n) => `${n.target.join(' ')}: ${n.failureSummary}`),
+    }));
+  });
+  expect(violations).toEqual([]);
 }

@@ -13,12 +13,14 @@ import type { EntityManager } from 'typeorm';
 import { DomainError } from '../../../core/http/domain-error';
 import { TransactionService, type Tx } from '../../../core/state-machine/transaction.service';
 import { ImagesService } from '../../media/services/images.service';
+import { SearchService } from '../../search/search.service';
 import { ProductCategory } from '../entities/product-category.entity';
 import { ProductImage } from '../entities/product-image.entity';
 import { ProductSpecification } from '../entities/product-specification.entity';
 import { ProductVariantAxis } from '../entities/product-variant-axis.entity';
 import { ProductVariant } from '../entities/product-variant.entity';
 import { Product } from '../entities/product.entity';
+import { ProductChangedEvent } from '../events/catalog.events';
 import { lockCatalogStructureShared, versionConflict } from './catalog-rules';
 import { CategoryAttributesService } from './category-attributes.service';
 import { type ProductView, type SpecificationView, type VariantView } from './product-view';
@@ -47,6 +49,7 @@ export class ProductRecordsService {
     private readonly tx: TransactionService,
     private readonly categoryAttributes: CategoryAttributesService,
     private readonly images: ImagesService,
+    private readonly search: SearchService,
   ) {}
 
   /**
@@ -86,6 +89,9 @@ export class ProductRecordsService {
         assertNoIssues(issues.filter((issue) => !known.has(issueKey(issue))));
       }
       await this.refreshDerived(manager, id, isUrduComplete(issues));
+      // Drafts too: publishing then has nothing to catch up on.
+      await this.search.indexProducts(manager, [id]);
+      if (before) tx.publishAfterCommit(new ProductChangedEvent(id));
       return this.view(manager, id);
     });
   }

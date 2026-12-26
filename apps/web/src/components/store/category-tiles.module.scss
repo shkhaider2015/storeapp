@@ -1,0 +1,43 @@
+@use 'tokens' as *;
+@use 'typography' as *;
+@use 'clay' as *;
+
+.tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-3;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.tile {
+  @include clay-surface(1);
+  @include heading(1rem);
+  @include clay-focus;
+
+  display: flex;
+  gap: $space-3;
+  align-items: center;
+  min-block-size: 64px;
+  padding: $space-2 $space-5;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.picture {
+  position: relative;
+  flex: none;
+  inline-size: 48px;
+  block-size: 48px;
+  margin-inline-start: calc(-1 * #{$space-3});
+  overflow: hidden;
+  border-radius: $radius-pill;
+
+  img {
+    object-fit: cover;
+  }
+}

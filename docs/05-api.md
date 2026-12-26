@@ -21,7 +21,9 @@ Auth column: **public**, **guest/cust** (guest cookie or customer token), **cust
 | `catalog` | Categories, attributes, products, variants, specs, publish rules |
 | `media` | Uploads, image records, processing jobs, signed URLs |
 | `inventory` | Movements, adjustments, low stock, ledger check |
-| `search` | Storefront search, facets, sorting |
+| `search` | `SearchService`: finds product and category ids for a text, keeps the index |
+| `storefront` | Public catalog reads: categories, listings with facets, products, suggestions, sitemap; their cache |
+| `web-cache` | Tells the web servers which cached data is out of date (`revalidate` queue) |
 | `cart` | Guest (Redis) + customer carts, merge |
 | `pricing` | Totals engine, coupons evaluation, shipping fee calculation |
 | `coupons` | Coupon CRUD, redemptions |
@@ -49,11 +51,12 @@ Auth column: **public**, **guest/cust** (guest cookie or customer token), **cust
 | Method | Path | Auth | Notes |
 |---|---|---|---|
 | GET | `/store/settings` | public | Public subset: brand, theme tokens, contact, currency, COD enabled, analytics IDs |
-| GET | `/store/categories` | public | Tree (published) |
-| GET | `/store/categories/:slug` | public | With breadcrumbs, effective filters definition |
-| GET | `/store/products` | public | `category`, `q`, `filters[attrCode]=val1,val2`, `price_min/max`, `in_stock`, `sort` (`newest`, `price_asc`, `price_desc`, `best_selling`), `page`. Returns items + **facets** with counts |
+| GET | `/store/categories` | public | Visible ones as a flat list, parents before children |
+| GET | `/store/categories/:slug` | public | With ancestors and direct subcategories |
+| GET | `/store/products` | public | `category`, `q`, `filters[attrCode]=val1,val2`, `priceMin`/`priceMax` (paisa), `inStock`, `featured`, `sort` (`relevance` with `q`, `newest`, `price_asc`, `price_desc`; `best_selling` once orders exist), `page`, `pageSize`. Returns items + **facets** with counts |
 | GET | `/store/products/:slug` | public | Product, variants (price, availability flag, images), specs, variant matrix |
-| GET | `/store/search/suggest` | public | Autocomplete (en/ur) |
+| GET | `/store/search/suggest` | public | Autocomplete (en/ur): categories and products |
+| GET | `/store/sitemap` | public | Slugs and change dates of every public page |
 | GET | `/store/banners` | public | By placement, active window |
 | GET | `/store/pages/:slug` | public | Content page |
 | GET | `/store/cities` | public | For address forms (with COD availability hint) |
@@ -183,8 +186,14 @@ is the whole tree in display order (parents before children). Writes send the `v
 they loaded. Errors: `URDU_REQUIRED` (400, missing fields in `details`),
 `CATEGORY_HAS_CHILDREN`, `CATEGORY_MOVE_INVALID` (into itself, or too deep),
 `ATTRIBUTE_IN_USE`, `ATTRIBUTE_ROLE_CONFLICT` (all 409), and `CONFLICT` with
-`rules: ["unique"]` for a taken slug or code. `/store/categories*` and the Redis cache of
-the tree come with the storefront in Phase 8.
+`rules: ["unique"]` for a taken slug or code.
+
+**Built in Phase 8**: the `/store` catalog reads above. A category offers the attributes
+assigned to it and its ancestors as filters; a search or the whole store offers those
+filterable in any category, as far as the products found have them. Unknown attributes and values in
+`filters` are ignored, so old links keep working; RANGE attributes take `50-100`, `50-` or
+`-100`. Stock is only ever `inStock: true/false`. Answers carry `Cache-Control: public,
+max-age=30`.
 
 **Built in Phase 7**: products, variants and alt texts. Every product change answers with
 the whole product, including `issues` (what is left before publishing). Errors, all 409

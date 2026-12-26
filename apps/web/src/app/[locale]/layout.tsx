@@ -7,6 +7,7 @@ import { notFound } from 'next/navigation';
 import { NextIntlClientProvider } from 'next-intl';
 import { Providers } from '@/components/common/providers';
 import { routing } from '@/i18n/routing';
+import { serverEnv } from '@/lib/env';
 import { getSiteSettings } from '@/lib/settings/public-settings';
 import { themeStylesheet } from '@/theme/css-vars';
 import { fontVariables } from '@/theme/fonts';
@@ -20,7 +21,10 @@ export async function generateMetadata({ params }: LayoutProps<'/[locale]'>): Pr
   const { locale } = await params;
   const settings = await getSiteSettings();
   const brand = isLocale(locale) ? settings.brandName[locale] : settings.brandName.en;
-  return { title: { default: brand, template: `%s · ${brand}` } };
+  return {
+    metadataBase: new URL(serverEnv().webBaseUrl),
+    title: { default: brand, template: `%s · ${brand}` },
+  };
 }
 
 export const viewport: Viewport = { width: 'device-width', initialScale: 1 };

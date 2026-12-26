@@ -1,0 +1,71 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+@use 'typography' as *;
+
+.panel {
+  display: grid;
+  gap: $space-5;
+}
+
+.group {
+  min-inline-size: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.title {
+  @include heading(1rem);
+
+  padding: 0;
+  margin-block-end: $space-2;
+}
+
+.values {
+  max-block-size: 18rem;
+  padding: 0;
+  margin: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.option {
+  display: flex;
+  gap: $space-2;
+  align-items: center;
+  min-block-size: 36px;
+  padding-inline: $space-1;
+  cursor: pointer;
+
+  input {
+    flex: none;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    margin: 0;
+    accent-color: $color-primary-strong;
+
+    @include focus-ring;
+  }
+}
+
+.name {
+  flex: 1;
+}
+
+.swatch {
+  flex: none;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  background: var(--swatch);
+  border: 1px solid $color-input-border;
+  border-radius: $radius-pill;
+}
+
+.count {
+  font-size: 0.875rem;
+  color: $color-text-muted;
+}
+
+.hidden {
+  @include visually-hidden;
+}
