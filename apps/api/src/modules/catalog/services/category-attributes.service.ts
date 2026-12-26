@@ -12,6 +12,7 @@ import { TransactionService } from '../../../core/state-machine/transaction.serv
 import { Attribute } from '../entities/attribute.entity';
 import { CategoryAttribute } from '../entities/category-attribute.entity';
 import { Category } from '../entities/category.entity';
+import { CatalogStructureChangedEvent } from '../events/catalog.events';
 import { lockCatalogStructure, versionConflict } from './catalog-rules';
 
 export interface AssignmentInput {
@@ -72,7 +73,8 @@ export class CategoryAttributesService {
     version: number,
     wanted: AssignmentInput[],
   ): Promise<CategoryAttributesView> {
-    return this.tx.run(async ({ manager }) => {
+    return this.tx.run(async (tx) => {
+      const { manager } = tx;
       await lockCatalogStructure(manager);
       const category = await manager.findOne(Category, {
         where: { id: categoryId },
@@ -107,6 +109,7 @@ export class CategoryAttributesService {
         `UPDATE categories SET version = version + 1, updated_at = now() WHERE id = $1`,
         [categoryId],
       );
+      tx.publishAfterCommit(new CatalogStructureChangedEvent());
       return this.view(manager, categoryId);
     });
   }

@@ -15,8 +15,8 @@ const meta = preview.meta({
     children: { control: false },
   },
   render: function Render(args) {
-    const t = useTranslations('store.home.hero');
-    return <ClayChip {...args}>{t('badge')}</ClayChip>;
+    const t = useTranslations('store.listing');
+    return <ClayChip {...args}>{t('inStock')}</ClayChip>;
   },
 });
 

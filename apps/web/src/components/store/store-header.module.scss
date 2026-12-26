@@ -1,31 +1,47 @@
 @use 'tokens' as *;
 @use 'mixins' as *;
+@use 'breakpoints' as *;
 @use 'clay' as *;
 
 .header {
-  position: sticky;
-  inset-block-start: 0;
   z-index: 5;
   padding-block: $space-3;
   padding-inline: $space-4;
   background: $color-background;
+
+  // On a phone it takes three rows, too much to keep in view.
+  @include from(md) {
+    position: sticky;
+    inset-block-start: 0;
+  }
 }
 
 .inner {
   @include clay-surface(1);
 
-  display: flex;
-  gap: $space-3;
+  display: grid;
+  grid-template-areas:
+    'brand actions'
+    'search search'
+    'nav nav';
+  grid-template-columns: 1fr auto;
+  gap: $space-2 $space-4;
   align-items: center;
-  justify-content: space-between;
   max-inline-size: 72rem;
   padding-block: $space-2;
   padding-inline: $space-5;
   margin-inline: auto;
-  border-radius: $radius-pill;
+
+  @include from(md) {
+    grid-template-areas:
+      'brand search actions'
+      'nav nav nav';
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
 }
 
 .brand {
+  grid-area: brand;
   font-family: $font-heading;
   font-size: 1.25rem;
   font-weight: 700;
@@ -35,8 +51,47 @@
   @include focus-ring;
 }
 
+.search {
+  grid-area: search;
+  min-block-size: 44px;
+
+  :lang(ur) & {
+    min-block-size: 48px;
+  }
+}
+
 .actions {
   display: flex;
+  grid-area: actions;
   gap: $space-1;
   align-items: center;
+}
+
+.nav {
+  grid-area: nav;
+  min-inline-size: 0;
+}
+
+.categories {
+  display: flex;
+  gap: $space-4;
+  padding: $space-1;
+  margin: 0;
+  overflow-x: auto;
+  list-style: none;
+}
+
+.category {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 32px;
+  color: $color-text;
+  white-space: nowrap;
+  text-decoration: none;
+
+  @include focus-ring;
+
+  &:hover {
+    text-decoration: underline;
+  }
 }

@@ -22,6 +22,7 @@ import { Paginated } from '../../../core/http/paginated';
 import { StateMachineService } from '../../../core/state-machine/state-machine.service';
 import { TransactionService } from '../../../core/state-machine/transaction.service';
 import { ImagesService } from '../../media/services/images.service';
+import { SearchService } from '../../search/search.service';
 import { Category } from '../entities/category.entity';
 import { ProductCategory } from '../entities/product-category.entity';
 import { ProductImage } from '../entities/product-image.entity';
@@ -29,6 +30,7 @@ import { ProductSpecification } from '../entities/product-specification.entity';
 import { ProductVariantAxis } from '../entities/product-variant-axis.entity';
 import { Product } from '../entities/product.entity';
 import { VariantImage } from '../entities/variant-image.entity';
+import { ProductChangedEvent } from '../events/catalog.events';
 import {
   assignDefined,
   lockCatalogStructureShared,
@@ -117,6 +119,7 @@ export class ProductsService {
     private readonly categoryAttributes: CategoryAttributesService,
     private readonly records: ProductRecordsService,
     private readonly images: ImagesService,
+    private readonly search: SearchService,
   ) {}
 
   /** Last edited first. */
@@ -384,6 +387,9 @@ export class ProductsService {
         event,
         actor: { type: ActorType.STAFF, id: actorId },
       });
+      // Its category may have been renamed or moved while nobody edited the product.
+      if (event === 'PUBLISH') await this.search.indexProducts(manager, [id]);
+      tx.publishAfterCommit(new ProductChangedEvent(id));
       return this.records.view(manager, id);
     });
   }

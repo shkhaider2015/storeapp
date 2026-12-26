@@ -1,0 +1,57 @@
+@use 'tokens' as *;
+@use 'typography' as *;
+@use 'breakpoints' as *;
+
+.more {
+  display: grid;
+  gap: $space-5;
+  margin-block-start: $space-7;
+
+  @include from(lg) {
+    grid-template-columns: repeat(auto-fit, minmax(24rem, 1fr));
+    align-items: start;
+  }
+}
+
+.section {
+  padding: $space-5;
+}
+
+.title {
+  @include heading(1.25rem);
+
+  margin-block: 0 $space-3;
+}
+
+.description {
+  @include body-text;
+
+  margin: 0;
+  white-space: pre-line;
+}
+
+.specifications {
+  margin: 0;
+
+  div {
+    display: flex;
+    gap: $space-4;
+    justify-content: space-between;
+    padding-block: $space-2;
+    border-block-end: 1px solid $color-border;
+
+    &:last-child {
+      border-block-end: 0;
+    }
+  }
+
+  dt {
+    color: $color-text-muted;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+    text-align: end;
+  }
+}

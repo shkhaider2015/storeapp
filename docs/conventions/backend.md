@@ -65,7 +65,8 @@ events/           domain event classes
   `core/swagger`.
 - Routes that create things a double-click must not duplicate use `@Idempotent()`.
 - The default rate limit applies to every route; stricter routes use `@Throttle()`;
-  health checks use `@SkipThrottle()`.
+  health checks use `@SkipThrottle()`. Reads by our web server (`INTERNAL_API_SECRET`) are
+  exempt from the default limit.
 
 ## Errors
 
@@ -85,6 +86,9 @@ events/           domain event classes
 - Wrap the work in `TransactionService.run(async (tx) => …)`. Events queued with
   `tx.publishAfterCommit()` are emitted only after the commit; a rollback publishes
   nothing. Listeners that call external systems enqueue a BullMQ job.
+- Anything that changes what customers see in the catalog publishes `ProductChangedEvent` or
+  `CatalogStructureChangedEvent` (`modules/catalog/events`) and re-indexes through
+  `SearchService` in the same transaction; `CatalogCacheListener` then refreshes the caches.
 
 ## Transactions and concurrency
 

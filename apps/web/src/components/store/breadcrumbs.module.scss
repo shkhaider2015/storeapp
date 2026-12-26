@@ -1,0 +1,22 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-1 $space-2;
+  padding: 0;
+  margin-block: 0 $space-4;
+  font-size: 0.875rem;
+  color: $color-text-muted;
+  list-style: none;
+
+  li:not(:last-child)::after {
+    margin-inline-start: $space-2;
+    content: '/';
+  }
+
+  a {
+    @include focus-ring;
+  }
+}

@@ -10,7 +10,8 @@ import type { EntityManager } from 'typeorm';
 import { AuditService } from '../../../core/audit/audit.service';
 import { DomainError } from '../../../core/http/domain-error';
 import { type Actor } from '../../../core/state-machine/state-machine.service';
-import { TransactionService } from '../../../core/state-machine/transaction.service';
+import { TransactionService, type Tx } from '../../../core/state-machine/transaction.service';
+import { AvailabilityChangedEvent } from '../events/inventory.events';
 
 export interface StockChange {
   variantId: string;
@@ -52,10 +53,11 @@ export class InventoryService {
    * one. Returns the new stock per variant.
    */
   async change(
-    manager: EntityManager,
+    tx: Tx,
     changes: readonly StockChange[],
     why: StockChangeReason,
   ): Promise<Map<string, number>> {
+    const { manager } = tx;
     const totals = new Map<string, number>();
     for (const { variantId, delta } of changes) {
       if (!Number.isSafeInteger(delta)) throw new RangeError(`Not a whole quantity: ${delta}`);
@@ -87,7 +89,11 @@ export class InventoryService {
       stocks.set(variantId, stock);
       if (stock === 0 || stock === delta) availabilityChanged.add(productId);
     }
-    if (availabilityChanged.size) await this.refreshHasStock(manager, [...availabilityChanged]);
+    if (availabilityChanged.size) {
+      const productIds = [...availabilityChanged];
+      await this.refreshHasStock(manager, productIds);
+      tx.publishAfterCommit(new AvailabilityChangedEvent(productIds));
+    }
     return stocks;
   }
 
@@ -97,13 +103,14 @@ export class InventoryService {
     if (type === InventoryMovementType.DAMAGED_WRITE_OFF && delta > 0) {
       throw DomainError.invalidField('delta', 'max', 'A write-off removes stock');
     }
-    return this.tx.run(async ({ manager }) => {
+    return this.tx.run(async (tx) => {
+      const { manager } = tx;
       const [variant] = (await manager.query(
         `SELECT 1 FROM product_variants WHERE id = $1 AND deleted_at IS NULL FOR UPDATE`,
         [variantId],
       )) as unknown[];
       if (!variant) throw notFound();
-      const stocks = await this.change(manager, [{ variantId, delta }], { type, actor, reason });
+      const stocks = await this.change(tx, [{ variantId, delta }], { type, actor, reason });
       const stock = stocks.get(variantId)!;
       // `stock` is written with SQL, which the audit subscriber does not see.
       await this.audit.record(

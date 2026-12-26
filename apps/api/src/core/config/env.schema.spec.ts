@@ -47,6 +47,19 @@ describe('parseEnv', () => {
     expect(() => parseEnv({ ...valid, S3_ACCESS_KEY_ID: 'id' })).toThrow(/S3_PUBLIC_BASE_URL/);
   });
 
+  it('reads the web instances to refresh, one or several', () => {
+    const urls = (extra: object) => parseEnv({ ...valid, ...extra }).WEB_REVALIDATE_URLS;
+    expect(urls({ WEB_BASE_URL: 'https://shop.pk' })).toEqual(['https://shop.pk']);
+    expect(urls({ WEB_REVALIDATE_URLS: 'http://web-1:3000, http://web-2:3000' })).toEqual([
+      'http://web-1:3000',
+      'http://web-2:3000',
+    ]);
+    expect(() => urls({ WEB_REVALIDATE_URLS: 'web-1' })).toThrow(/WEB_REVALIDATE_URLS/);
+    expect(() => parseEnv({ ...valid, INTERNAL_API_SECRET: 'short' })).toThrow(
+      /INTERNAL_API_SECRET/,
+    );
+  });
+
   it('disables Swagger by default in production', () => {
     expect(parseEnv({ ...valid, NODE_ENV: 'production' }).SWAGGER_ENABLED).toBe(false);
   });

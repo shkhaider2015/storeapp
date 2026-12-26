@@ -124,6 +124,15 @@ phases **L1–L3** at the end; everything before them runs on mock providers.
   ISR + on-demand revalidation, SEO meta, JSON-LD, hreflang, sitemap, robots.
 - **Done when**: Lighthouse SEO ≥ 95 on product page; filters for perfume and clothing
   categories come only from attributes.
+- **Built**: API modules `storefront`, `search` and `web-cache` (doc 01 §7–8, doc 05);
+  pages `/`, `/c/:slug`, `/p/:slug` and `/search` with URL-driven filters, a variant
+  picker for any axes, search suggestions, `sitemap.xml` and `robots.txt`. Lighthouse 12 on
+  the demo product pages (en and ur): SEO 100, accessibility 100. Tests:
+  `apps/api/test/storefront.e2e-spec.ts`, `e2e/tests/storefront.spec.ts` (with axe checks)
+  and unit tests for URL parameters, variant choice and structured data. The home banner is
+  a fixed welcome until Phase 19. Later: "Add to cart" (Phase 10), best-selling order
+  (needs orders). Open: Lighthouse **performance** on a simulated phone is about 50, mostly
+  shared JavaScript (Ant Design, Redux, Sentry) on every page.
 
 ## Milestone C — Selling
 

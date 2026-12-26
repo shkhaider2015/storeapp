@@ -68,6 +68,22 @@ export const ProductLimits = {
   SPECIFICATION_TEXT_MAX: 500,
 } as const;
 
+/** Public product listings and search (docs/05-api.md "Storefront"). */
+export const StorefrontLimits = {
+  PAGE_SIZE_DEFAULT: 24,
+  PAGE_SIZE_MAX: 48,
+  /** Pages past this are refused: nobody browses there, and deep offsets are slow. */
+  PAGE_MAX: 500,
+  /** Attributes filtered on at once, and values chosen for one of them. */
+  FILTERS_MAX: 20,
+  FILTER_VALUES_MAX: 50,
+  /** Best matches kept for one search. */
+  SEARCH_RESULTS_MAX: 1000,
+  SUGGEST_MIN_CHARS: 2,
+  SUGGEST_PRODUCTS: 6,
+  SUGGEST_CATEGORIES: 4,
+} as const;
+
 /** Store settings (`PATCH /admin/settings/*`). Money values are paisa. */
 export const SettingsLimits = {
   BRAND_NAME_MAX: 120,

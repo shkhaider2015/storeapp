@@ -1,0 +1,69 @@
+@use 'tokens' as *;
+@use 'clay' as *;
+
+.box {
+  position: relative;
+  inline-size: 100%;
+}
+
+.input {
+  @include clay-input;
+
+  inline-size: 100%;
+  padding-inline-end: 48px;
+  font-size: 1rem;
+  border-radius: $radius-pill;
+
+  &::-webkit-search-cancel-button {
+    display: none;
+  }
+}
+
+.submit {
+  @include clay-focus;
+
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  inline-size: 44px;
+  color: $color-text;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: $radius-pill;
+}
+
+.list {
+  @include clay-surface(2);
+
+  position: absolute;
+  inset-block-start: calc(100% + #{$space-2});
+  inset-inline: 0;
+  z-index: 1;
+  max-block-size: 60vh;
+  padding: $space-2;
+  overflow-y: auto;
+  border-radius: $radius-md;
+}
+
+.option {
+  display: flex;
+  gap: $space-3;
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: 44px;
+  padding-inline: $space-3;
+  color: $color-text;
+  text-decoration: none;
+  border-radius: $radius-sm;
+
+  &:hover,
+  &[aria-selected='true'] {
+    background: var(--sa-clay-tint-primary);
+  }
+}
+
+.kind {
+  font-size: 0.875rem;
+  color: $color-text-muted;
+}

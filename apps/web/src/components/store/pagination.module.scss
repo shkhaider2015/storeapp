@@ -1,0 +1,24 @@
+@use 'tokens' as *;
+@use 'clay' as *;
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2;
+  align-items: center;
+  justify-content: center;
+  margin-block-start: $space-6;
+}
+
+.link {
+  @include clay-button(neutral);
+
+  min-inline-size: 44px;
+  padding-inline: $space-2;
+  text-decoration: none;
+
+  &[aria-current='page'] {
+    color: $color-on-primary;
+    background: $color-primary-strong;
+  }
+}

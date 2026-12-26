@@ -1,0 +1,42 @@
+@use 'tokens' as *;
+@use 'clay' as *;
+
+.row {
+  display: flex;
+  gap: $space-2;
+  align-items: end;
+}
+
+.field {
+  display: grid;
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.label {
+  font-size: 0.875rem;
+  color: $color-text-muted;
+}
+
+.input {
+  @include clay-input;
+
+  inline-size: 100%;
+  padding-inline: $space-3;
+  font-size: 1rem;
+}
+
+.unit {
+  align-self: center;
+  padding-block-start: $space-5;
+}
+
+.error {
+  margin-block: $space-1 0;
+  font-size: 0.875rem;
+  color: $color-error;
+}
+
+.apply {
+  margin-block-start: $space-3;
+}

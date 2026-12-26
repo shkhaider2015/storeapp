@@ -1,0 +1,84 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+@use 'typography' as *;
+@use 'clay' as *;
+
+.picker {
+  display: grid;
+  gap: $space-5;
+}
+
+.axis {
+  min-inline-size: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.legend {
+  @include heading(1rem);
+
+  padding: 0;
+  margin-block-end: $space-2;
+}
+
+.chosen {
+  margin-inline-start: $space-2;
+  font-weight: 400;
+  color: $color-text-muted;
+}
+
+.values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-3;
+}
+
+.value {
+  @include clay-button(neutral);
+
+  position: relative;
+  padding-inline: $space-4;
+
+  &:has(:checked) {
+    outline: 2px solid $color-primary-strong;
+    outline-offset: 1px;
+  }
+
+  &:has(:focus-visible) {
+    outline: 3px solid var(--sa-link);
+    outline-offset: 2px;
+  }
+}
+
+.input {
+  @include visually-hidden;
+}
+
+.swatch {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  background: var(--swatch);
+  border: 1px solid $color-input-border;
+  border-radius: $radius-pill;
+}
+
+.available {
+  font-weight: 600;
+}
+
+.soldOut {
+  color: $color-text-muted;
+  text-decoration: line-through;
+}
+
+// Choosing it also changes another choice.
+.otherCombination {
+  color: $color-text-muted;
+  border: 1px dashed $color-input-border;
+  box-shadow: none;
+}
+
+.hidden {
+  @include visually-hidden;
+}

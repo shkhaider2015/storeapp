@@ -2,13 +2,21 @@ import { isLocale } from '@storeapp/shared';
 import { getTranslations } from 'next-intl/server';
 import { AntdProvider } from '@/components/common/antd-provider';
 import { StoreHeader } from '@/components/store/store-header';
+import { getCategories } from '@/features/storefront/server';
 import { getSiteSettings } from '@/lib/settings/public-settings';
 import styles from './store-layout.module.scss';
 
 /** Customer-facing storefront: clay styles over Ant Design's store surface. */
 export default async function StoreLayout({ children, params }: LayoutProps<'/[locale]'>) {
   const { locale } = await params;
-  const settings = await getSiteSettings();
+  const [settings, categories] = await Promise.all([
+    getSiteSettings(),
+    // The menu is not worth failing every page for.
+    getCategories().catch((err: Error) => {
+      console.warn('[store] no categories for the menu:', err.message); // eslint-disable-line no-console
+      return [];
+    }),
+  ]);
   const brand = isLocale(locale) ? settings.brandName[locale] : settings.brandName.en;
   const t = await getTranslations('store.layout');
   return (
@@ -16,7 +24,7 @@ export default async function StoreLayout({ children, params }: LayoutProps<'/[l
       <a href="#main" className={styles.skipLink}>
         {t('skipToContent')}
       </a>
-      <StoreHeader brand={brand} />
+      <StoreHeader brand={brand} categories={categories} />
       <main id="main" className={styles.main}>
         {children}
       </main>

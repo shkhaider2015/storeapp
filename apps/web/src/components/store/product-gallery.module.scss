@@ -1,0 +1,54 @@
+@use 'tokens' as *;
+@use 'clay' as *;
+
+.gallery {
+  display: grid;
+  gap: $space-3;
+  align-content: start;
+  min-inline-size: 0;
+}
+
+.main {
+  @include clay-surface(1, primary);
+
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+
+  img {
+    object-fit: cover;
+  }
+}
+
+.thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-3;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.thumb {
+  @include clay-focus;
+
+  position: relative;
+  display: block;
+  inline-size: 72px;
+  block-size: 72px;
+  padding: 0;
+  overflow: hidden;
+  cursor: pointer;
+  background: $color-surface;
+  border: 1px solid $color-border;
+  border-radius: $radius-sm;
+
+  img {
+    object-fit: cover;
+  }
+
+  &[aria-current='true'] {
+    outline: 2px solid $color-primary-strong;
+    outline-offset: 2px;
+  }
+}

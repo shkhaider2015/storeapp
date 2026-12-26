@@ -14,6 +14,7 @@ Requirements: Node.js 24.15+, Docker, and pnpm (`corepack enable pnpm`).
 ```sh
 cp .env.example .env                    # local service ports and passwords
 cp apps/api/.env.example apps/api/.env  # API and worker settings
+cp apps/web/.env.example apps/web/.env.local  # web settings (same INTERNAL_API_SECRET)
 pnpm install
 pnpm services:up                        # Postgres, Redis, SeaweedFS (S3), Mailpit
 pnpm db:migrate

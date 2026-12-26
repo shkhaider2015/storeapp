@@ -178,23 +178,36 @@ same session store and cookies with their own names in Phase 9.
 | Data | Cache | Invalidation |
 |---|---|---|
 | Store settings | Redis `settings:v{n}` | On save |
-| Category tree, attribute/filter definitions | Redis | On catalog admin change |
-| Product detail (published) | Redis 10 min + Next ISR | On product/variant/price/stock change |
-| Listing pages and facet counts | Redis 5 min keyed by normalized filter query | TTL + tag purge on catalog change |
-| Stock shown on PDP | Not cached long (≤ 30 s) | Stock is always rechecked at add-to-cart and checkout |
+| Category tree, attribute/filter definitions | Redis + web `categories` tag | On catalog admin change |
+| Product detail (published) | Redis 10 min + web `products` tag | On product/variant/price change, and when a variant sells out or is back |
+| Listing pages and facet counts | Redis 5 min keyed by normalized filter query; plain category pages also on the web | Same |
+| Stock shown on PDP | In stock or sold out only, never a number | Stock is always rechecked at add-to-cart and checkout |
+
+**Catalog cache version**: every catalog key in Redis contains `catalog:version`, a random
+value that any catalog change replaces, so everything older is out of use at once. A
+request reads the version once (`CatalogCacheService.open()`) and keeps it to the end;
+data read before a change can therefore never be stored under the newer version.
 
 Rendering:
 
-- Product, category, content pages: **ISR** with tags (`product:{id}`, `category:{id}`).
-  The API calls a secret-protected web route `POST /api/revalidate` with the tags after a
-  change (via a BullMQ job so failures retry).
+- Product and category pages: rendered per request from **cached API data**. The root
+  layout reads the theme cookie (docs/10 §5), so the HTML itself can't be static; what
+  ISR would save, the API calls, is cached by the web server with the tags `categories`
+  and `products` (`WebCacheTag` in `packages/shared`) for at most 10 minutes. Searches and
+  filtered lists are not cached on the web: they have endless combinations.
+- After a change the API queues a `revalidate` job (retried when it fails); the worker
+  calls `POST /api/revalidate` on **every** web instance (`WEB_REVALIDATE_URLS`), which
+  expires the tags at once.
+- `INTERNAL_API_SECRET` is shared by the API and web servers (`x-internal-key` header). It
+  authenticates that call, and exempts the web server's reads from the per-IP rate limit,
+  which would otherwise count all visitors as one client. Without it both servers still
+  work, but the limit applies and cached pages expire only by time.
 - Store settings for rendering (brand, theme, contact) are fetched by the root layout with
   the `settings` tag and a 10-minute revalidate, falling back to the seeded defaults if
   the API is unreachable. After staff save the brand or theme, the admin calls the web
   route `POST /api/revalidate/settings` (staff session with `settings.store`, CSRF
-  header), which expires the tag at once. **Per web instance**: with more than one web
-  instance, other instances catch up within 10 minutes, until the API's revalidation job
-  (Phase 8) calls every instance or a shared cache handler is used.
+  header), which expires the tag on that instance before the page reloads; the
+  `revalidate` job reaches the others.
 - Public tracking page `/[locale]/track/[token]`: **dynamic SSR**, `no-store`, `noindex`.
 - Cart, checkout, account: SSR shell + client components.
 - Admin: client-heavy, rendered dynamically, never cached, no analytics scripts.
@@ -205,14 +218,23 @@ Rendering:
 
 - At ~5,000 variants (≈1–2k products) Postgres answers in milliseconds; a separate
   engine (Meilisearch/OpenSearch) adds infrastructure, sync jobs and failure modes.
-- English: `tsvector` with the `english` config over name, short description, category
-  names, SKU and text specs (weighted A–D).
+- English: `tsvector` with the `english` config over name, category names and SKUs,
+  short description and attribute values, and text specs (weighted A–D).
 - Urdu: Postgres has no Urdu stemmer, so use the `simple` config (normalizes case,
   no stemming) plus `pg_trgm` similarity for partial/misspelled matches. Before indexing,
   normalize Urdu text (unify Arabic/Urdu variants of ی/ي and ک/ك and ہ/ه, strip diacritics).
-- Both vectors are stored as generated columns on `products` with GIN indexes.
-- Sorting: newest (`published_at`), price low/high (denormalized `min_price`), best-selling
-  (denormalized `units_sold_30d`, refreshed by a nightly job).
+- Both vectors, and a plain `search_text` with a trigram index, are columns on `products`.
+  They need other tables, so they can't be generated columns: the SQL function
+  `refresh_product_search(ids)` fills them in the transaction of each catalog change. The
+  same `search_normalize()` treats stored and searched text.
+- A search first asks full-text search in both languages: every word must match, the last
+  one also as a beginning. Only when nothing is found, each word may be misspelled
+  (trigram similarity per word).
+- Facets come from one SQL statement: for every variant, the filters it fails. Results are
+  variants that fail none; an attribute's counts ignore its own filter. All filters must
+  hold for **one and the same variant** (navy *and* M, not a navy S and a red M).
+- Sorting: newest (`published_at`), price low/high (denormalized `min_price`), and
+  best-selling (denormalized `units_sold_30d`, refreshed nightly) once orders exist.
 - Revisit if the catalog grows past ~50k variants or fuzzy/typo tolerance becomes a
   priority (Meilisearch is the likely upgrade; the search module is behind a
   `SearchService` interface so it can be swapped).

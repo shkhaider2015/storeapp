@@ -250,11 +250,14 @@ attributes of their **primary category**.
 | min_price, max_price | denormalized from active variants (listing sort/filter) |
 | has_stock | denormalized; any active variant with stock > 0 |
 | units_sold_30d | nightly refresh, for "best-selling". Added when orders exist |
-| search_en tsvector, search_ur tsvector | generated/maintained; GIN indexes. Added with the storefront search in Phase 8 |
+| search_en tsvector, search_ur tsvector, search_text | filled by `refresh_product_search()`, see [01 §8](01-architecture.md#8-search); not audited |
 | version, created_by, updated_by, timestamps, deleted_at | |
 
 Indexes: `(status, published_at DESC)`, `(primary_category_id, status)`, `(min_price)`,
-GIN on `search_en`, `search_ur`, trigram GIN on `name_en`, `name_ur`.
+GIN on `search_en`, `search_ur`, trigram GIN on `search_text`.
+
+A product is **visible** in the store when it is published and its primary category is
+visible (published and active, like every category above it).
 
 ### `product_categories` (additional listing categories)
 `product_id`, `category_id`. PK both. Never holds the primary category.

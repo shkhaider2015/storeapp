@@ -66,6 +66,9 @@ Swagger documents the new endpoints; new reusable components have Storybook stor
   saves are unique per run (settings persist between runs).
 - Locally on a machine Playwright's Chromium doesn't support (e.g. macOS 12), run with
   `E2E_BROWSER_CHANNEL=chrome` to use the installed Google Chrome. CI uses Chromium.
+- No worker runs: after changing the catalog, call `refreshStorefront()` or the storefront
+  shows its cached data. `expectAccessible(page)` runs axe (WCAG 2.1 A and AA); use it on
+  every new customer-facing page, in both languages and themes.
 - Ant Design and Next.js both render `role="alert"` elements (Next's route announcer):
   filter alert locators by text.
 

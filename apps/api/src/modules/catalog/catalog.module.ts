@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { MediaModule } from '../media/media.module';
 import { InventoryModule } from '../inventory/inventory.module';
+import { SearchModule } from '../search/search.module';
 import { AttributeValue } from './entities/attribute-value.entity';
 import { Attribute } from './entities/attribute.entity';
 import { CategoryAttribute } from './entities/category-attribute.entity';
@@ -50,6 +51,7 @@ const SERVICES = [
     ]),
     MediaModule,
     InventoryModule,
+    SearchModule,
   ],
   providers: [...SERVICES, ProductRecordsService],
   exports: SERVICES,

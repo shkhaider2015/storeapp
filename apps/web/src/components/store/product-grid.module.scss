@@ -1,0 +1,15 @@
+@use 'tokens' as *;
+@use 'breakpoints' as *;
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $space-4;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+
+  @include from(md) {
+    grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  }
+}

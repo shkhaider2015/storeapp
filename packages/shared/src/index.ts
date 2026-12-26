@@ -2,6 +2,7 @@ export * from './audit/audit';
 export * from './audit/redaction';
 export * from './catalog/catalog';
 export * from './catalog/products';
+export * from './catalog/storefront';
 export * from './constants/limits';
 export * from './constants/locales';
 export * from './constants/regex';

@@ -51,6 +51,18 @@ export const envSchema = z
     /** Public web origin, used in links sent by email. */
     WEB_BASE_URL: z.url({ protocol: /^https?$/ }).default('http://localhost:3000'),
 
+    /**
+     * Shared with the web app: marks its server-side reads (no per-IP limit) and our calls
+     * to its cache refresh route. Without it, cached pages only expire by time.
+     */
+    INTERNAL_API_SECRET: z.string().min(32).optional(),
+    /** Origin of every web instance, separated by commas. Defaults to WEB_BASE_URL. */
+    WEB_REVALIDATE_URLS: z
+      .string()
+      .transform((list) => list.split(',').map((url) => url.trim()))
+      .pipe(z.array(z.url({ protocol: /^https?$/ })))
+      .optional(),
+
     // Email (docs/conventions/integrations.md)
     EMAIL_PROVIDER: z.enum(['smtp', 'mock']).optional(),
     EMAIL_FROM: z.string().min(3).default('Storeapp <no-reply@storeapp.local>'),
@@ -86,6 +98,7 @@ export const envSchema = z
     SWAGGER_ENABLED: env.SWAGGER_ENABLED ?? env.NODE_ENV !== 'production',
     SENTRY_ENVIRONMENT: env.SENTRY_ENVIRONMENT ?? env.NODE_ENV,
     COOKIE_SECURE: env.COOKIE_SECURE ?? !['development', 'test'].includes(env.NODE_ENV),
+    WEB_REVALIDATE_URLS: env.WEB_REVALIDATE_URLS ?? [env.WEB_BASE_URL],
     // Tests never send real email; development defaults to Mailpit over SMTP.
     EMAIL_PROVIDER: env.EMAIL_PROVIDER ?? (env.NODE_ENV === 'test' ? 'mock' : 'smtp'),
     STORAGE_PROVIDER: env.STORAGE_PROVIDER ?? (env.NODE_ENV === 'test' ? 'mock' : 's3'),

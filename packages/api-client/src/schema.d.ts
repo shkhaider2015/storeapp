@@ -1069,6 +1069,94 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/store/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Visible categories, each parent before its children */
+        get: operations["StoreCatalogController_listCategories"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/store/categories/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One category with its ancestors and subcategories */
+        get: operations["StoreCatalogController_getCategory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/store/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Products of a category, a search or the whole store, with filters and counts
+         * @description All filters must hold for one and the same variant. Unknown attributes and values are ignored.
+         */
+        get: operations["StoreCatalogController_listProducts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/store/products/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A product with its variants, pictures and specifications */
+        get: operations["StoreCatalogController_getProduct"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/store/search/suggest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Categories and products while typing, in English or Urdu */
+        get: operations["StoreCatalogController_suggest"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/store/settings": {
         parameters: {
             query?: never;
@@ -1078,6 +1166,23 @@ export interface paths {
         };
         /** Brand, theme, contact and checkout rules for the storefront */
         get: operations["SettingsController_getPublic"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/store/sitemap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Slugs of every public category and product */
+        get: operations["StoreCatalogController_sitemap"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1504,6 +1609,44 @@ export interface components {
         ErrorResponseDto: {
             error: components["schemas"]["ErrorBodyDto"];
         };
+        FacetDto: {
+            /** @example color */
+            code: string;
+            /** @enum {string} */
+            display: "CHECKBOX" | "SWATCH" | "RANGE";
+            nameEn: string;
+            nameUr: string | null;
+            /** @description RANGE only: the numbers there are. Filter with filters[<code>]=50-100 */
+            range: components["schemas"]["NumberRangeDto"] | null;
+            /** @enum {string} */
+            type: "SELECT" | "COLOR_SWATCH" | "TEXT" | "NUMBER";
+            /** @example ml */
+            unit: string | null;
+            /** @description Empty for RANGE */
+            values: components["schemas"]["FacetValueDto"][];
+        };
+        FacetsDto: {
+            /** @description In display order. Counts apply every other filter but not the one on the attribute itself */
+            attributes: components["schemas"]["FacetDto"][];
+            /** @description Products that can be bought now */
+            inStock: number;
+            /** @description In paisa */
+            price: components["schemas"]["NumberRangeDto"] | null;
+        };
+        FacetValueDto: {
+            /**
+             * @description Use it in filters[<attribute code>]
+             * @example navy
+             */
+            code: string;
+            /** @example #1F2A44 */
+            colorHex: string | null;
+            /** @description Products left when this value is chosen for the attribute */
+            count: number;
+            labelEn: string;
+            labelUr: string | null;
+            selected: boolean;
+        };
         ForgotPasswordDto: {
             email: string;
         };
@@ -1655,6 +1798,10 @@ export interface components {
             /** @description One value per axis */
             valueIds: string[];
             weightGrams?: number | null;
+        };
+        NumberRangeDto: {
+            max: number;
+            min: number;
         };
         OptionalLocalizedTextDto: {
             en: string | null;
@@ -1931,6 +2078,15 @@ export interface components {
             /** @description WCAG AA contrast failures in the theme. Saving is not blocked. */
             themeWarnings: components["schemas"]["ContrastWarningDto"][];
         };
+        SitemapDto: {
+            categories: components["schemas"]["SitemapEntryDto"][];
+            products: components["schemas"]["SitemapEntryDto"][];
+        };
+        SitemapEntryDto: {
+            slug: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
         SpecificationInputDto: {
             /** Format: uuid */
             attributeId: string;
@@ -2042,6 +2198,71 @@ export interface components {
             /** @description Empty = disabled */
             metaPixelId: string | null;
         };
+        StoreAxisDto: {
+            /** @example size */
+            code: string;
+            nameEn: string;
+            nameUr: string | null;
+            /** @enum {string} */
+            type: "SELECT" | "COLOR_SWATCH" | "TEXT" | "NUMBER";
+            unit: string | null;
+            /** @description Only values some variant has */
+            values: components["schemas"]["StoreAxisValueDto"][];
+        };
+        StoreAxisValueDto: {
+            code: string;
+            colorHex: string | null;
+            /** Format: uuid */
+            id: string;
+            labelEn: string;
+            labelUr: string | null;
+        };
+        StoreCategoryDetailDto: {
+            /** @description From the top level down to the parent; empty for a top-level category */
+            ancestors: components["schemas"]["StoreCategoryLinkDto"][];
+            /** @description Direct subcategories, in display order */
+            children: components["schemas"]["StoreCategoryDto"][];
+            descriptionEn: string | null;
+            descriptionUr: string | null;
+            /** Format: uuid */
+            id: string;
+            image: components["schemas"]["StoreImageDto"] | null;
+            nameEn: string;
+            nameUr: string | null;
+            /**
+             * Format: uuid
+             * @description Null = top level
+             */
+            parentId: string | null;
+            seoDescriptionEn: string | null;
+            seoDescriptionUr: string | null;
+            seoTitleEn: string | null;
+            seoTitleUr: string | null;
+            /** @example mens-shirts */
+            slug: string;
+        };
+        StoreCategoryDto: {
+            /** Format: uuid */
+            id: string;
+            image: components["schemas"]["StoreImageDto"] | null;
+            nameEn: string;
+            nameUr: string | null;
+            /**
+             * Format: uuid
+             * @description Null = top level
+             */
+            parentId: string | null;
+            /** @example mens-shirts */
+            slug: string;
+        };
+        StoreCategoryLinkDto: {
+            /** Format: uuid */
+            id: string;
+            nameEn: string;
+            nameUr: string | null;
+            /** @example mens-shirts */
+            slug: string;
+        };
         StoreCheckoutRulesDto: {
             codEnabled: boolean;
             /** @description Paisa; 0 = none */
@@ -2064,6 +2285,102 @@ export interface components {
             phoneE164: string | null;
             /** @example +923001234567 */
             whatsappE164: string | null;
+        };
+        StoreImageDto: {
+            altEn: string | null;
+            altUr: string | null;
+            /** @description Tiny placeholder; null until READY */
+            blurDataUrl: string | null;
+            /** Format: uuid */
+            id: string;
+            /** @description Narrowest first; empty until READY. Small originals have fewer */
+            renditions: components["schemas"]["ImageRenditionDto"][];
+        };
+        StoreProductCardDto: {
+            /** @description Old price of the cheapest variant, in paisa */
+            compareAtPrice: number | null;
+            /** Format: uuid */
+            id: string;
+            image: components["schemas"]["StoreImageDto"] | null;
+            /** @description False: sold out */
+            inStock: boolean;
+            /** @description Highest price, in paisa; the same as minPrice for one price */
+            maxPrice: number;
+            /** @description Lowest price, in paisa */
+            minPrice: number;
+            nameEn: string;
+            nameUr: string | null;
+            slug: string;
+        };
+        StoreProductDto: {
+            /** @description Empty for a product without choices */
+            axes: components["schemas"]["StoreAxisDto"][];
+            /** @description From the top level down to the primary category */
+            breadcrumbs: components["schemas"]["StoreCategoryLinkDto"][];
+            descriptionEn: string | null;
+            descriptionUr: string | null;
+            /** Format: uuid */
+            id: string;
+            /** @description The first one is the main image */
+            images: components["schemas"]["StoreImageDto"][];
+            /** @description False: every variant is sold out */
+            inStock: boolean;
+            isReturnable: boolean;
+            /** @description Highest price, in paisa */
+            maxPrice: number;
+            /** @description Lowest price, in paisa */
+            minPrice: number;
+            nameEn: string;
+            nameUr: string | null;
+            seoDescriptionEn: string | null;
+            seoDescriptionUr: string | null;
+            seoTitleEn: string | null;
+            seoTitleUr: string | null;
+            shortDescriptionEn: string | null;
+            shortDescriptionUr: string | null;
+            slug: string;
+            specifications: components["schemas"]["StoreSpecificationDto"][];
+            /** Format: date-time */
+            updatedAt: string;
+            /** @description Active ones; at least one */
+            variants: components["schemas"]["StoreVariantDto"][];
+        };
+        StoreProductListDto: {
+            facets: components["schemas"]["FacetsDto"];
+            items: components["schemas"]["StoreProductCardDto"][];
+            page: number;
+            pageSize: number;
+            total: number;
+        };
+        StoreSpecificationDto: {
+            /** @example fabric */
+            code: string;
+            nameEn: string;
+            nameUr: string | null;
+            unit: string | null;
+            values: components["schemas"]["StoreSpecificationTextDto"][];
+        };
+        StoreSpecificationTextDto: {
+            en: string;
+            ur: string | null;
+        };
+        StoreVariantDto: {
+            /** @description Old price, in paisa */
+            compareAtPrice: number | null;
+            /** Format: uuid */
+            id: string;
+            /** @description Ids from the gallery; may be empty */
+            imageIds: string[];
+            inStock: boolean;
+            /** @description In paisa */
+            price: number;
+            sku: string;
+            /** @description One value id per axis, in order */
+            valueIds: string[];
+        };
+        SuggestionsDto: {
+            categories: components["schemas"]["StoreCategoryLinkDto"][];
+            products: components["schemas"]["StoreProductCardDto"][];
         };
         ThemeDto: {
             /** @enum {string} */
@@ -7531,6 +7848,273 @@ export interface operations {
             };
         };
     };
+    StoreCatalogController_listCategories: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["StoreCategoryDto"][];
+                    };
+                };
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    StoreCatalogController_getCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["StoreCategoryDetailDto"];
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    StoreCatalogController_listProducts: {
+        parameters: {
+            query?: {
+                /** @description Slug of a category; its subcategories count too */
+                category?: string;
+                /** @description true: only featured products */
+                featured?: boolean;
+                /** @description By attribute code: value codes separated by commas (filters[color]=navy,red), or a range for RANGE attributes (filters[volume]=50-100, 50- or -100) */
+                filters?: {
+                    [key: string]: string;
+                };
+                /** @description true: only what can be bought now */
+                inStock?: boolean;
+                page?: number;
+                pageSize?: number;
+                /** @description Highest variant price, in paisa */
+                priceMax?: number;
+                /** @description Lowest variant price, in paisa */
+                priceMin?: number;
+                /** @description Search text, in English or Urdu */
+                q?: string;
+                /** @description Default: relevance with a search text, else newest */
+                sort?: "relevance" | "newest" | "price_asc" | "price_desc";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["StoreProductListDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    StoreCatalogController_getProduct: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["StoreProductDto"];
+                    };
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    StoreCatalogController_suggest: {
+        parameters: {
+            query: {
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SuggestionsDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
     SettingsController_getPublic: {
         parameters: {
             query?: never;
@@ -7570,6 +8154,45 @@ export interface operations {
             };
             /** @description Service unavailable */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    StoreCatalogController_sitemap: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SitemapDto"];
+                    };
+                };
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
                 headers: {
                     [name: string]: unknown;
                 };
