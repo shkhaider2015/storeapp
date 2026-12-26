@@ -128,7 +128,9 @@ export async function lastMessage(request: APIRequestContext, to: string): Promi
 /**
  * Picks options of an Ant Design select. Waits until the list has opened: a click during its
  * animation can be lost. A searchable select gets the option typed first: its list is virtual
- * and only draws what is in view, which other suites' records can push out of it.
+ * and only draws what is in view, which other suites' records can push out of it. A single
+ * select is left once its list has closed: while it closes, the list is still on the page (and
+ * axe finds its listbox without a name).
  */
 export async function choose(page: Page, select: Locator, ...options: string[]): Promise<void> {
   await select.click();
@@ -136,9 +138,17 @@ export async function choose(page: Page, select: Locator, ...options: string[]):
     '.ant-select-dropdown:not(.ant-select-dropdown-hidden):not([class*="ant-slide-up-"])',
   );
   const searchable = await select.isEditable().catch(() => false);
+  const multiple = await select.evaluate(
+    (element) => element.closest('.ant-select')?.classList.contains('ant-select-multiple') ?? false,
+  );
   for (const option of options) {
     if (searchable) await select.fill(option);
     await list.getByText(option, { exact: true }).click();
+  }
+  if (!multiple) {
+    await expect(page.locator('.ant-select-dropdown:not(.ant-select-dropdown-hidden)')).toHaveCount(
+      0,
+    );
   }
 }
 
