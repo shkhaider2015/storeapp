@@ -3,7 +3,7 @@
 import { Alert } from 'antd';
 import { useTranslations } from 'next-intl';
 import { isApiError } from '@/lib/api/api-error';
-import { useErrorText } from './use-error-text';
+import { useErrorText } from '@/components/common/use-error-text';
 
 /** A failed request as a translated alert, with the request ID for support. */
 export function ApiErrorAlert({ error, className }: { error: unknown; className?: string }) {

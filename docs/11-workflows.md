@@ -260,7 +260,8 @@ choose "keep discount" (requires note) or "remove". Manual discounts need
   phase **[ASSUMPTION]**.
 - **Guest orders**: when a customer verifies a phone (or email), guest orders with the same
   `contact_phone_e164` (or `contact_email`) and `customer_id IS NULL` are attached
-  automatically and shown in their history (ownership is proven by verification).
+  automatically and shown in their history (ownership is proven by verification). Phase 9
+  publishes `CustomerIdentifierVerifiedEvent`; the linking comes with orders in Phase 11.
 - **Account deletion**: refused while orders are active or returns/refunds open.
   Otherwise: customer row anonymized (name → "Deleted customer", email/phone/password
   cleared, addresses deleted), orders keep financial data but contact/shipping fields are

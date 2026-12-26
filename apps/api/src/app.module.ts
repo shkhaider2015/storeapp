@@ -5,9 +5,12 @@ import { ThrottlingModule } from './core/throttling/throttling.module';
 import { AuditViewerModule } from './modules/audit/audit-viewer.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { CatalogAdminModule } from './modules/catalog/catalog-admin.module';
+import { AccountModule } from './modules/customers/customers.module';
+import { GeographyHttpModule } from './modules/geography/geography.module';
 import { HealthModule } from './modules/health/health.module';
 import { InventoryAdminModule } from './modules/inventory/inventory.module';
 import { MediaAdminModule } from './modules/media/media.module';
+import { MessagingHttpModule } from './modules/messaging/messaging.module';
 import { SettingsHttpModule } from './modules/settings/settings-http.module';
 import { StaffAdminModule } from './modules/staff/staff-admin.module';
 import { StorefrontModule } from './modules/storefront/storefront.module';
@@ -21,6 +24,9 @@ import { StorefrontModule } from './modules/storefront/storefront.module';
     HealthModule,
     SettingsHttpModule,
     AuthModule,
+    AccountModule,
+    GeographyHttpModule,
+    MessagingHttpModule,
     StaffAdminModule,
     AuditViewerModule,
     CatalogAdminModule,

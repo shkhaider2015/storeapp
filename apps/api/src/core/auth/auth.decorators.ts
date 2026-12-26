@@ -7,6 +7,7 @@ import {
 import { ApiCookieAuth, ApiExtension, ApiSecurity } from '@nestjs/swagger';
 import { type Permission } from '@storeapp/shared';
 import type { Request } from 'express';
+import { type AuthenticatedCustomer } from './authenticated-customer';
 import { type AuthenticatedStaff } from './authenticated-staff';
 
 export const AUTH_POLICY = 'auth:policy';
@@ -14,6 +15,7 @@ export const ALLOW_PASSWORD_CHANGE_REQUIRED = 'auth:allowPasswordChangeRequired'
 
 /** Swagger security scheme names (core/swagger/setup-swagger.ts). */
 export const STAFF_COOKIE_SCHEME = 'staff-cookie';
+export const CUSTOMER_COOKIE_SCHEME = 'customer-cookie';
 export const CSRF_SCHEME = 'csrf';
 
 export type AuthPolicy =
@@ -23,7 +25,11 @@ export type AuthPolicy =
   /** Staff holding every listed permission. */
   | { kind: 'permissions'; all: Permission[] }
   /** Staff holding at least one listed permission; the service checks the rest. */
-  | { kind: 'anyPermission'; any: Permission[] };
+  | { kind: 'anyPermission'; any: Permission[] }
+  /** A signed-in customer. */
+  | { kind: 'customer' }
+  /** Anyone; a valid customer session is recognised. */
+  | { kind: 'optionalCustomer' };
 
 const staffDocs = (permissions: Permission[], mode: 'all' | 'any') =>
   applyDecorators(
@@ -60,14 +66,41 @@ export const RequireAnyPermission = (...permissions: [Permission, ...Permission[
     staffDocs(permissions, 'any'),
   );
 
+/** A signed-in customer. The service must still check that they own what they ask for. */
+export const CustomerOnly = () =>
+  applyDecorators(
+    SetMetadata<string, AuthPolicy>(AUTH_POLICY, { kind: 'customer' }),
+    ApiCookieAuth(CUSTOMER_COOKIE_SCHEME),
+    ApiSecurity(CSRF_SCHEME),
+  );
+
+/** Guests and customers; read who it is with @OptionalCustomer(). */
+export const CustomerOrGuest = () =>
+  SetMetadata<string, AuthPolicy>(AUTH_POLICY, { kind: 'optionalCustomer' });
+
 /** Reachable while the user must still replace a temporary password. */
 export const AllowPasswordChangeRequired = () => SetMetadata(ALLOW_PASSWORD_CHANGE_REQUIRED, true);
 
-/** The signed-in staff user (set by StaffAuthGuard). */
+/** The signed-in staff user (set by AuthGuard). */
 export const CurrentStaff = createParamDecorator(
   (_data: unknown, ctx: ExecutionContext): AuthenticatedStaff => {
     const staff = ctx.switchToHttp().getRequest<Request>().staff;
     if (!staff) throw new Error('CurrentStaff used on a route without staff authentication');
     return staff;
   },
+);
+
+/** The signed-in customer (set by AuthGuard on @CustomerOnly routes). */
+export const CurrentCustomer = createParamDecorator(
+  (_data: unknown, ctx: ExecutionContext): AuthenticatedCustomer => {
+    const customer = ctx.switchToHttp().getRequest<Request>().customer;
+    if (!customer) throw new Error('CurrentCustomer used on a route without @CustomerOnly');
+    return customer;
+  },
+);
+
+/** The signed-in customer on a @CustomerOrGuest route, or undefined for a guest. */
+export const OptionalCustomer = createParamDecorator(
+  (_data: unknown, ctx: ExecutionContext): AuthenticatedCustomer | undefined =>
+    ctx.switchToHttp().getRequest<Request>().customer,
 );

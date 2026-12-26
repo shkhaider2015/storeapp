@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
-import { signInAsSuperAdmin } from './support';
+import { choose, signInAsSuperAdmin } from './support';
 
 /**
  * Phase 5 "done when": the clothing and perfume attribute sets can be modelled from the
@@ -59,14 +59,6 @@ async function openSection(page: Page, name: string) {
     .getByRole('link', { name })
     .click();
   await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
-}
-
-async function choose(page: Page, select: Locator, option: string) {
-  await select.click();
-  await page
-    .locator('.ant-select-dropdown:not(.ant-select-dropdown-hidden)')
-    .getByText(option, { exact: true })
-    .click();
 }
 
 async function closeDrawer(page: Page, drawer: Locator) {

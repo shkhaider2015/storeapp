@@ -70,7 +70,17 @@
     "PRODUCT_PUBLISHED": "This product is published. Unpublish it first.",
     "PRODUCT_HAS_VARIANTS": "The existing variants depend on this. Delete them first.",
     "VARIANT_HAS_STOCK": "There is still stock. Bring it to zero first.",
-    "INSUFFICIENT_STOCK": "There is not enough stock for this."
+    "INSUFFICIENT_STOCK": "There is not enough stock for this.",
+    "OTP_INVALID": "That code is wrong or has expired.",
+    "OTP_ATTEMPTS_EXCEEDED": "Too many wrong codes. Ask for a new one.",
+    "OTP_RATE_LIMITED": "Too many requests. Please wait a while and try again.",
+    "IDENTIFIER_IN_USE": "Another account already uses this.",
+    "PASSWORD_REQUIRED": "Enter your password to continue.",
+    "EMAIL_NOT_VERIFIED": "Your email address isn't confirmed yet. Open the link we've emailed you.",
+    "ACCOUNT_SUSPENDED": "This account is suspended. Please contact the store.",
+    "ADDRESS_LIMIT_REACHED": "You've saved as many addresses as you can. Delete one first.",
+    "TEMPLATE_REQUIRED": "Customers can't sign in without this message, so it must stay active.",
+    "WEBHOOK_SIGNATURE_INVALID": "The sender of this request couldn't be verified."
   },
   "validation": {
     "required": "Required",
@@ -114,13 +124,19 @@
     "notInStock": "Only {stock} in stock",
     "notZero": "Enter a number other than 0",
     "number": "Enter a number, e.g. 50 or 2.5",
-    "rangeOrder": "The first value must not be higher than the second"
+    "rangeOrder": "The first value must not be higher than the second",
+    "mobile": "Enter a Pakistani mobile number, e.g. 0300 1234567",
+    "otpCode": "Enter the 6-digit code",
+    "identifier": "Enter an email address or a Pakistani mobile number",
+    "postalCode": "5 digits, e.g. 54000",
+    "placeholders": "Use only the placeholders listed below, and keep the code or link the message is about"
   },
   "store": {
     "layout": {
       "skipToContent": "Skip to content",
       "footer": "© {year} {brand}",
-      "categories": "Categories"
+      "categories": "Categories",
+      "account": "My account"
     },
     "home": {
       "hero": {
@@ -222,6 +238,175 @@
       "category": "Category",
       "results": "Results for “{q}”",
       "all": "All products"
+    },
+    "auth": {
+      "wait": {
+        "seconds": "Please wait {seconds, plural, one {# second} other {# seconds}} before trying again.",
+        "minutes": "Please wait {minutes, plural, one {# minute} other {# minutes}} before trying again."
+      },
+      "code": {
+        "sentTo": "If we can text <phone></phone>, a code is on its way. It works for {minutes} minutes.",
+        "label": "Code",
+        "resendIn": "Send a new code in {seconds} s",
+        "resend": "Send a new code",
+        "changePhone": "Change the number"
+      },
+      "password": {
+        "new": "New password",
+        "rules": "Use {min} or more characters. A short sentence is easy to remember and hard to guess.",
+        "confirm": "Repeat the password"
+      },
+      "phone": {
+        "label": "Mobile number",
+        "hint": "E.g. 0300 1234567",
+        "submit": "Text me a code"
+      },
+      "checkEmail": {
+        "title": "Check your email",
+        "register": "We've sent an email to <email></email>. Open the link in it to finish creating your account.",
+        "reset": "If that address has an account, a reset link is on its way. It works for {minutes} minutes."
+      },
+      "login": {
+        "title": "Sign in",
+        "methods": "How to sign in",
+        "withPhone": "Mobile code",
+        "withPassword": "Password",
+        "phoneLead": "We'll text you a code. If you're new here, this also creates your account.",
+        "identifier": "Email or mobile number",
+        "password": "Password",
+        "submit": "Sign in",
+        "wrong": "The email, mobile number or password is incorrect.",
+        "forgot": "Forgot your password?",
+        "noAccount": "New here?",
+        "register": "Create an account with email"
+      },
+      "register": {
+        "title": "Create an account",
+        "lead": "Use your email address and a password, or skip this and",
+        "withPhone": "sign in with a mobile code",
+        "fullName": "Full name",
+        "email": "Email",
+        "password": "Password",
+        "submit": "Create account",
+        "haveAccount": "Already have an account?",
+        "signIn": "Sign in"
+      },
+      "forgot": {
+        "title": "Reset your password",
+        "lead": "Enter your email address to get a reset link, or your mobile number to get a code.",
+        "identifier": "Email or mobile number",
+        "submit": "Continue",
+        "back": "Back to sign in"
+      },
+      "reset": {
+        "title": "Choose a new password",
+        "submit": "Save password",
+        "doneTitle": "Password changed",
+        "doneDescription": "You've been signed out everywhere. Sign in with your new password.",
+        "signIn": "Go to sign in",
+        "invalidTitle": "This link doesn't work",
+        "invalidDescription": "It may have expired or been used already. Reset links work once, for {minutes} minutes.",
+        "requestNew": "Request a new link"
+      },
+      "verify": {
+        "title": "Confirm your email address",
+        "lead": "Press the button to confirm that this email address is yours.",
+        "passwordLead": "Enter the password of your account to confirm this email address and sign in.",
+        "wrongPassword": "The password is incorrect.",
+        "submit": "Confirm email",
+        "doneTitle": "Email confirmed",
+        "doneDescription": "<email></email> is now on your account.",
+        "continue": "Go to my account",
+        "invalidTitle": "This link doesn't work",
+        "invalidDescription": "It may have expired or been used already. These links work once, for {hours} hours. Sign in with your password to get a new one.",
+        "signInFirst": "Sign in to your account first, then open the link in the email again.",
+        "signIn": "Go to sign in"
+      }
+    },
+    "account": {
+      "shell": {
+        "menu": "Account",
+        "profile": "Profile",
+        "addresses": "Addresses",
+        "signOut": "Sign out",
+        "loading": "Loading your account…",
+        "retry": "Try again"
+      },
+      "profile": {
+        "title": "Profile",
+        "fullName": "Full name",
+        "language": "Language of messages",
+        "languageHint": "For the texts and emails we send you.",
+        "save": "Save",
+        "saved": "Changes saved"
+      },
+      "signIn": {
+        "title": "Ways to sign in",
+        "lead": "Changing your password signs you out on your other devices.",
+        "none": "Not added",
+        "add": "Add",
+        "change": "Change",
+        "cancel": "Cancel",
+        "phone": {
+          "title": "Mobile number",
+          "add": "Add a mobile number",
+          "change": "Change the mobile number",
+          "submit": "Confirm number",
+          "saved": "Your mobile number is confirmed."
+        },
+        "email": {
+          "title": "Email",
+          "add": "Add an email address",
+          "change": "Change the email address",
+          "label": "New email address",
+          "submit": "Send a confirmation link",
+          "sent": "We've sent a link to <email></email>. The address changes once you open it."
+        },
+        "password": {
+          "title": "Password",
+          "isSet": "Set",
+          "add": "Add a password",
+          "change": "Change the password",
+          "lead": "A password lets you sign in without waiting for a code.",
+          "current": "Current password",
+          "wrongCurrent": "This isn't your current password",
+          "submit": "Save password",
+          "saved": "Your password is saved."
+        }
+      },
+      "addresses": {
+        "title": "Addresses",
+        "add": "Add an address",
+        "empty": "You haven't saved any addresses yet.",
+        "full": "You can save up to {max} addresses. Delete one to add another.",
+        "default": "Default",
+        "edit": "Edit",
+        "editNamed": "Edit {name}",
+        "delete": "Delete",
+        "deleteNamed": "Delete {name}",
+        "confirmDelete": "Delete this address?",
+        "keep": "Keep it",
+        "form": {
+          "addTitle": "Add an address",
+          "editTitle": "Edit address",
+          "fullName": "Recipient's name",
+          "phone": "Mobile number for the courier",
+          "city": "City",
+          "chooseCity": "Choose a city",
+          "area": "Area",
+          "addressLine1": "Address",
+          "addressLine1Hint": "House or flat number and street",
+          "addressLine2": "More address details",
+          "landmark": "Landmark",
+          "landmarkHint": "E.g. opposite the main mosque",
+          "postalCode": "Postal code",
+          "label": "Name for this address",
+          "labelHint": "E.g. Home or Office",
+          "isDefault": "Use as my default address",
+          "save": "Save address",
+          "cancel": "Cancel"
+        }
+      }
     }
   },
   "admin": {
@@ -238,7 +423,8 @@
       "staff": "Staff",
       "roles": "Roles",
       "settings": "Settings",
-      "auditLogs": "Audit log"
+      "auditLogs": "Audit log",
+      "messageTemplates": "Message templates"
     },
     "shell": {
       "loadFailed": "Couldn't load your account",
@@ -248,7 +434,7 @@
       "signOut": "Sign out",
       "menuLabel": "Admin sections",
       "area": "Store admin",
-      "userMenu": "Your account"
+      "userMenu": "Your account, {name}"
     },
     "home": {
       "title": "Admin",
@@ -263,7 +449,8 @@
         "settings": "Shipping, cash on delivery, brand and theme.",
         "auditLogs": "Who changed what, and when.",
         "products": "Create, price and publish what the store sells.",
-        "inventory": "Stock levels, corrections and history."
+        "inventory": "Stock levels, corrections and history.",
+        "messageTemplates": "Edit the texts and emails customers get."
       }
     },
     "login": {
@@ -1080,6 +1267,62 @@
         "by": "By",
         "system": "System",
         "loadMore": "Load more"
+      }
+    },
+    "messageTemplates": {
+      "title": "Message templates",
+      "description": "The texts and emails customers get, in both languages.",
+      "active": "Active",
+      "inactive": "Inactive",
+      "edit": "Edit",
+      "editNamed": "Edit {event}, {channel}, {language}",
+      "columns": {
+        "event": "Message",
+        "channel": "Channel",
+        "language": "Language",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "event": {
+        "OTP": "Sign-in code",
+        "EMAIL_VERIFY": "Confirm email address",
+        "PASSWORD_RESET": "Reset password",
+        "ACCOUNT_EXISTS": "Account already exists"
+      },
+      "channel": {
+        "SMS": "SMS",
+        "WHATSAPP": "WhatsApp",
+        "EMAIL": "Email"
+      },
+      "variable": {
+        "brand": "Store name",
+        "name": "Customer's name",
+        "code": "The code",
+        "link": "The link",
+        "minutes": "Minutes it works for",
+        "hours": "Hours it works for"
+      },
+      "form": {
+        "title": "{event}: {channel}, {language}",
+        "subject": "Subject",
+        "body": "Text",
+        "emailBodyHint": "Plain text. An empty line starts a new paragraph.",
+        "variables": "These placeholders are replaced when the message is sent:",
+        "whatsappHint": "Customers get the text WhatsApp approved, not this one. Keep this copy the same, so the message log is right.",
+        "providerRef": "Approved template ID",
+        "providerRefHint": "The Content SID from Twilio, starting with HX. Without it, WhatsApp isn't used.",
+        "alwaysActive": "Customers can't sign in without this message, so it's always active.",
+        "save": "Save",
+        "preview": "Preview",
+        "cancel": "Cancel",
+        "saved": "Changes saved",
+        "reloadHint": "Close this form and open it again to see the latest text."
+      },
+      "preview": {
+        "title": "Preview",
+        "hint": "With example values. Nothing is saved or sent.",
+        "email": "Email preview",
+        "sms": "{length} characters, billed as {segments, plural, one {# SMS} other {# SMS}}"
       }
     }
   },

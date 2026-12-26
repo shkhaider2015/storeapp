@@ -37,7 +37,7 @@ export class AuditSubscriber implements EntitySubscriberInterface {
         entityType: options.entityType,
         entityId: entityId(event.metadata, event.entity),
         before: null,
-        after: snapshot(event.metadata, options, event.entity),
+        after: masked(options, snapshot(event.metadata, options, event.entity)),
       },
       event.manager,
     );
@@ -57,8 +57,10 @@ export class AuditSubscriber implements EntitySubscriberInterface {
         action: `${options.entityType}.update`,
         entityType: options.entityType,
         entityId: entityId(event.metadata, event.databaseEntity ?? event.entity),
-        before,
-        after,
+        before: before && masked(options, before),
+        after: masked(options, after),
+        // Two values can look the same once masked.
+        metadata: options.mask && before ? { changed: changedKeys(before, after) } : undefined,
       },
       event.manager,
     );
@@ -73,7 +75,7 @@ export class AuditSubscriber implements EntitySubscriberInterface {
         action: `${options.entityType}.soft_delete`,
         entityType: options.entityType,
         entityId: row ? entityId(event.metadata, row) : String(event.entityId),
-        before: row ? snapshot(event.metadata, options, row) : null,
+        before: row ? masked(options, snapshot(event.metadata, options, row)) : null,
         after: null,
       },
       event.manager,
@@ -90,7 +92,7 @@ export class AuditSubscriber implements EntitySubscriberInterface {
         action: `${options.entityType}.delete`,
         entityType: options.entityType,
         entityId: row ? entityId(event.metadata, row) : String(event.entityId),
-        before: row ? snapshot(event.metadata, options, row) : null,
+        before: row ? masked(options, snapshot(event.metadata, options, row)) : null,
         after: null,
       },
       event.manager,
@@ -123,6 +125,19 @@ function snapshot(
 
 const json = (v: unknown) => JSON.stringify(v instanceof Date ? v.toISOString() : (v ?? null));
 
+function changedKeys(before: Snapshot, after: Snapshot): string[] {
+  return Object.keys(after).filter((key) => json(before[key]) !== json(after[key]));
+}
+
 function hasChanges(before: Snapshot, after: Snapshot): boolean {
-  return Object.keys(after).some((key) => json(before[key]) !== json(after[key]));
+  return changedKeys(before, after).length > 0;
+}
+
+function masked(options: AuditedOptions, values: Snapshot): Snapshot {
+  if (!options.mask) return values;
+  const out = { ...values };
+  for (const [key, mask] of Object.entries(options.mask)) {
+    if (typeof out[key] === 'string') out[key] = mask(out[key]);
+  }
+  return out;
 }

@@ -144,7 +144,11 @@ export function AdminShell({ children }: { children: ReactNode }) {
             <LocaleSwitch />
             <ThemeSwitch />
             <Dropdown menu={userMenu} trigger={['click']}>
-              <Button type="text" icon={<UserOutlined />} aria-label={t('userMenu')}>
+              <Button
+                type="text"
+                icon={<UserOutlined />}
+                aria-label={t('userMenu', { name: me.fullName })}
+              >
                 <span className={styles.userName}>{me.fullName}</span>
                 <DownOutlined />
               </Button>

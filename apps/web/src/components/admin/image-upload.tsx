@@ -21,7 +21,7 @@ import {
 import { type ApiError } from '@/lib/api/api-error';
 import { ImageThumbView } from './image-thumb';
 import styles from './image-upload.module.scss';
-import { useErrorText } from './use-error-text';
+import { useErrorText } from '@/components/common/use-error-text';
 
 const MEGABYTE = 1024 * 1024;
 

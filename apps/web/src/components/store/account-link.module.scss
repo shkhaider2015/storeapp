@@ -1,0 +1,15 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 44px;
+  block-size: 44px;
+  font-size: 1.125rem;
+  color: $color-text;
+  border-radius: $radius-pill;
+
+  @include focus-ring;
+}

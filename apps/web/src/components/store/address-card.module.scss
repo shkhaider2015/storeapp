@@ -1,0 +1,29 @@
+@use 'tokens' as *;
+@use 'clay' as *;
+
+.card {
+  display: grid;
+  gap: $space-3;
+  padding: $space-5;
+}
+
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2;
+  align-items: center;
+  margin: 0;
+  font-size: 1.125rem;
+  overflow-wrap: anywhere;
+}
+
+.badge {
+  @include clay-badge(success);
+}
+
+.lines {
+  display: grid;
+  gap: $space-1;
+  font-style: normal;
+  overflow-wrap: anywhere;
+}

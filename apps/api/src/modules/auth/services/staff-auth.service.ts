@@ -29,18 +29,13 @@ import { StaffInvitedEvent, StaffLinkRequestedEvent } from '../../staff/events/s
 import { StaffCredentialsService } from '../../staff/services/staff-credentials.service';
 import { StaffService, type StaffUserView } from '../../staff/services/staff.service';
 import { AuthTokenPurpose, AuthTokenSubject } from '../entities/auth-token.entity';
+import { accountLocked, invalidCredentials, linkInvalid, sessionExpired } from '../auth-errors';
+import { type IssuedSession } from '../issued-session';
 import { LinkTokenService } from './link-token.service';
 
 const SESSION_TTL_MS = StaffAuthRules.SESSION_HOURS * 3_600_000;
 const INVITE_TTL_MS = StaffAuthRules.INVITE_LINK_HOURS * 3_600_000;
 const RESET_TTL_MS = StaffAuthRules.PASSWORD_RESET_LINK_MINUTES * 60_000;
-
-export interface IssuedSession {
-  accessToken: string;
-  refreshToken: string;
-  accessExpiresAt: Date;
-  sessionExpiresAt: Date;
-}
 
 export interface StaffProfile extends StaffUserView {
   permissions: Permission[];
@@ -123,7 +118,7 @@ export class StaffAuthService {
   /** Rotates the refresh token. A replayed (stolen) token ends the whole session. */
   async refresh(refreshToken: string | undefined): Promise<IssuedSession> {
     if (!refreshToken) throw sessionExpired();
-    const result = await this.sessions.rotate(refreshToken);
+    const result = await this.sessions.rotate(Audience.STAFF, refreshToken);
     if (result.status === 'reuse') {
       this.logger.warn({ staffUserId: result.userId }, 'Refresh token reuse: session revoked');
       await this.audit.record({
@@ -158,7 +153,7 @@ export class StaffAuthService {
 
   /** Ends the session of the refresh token (or, failing that, of the access token). */
   async logout(refreshToken: string | undefined, accessToken: string | undefined): Promise<void> {
-    let found = refreshToken ? await this.sessions.find(refreshToken) : null;
+    let found = refreshToken ? await this.sessions.find(Audience.STAFF, refreshToken) : null;
     if (!found && accessToken) {
       const claims = this.tokens.verify(accessToken, Audience.STAFF);
       if (claims) found = { sessionId: claims.sid, userId: claims.sub };
@@ -274,8 +269,9 @@ export class StaffAuthService {
   ): Promise<void> {
     // Hash first, so a failure here never burns the single-use link.
     const hash = await hashPassword(newPassword);
-    const staffUserId = await this.linkTokens.consume(token, AuthTokenSubject.STAFF, purpose);
-    if (!staffUserId) throw linkInvalid();
+    const link = await this.linkTokens.consume(token, AuthTokenSubject.STAFF, purpose);
+    if (!link) throw linkInvalid();
+    const staffUserId = link.subjectId;
     // Whoever holds the emailed link acts as that staff user.
     this.cls.set('actor', { type: AuditActorType.STAFF, id: staffUserId });
     await this.credentials.setPassword(
@@ -304,37 +300,4 @@ export class StaffAuthService {
       metadata: { reason, email: maskEmail(email.trim().toLowerCase()) },
     });
   }
-}
-
-function invalidCredentials(): DomainError {
-  return new DomainError(
-    ErrorCode.INVALID_CREDENTIALS,
-    'The email or password is not correct',
-    HttpStatus.UNAUTHORIZED,
-  );
-}
-
-function accountLocked(until: Date | null): DomainError {
-  return new DomainError(
-    ErrorCode.ACCOUNT_LOCKED,
-    'Too many wrong passwords. Try again later or reset your password.',
-    HttpStatus.LOCKED,
-    until ? [{ field: 'lockedUntil', message: until.toISOString() }] : undefined,
-  );
-}
-
-function sessionExpired(): DomainError {
-  return new DomainError(
-    ErrorCode.SESSION_EXPIRED,
-    'Your session has ended. Sign in again.',
-    HttpStatus.UNAUTHORIZED,
-  );
-}
-
-function linkInvalid(): DomainError {
-  return new DomainError(
-    ErrorCode.LINK_INVALID,
-    'This link is invalid or has expired',
-    HttpStatus.BAD_REQUEST,
-  );
 }

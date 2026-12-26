@@ -39,8 +39,11 @@ events/           domain event classes
 - Every admin handler has `@RequirePermissions(Permission.X, …)` (all of) or
   `@RequireAnyPermission(…)` (any of) with codes from `packages/shared` (`Permission`).
   `@StaffOnly()` is for staff routes that need no permission (e.g. `/auth/staff/me`).
-  The global `StaffAuthGuard` refuses an `/admin` route with no staff policy (fail
-  closed), and an e2e test fails if an admin operation lacks `x-permissions` in Swagger.
+  The global `AuthGuard` refuses an `/admin` route with no staff policy (fail closed), and an e2e test fails if an admin operation lacks `x-permissions` in Swagger.
+- Customer routes carry `@CustomerOnly()` (put it on the controller: the guard treats a route
+  without a policy outside `/admin` as public); `@CustomerOrGuest()` and `@OptionalCustomer()` are
+  for routes guests may use too. Read the customer with `@CurrentCustomer()` and put their id
+  in every query: somebody else's record is a 404.
 - Read the signed-in staff member with `@CurrentStaff()`; never trust ids from the body
   for "who is acting". The guard also sets the cls actor for auditing.
 - Routes a user with a temporary password may call carry `@AllowPasswordChangeRequired()`.
@@ -55,7 +58,11 @@ events/           domain event classes
 
 - Controllers are thin: parse, call one service method, return. No business logic.
 - Global `ValidationPipe` with `whitelist`, `forbidNonWhitelisted`, `transform`.
-- DTO limits and regexes import from `packages/shared` (`limits.ts`, `regex.ts`).
+- DTO limits and regexes import from `packages/shared` (`limits.ts`, `regex.ts`). Use the
+  field decorators of `core/http/fields.ts` (`TextField`, `EmailField`, `PkMobileField`,
+  `NewPasswordField`, …): validation, normalization and Swagger in one.
+- Whatever makes us text or email somebody goes through `ContactLimiter` first, before the
+  account is looked up, and answers the same whether or not there is one.
 - Every controller has `@ApiTags`; every DTO property has `@ApiProperty`; each endpoint
   declares its auth scheme and error responses through the shared decorator.
 - Responses go through the envelope interceptor: `{ data, meta? }`. Return a

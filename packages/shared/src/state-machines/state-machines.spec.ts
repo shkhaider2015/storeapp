@@ -2,6 +2,7 @@ import { ActorType } from '../enums/actor-type';
 import {
   CategoryStatus,
   ImageStatus,
+  MessageStatus,
   OrderStatus,
   PaymentStatus,
   ProductStatus,
@@ -13,6 +14,7 @@ import {
   categoryMachine,
   findTransition,
   imageMachine,
+  messageMachine,
   orderMachine,
   paymentMachine,
   productMachine,
@@ -175,5 +177,13 @@ describe('product machines', () => {
     expect(findTransition(variantMachine, S.ACTIVE, 'DISABLE')?.to).toBe(S.DISABLED);
     expect(findTransition(variantMachine, S.DISABLED, 'ENABLE')?.to).toBe(S.ACTIVE);
     for (const t of variantMachine.transitions) expect(t.actors).toEqual([ActorType.STAFF]);
+  });
+});
+
+describe('message machine', () => {
+  it('takes a delivery report before the send was recorded, and ignores late ones', () => {
+    expect(findTransition(messageMachine, MessageStatus.QUEUED, 'DELIVER')?.to).toBe('DELIVERED');
+    expect(findTransition(messageMachine, MessageStatus.DELIVERED, 'SEND')).toBeUndefined();
+    expect(findTransition(messageMachine, MessageStatus.DELIVERED, 'FAIL')).toBeUndefined();
   });
 });

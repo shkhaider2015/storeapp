@@ -29,9 +29,13 @@ const QUIET_ROUTES = [
         pinoHttp: {
           level: config.get('LOG_LEVEL'),
           genReqId: (req, res) => resolveRequestId(req, res),
-          // Staff id only (never email or name); set by StaffAuthGuard.
-          customProps: (req: IncomingMessage & { staff?: { id: string } }) =>
-            req.staff ? { userId: req.staff.id } : {},
+          // The id only (never email, phone or name); set by AuthGuard.
+          customProps: (
+            req: IncomingMessage & { staff?: { id: string }; customer?: { id: string } },
+          ) => {
+            if (req.staff) return { userId: req.staff.id };
+            return req.customer ? { customerId: req.customer.id } : {};
+          },
           redact: { paths: REDACT_PATHS, censor: '[REDACTED]' },
           serializers: {
             req: (req: IncomingMessage & { id?: string }) => ({

@@ -2,7 +2,7 @@ import { Body, Controller, Get, HttpCode, Post, Req, Res } from '@nestjs/common'
 import { ApiOperation, ApiSecurity, ApiTags } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
 import { AuthCookies } from '../../../core/auth/auth-cookies';
-import { StaffCookie } from '../../../core/auth/auth.constants';
+import { Audience, StaffCookie } from '../../../core/auth/auth.constants';
 import {
   AllowPasswordChangeRequired,
   CSRF_SCHEME,
@@ -25,7 +25,8 @@ import {
   StaffProfileDto,
   StaffSessionDto,
 } from '../dto/staff-auth.dto';
-import { type IssuedSession, StaffAuthService } from '../services/staff-auth.service';
+import { sessionExpiry } from '../issued-session';
+import { StaffAuthService } from '../services/staff-auth.service';
 
 const cookie = (req: Request, name: string) =>
   (req.cookies as Record<string, string | undefined> | undefined)?.[name];
@@ -59,8 +60,8 @@ export class StaffAuthController {
     @Res({ passthrough: true }) res: Response,
   ): Promise<StaffLoginResultDto> {
     const { session, profile } = await this.auth.login(body.email, body.password);
-    this.cookies.setStaffSession(res, session, true);
-    return { ...expiry(session), user: profile };
+    this.cookies.setSession(res, Audience.STAFF, session, true);
+    return { ...sessionExpiry(session), user: profile };
   }
 
   @Post('refresh')
@@ -79,10 +80,10 @@ export class StaffAuthController {
   ): Promise<StaffSessionDto> {
     try {
       const session = await this.auth.refresh(cookie(req, StaffCookie.REFRESH));
-      this.cookies.setStaffSession(res, session, false);
-      return expiry(session);
+      this.cookies.setSession(res, Audience.STAFF, session, false);
+      return sessionExpiry(session);
     } catch (err) {
-      this.cookies.clearStaffSession(res);
+      this.cookies.clearSession(res, Audience.STAFF);
       throw err;
     }
   }
@@ -95,7 +96,7 @@ export class StaffAuthController {
   @ApiErrorResponses(403, 429)
   async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<void> {
     await this.auth.logout(cookie(req, StaffCookie.REFRESH), cookie(req, StaffCookie.ACCESS));
-    this.cookies.clearStaffSession(res);
+    this.cookies.clearSession(res, Audience.STAFF);
   }
 
   @Get('me')
@@ -125,8 +126,8 @@ export class StaffAuthController {
     @Res({ passthrough: true }) res: Response,
   ): Promise<StaffSessionDto> {
     const session = await this.auth.changePassword(staff, body.currentPassword, body.newPassword);
-    this.cookies.setStaffSession(res, session, true);
-    return expiry(session);
+    this.cookies.setSession(res, Audience.STAFF, session, true);
+    return sessionExpiry(session);
   }
 
   @Post('password/forgot')
@@ -168,8 +169,4 @@ export class StaffAuthController {
   async acceptInvite(@Body() body: SetPasswordWithLinkDto): Promise<void> {
     await this.auth.acceptInvite(body.token, body.password);
   }
-}
-
-function expiry(session: IssuedSession): StaffSessionDto {
-  return { accessExpiresAt: session.accessExpiresAt, sessionExpiresAt: session.sessionExpiresAt };
 }

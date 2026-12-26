@@ -1,8 +1,9 @@
 import type { Breadcrumb, ErrorEvent } from '@sentry/nextjs';
 import { isSensitiveKey, REDACTED, redact, scrubText } from '@storeapp/shared';
 
-/** Requests whose bodies are never sent (sign-in, passwords, checkout). */
-const BODY_FREE = /\/(auth|checkout|payments|admin\/(login|reset-password|accept-invite))(\/|$|\?)/;
+/** Requests whose bodies are never sent (sign-in, passwords, accounts, checkout). */
+const BODY_FREE =
+  /\/(auth|account|checkout|payments|admin\/(login|reset-password|accept-invite))(\/|$|\?)/;
 
 /** Query values that look like secrets are replaced; link tokens live in the fragment. */
 export function scrubUrl(url: string | undefined): string | undefined {

@@ -1,3 +1,4 @@
+import { Patterns } from '@storeapp/shared';
 import { z } from 'zod';
 
 const bool = z.enum(['true', 'false', '1', '0']).transform((v) => v === 'true' || v === '1');
@@ -64,13 +65,37 @@ export const envSchema = z
       .optional(),
 
     // Email (docs/conventions/integrations.md)
-    EMAIL_PROVIDER: z.enum(['smtp', 'mock']).optional(),
+    EMAIL_PROVIDER: z.enum(['ses', 'smtp', 'mock']).optional(),
     EMAIL_FROM: z.string().min(3).default('Storeapp <no-reply@storeapp.local>'),
     SMTP_HOST: z.string().min(1).default('localhost'),
     SMTP_PORT: z.coerce.number().int().positive().default(1025),
     SMTP_SECURE: bool.default(false),
     SMTP_USER: z.string().min(1).optional(),
     SMTP_PASSWORD: z.string().min(1).optional(),
+
+    /** Amazon SES (EMAIL_PROVIDER=ses). Without the two keys the server's IAM role is used. */
+    SES_REGION: z.string().min(1).default('us-east-1'),
+    SES_ACCESS_KEY_ID: z.string().min(1).optional(),
+    SES_SECRET_ACCESS_KEY: z.string().min(1).optional(),
+
+    // SMS and WhatsApp (docs/07-integrations.md §3). Without credentials they are "not configured".
+    MESSAGING_PROVIDER: z.enum(['twilio', 'mailbox', 'mock']).optional(),
+    TWILIO_ACCOUNT_SID: z
+      .string()
+      .regex(/^AC[0-9a-f]{32}$/i)
+      .optional(),
+    /** Signs in to the API and verifies the signature of status callbacks. */
+    TWILIO_AUTH_TOKEN: z.string().min(1).optional(),
+    /** Sender of SMS: a number, short code or sender ID, or else a messaging service. */
+    TWILIO_SMS_FROM: z.string().min(1).optional(),
+    TWILIO_MESSAGING_SERVICE_SID: z
+      .string()
+      .regex(/^MG[0-9a-f]{32}$/i)
+      .optional(),
+    /** WhatsApp sender in E.164. Without it there is no WhatsApp fallback. */
+    TWILIO_WHATSAPP_FROM: z.string().regex(Patterns.E164).optional(),
+    /** Where Twilio reports deliveries. Defaults to the webhook route under WEB_BASE_URL. */
+    TWILIO_STATUS_CALLBACK_URL: z.url({ protocol: /^https$/ }).optional(),
 
     // Object storage (docs/07-integrations.md §8). Without credentials uploads are "not configured".
     STORAGE_PROVIDER: z.enum(['s3', 'mock']).optional(),
@@ -101,15 +126,36 @@ export const envSchema = z
     WEB_REVALIDATE_URLS: env.WEB_REVALIDATE_URLS ?? [env.WEB_BASE_URL],
     // Tests never send real email; development defaults to Mailpit over SMTP.
     EMAIL_PROVIDER: env.EMAIL_PROVIDER ?? (env.NODE_ENV === 'test' ? 'mock' : 'smtp'),
+    // Development reads its text messages in Mailpit.
+    MESSAGING_PROVIDER:
+      env.MESSAGING_PROVIDER ??
+      ({ test: 'mock', development: 'mailbox' } as Record<string, 'mock' | 'mailbox'>)[
+        env.NODE_ENV
+      ] ??
+      'twilio',
     STORAGE_PROVIDER: env.STORAGE_PROVIDER ?? (env.NODE_ENV === 'test' ? 'mock' : 's3'),
   }))
   .superRefine((env, ctx) => {
-    for (const provider of ['EMAIL_PROVIDER', 'STORAGE_PROVIDER'] as const) {
-      if (env[provider] === 'mock' && env.NODE_ENV === 'production') {
+    for (const name of ['EMAIL_PROVIDER', 'MESSAGING_PROVIDER', 'STORAGE_PROVIDER'] as const) {
+      const provider = env[name];
+      if (['mock', 'mailbox'].includes(provider) && env.NODE_ENV === 'production') {
         ctx.addIssue({
           code: 'custom',
-          path: [provider],
-          message: 'mock is not allowed in production',
+          path: [name],
+          message: `${provider} is not allowed in production`,
+        });
+      }
+    }
+    const together = [
+      ['TWILIO_ACCOUNT_SID', 'TWILIO_AUTH_TOKEN'],
+      ['SES_ACCESS_KEY_ID', 'SES_SECRET_ACCESS_KEY'],
+    ] as const;
+    for (const [first, second] of together) {
+      if (Boolean(env[first]) !== Boolean(env[second])) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [second],
+          message: `Set ${first} and ${second} together`,
         });
       }
     }

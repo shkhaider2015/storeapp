@@ -13,6 +13,7 @@ function applyTestEnv(env = process.env) {
   env.SENTRY_DSN = '';
   env.JWT_ACCESS_SECRET = env.JWT_ACCESS_SECRET || 'e2e-only-access-token-secret-0123456789';
   env.EMAIL_PROVIDER = 'mock';
+  env.MESSAGING_PROVIDER = 'mock';
   env.STORAGE_PROVIDER = 'mock';
   // Off unless asked for (the browser tests do), so no test run calls a web app by accident.
   env.INTERNAL_API_SECRET = env.TEST_INTERNAL_API_SECRET || '';

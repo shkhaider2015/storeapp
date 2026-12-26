@@ -8,8 +8,8 @@ var. No endpoint details are invented for providers whose docs we don't have.
 |---|---|---|---|
 | Online payments | `PaymentProvider` | `MockPaymentProvider`, `RapidPaymentProvider` (stub throwing `NOT_CONFIGURED`) | Later phase, needs Rapid docs |
 | Couriers | `CourierProvider` | `MockCourierProvider`, `PostExProvider` stub, `TcsProvider` stub | Later phases, need docs |
-| SMS / WhatsApp | `MessagingProvider` | `MockMessagingProvider`, Twilio SMS, Twilio WhatsApp | In main plan (public docs) |
-| Email | `EmailProvider` | `SmtpEmailProvider` (Mailpit in dev), `MockEmailProvider` | In main plan |
+| SMS / WhatsApp | `MessagingProvider` | Mock, `MailboxMessagingProvider` (dev), Twilio (SMS + WhatsApp) | In main plan (public docs) |
+| Email | `EmailProvider` | `SmtpEmailProvider` (Mailpit in dev), `SesEmailProvider`, `MockEmailProvider` | In main plan |
 | Storage | `StorageService` | S3-compatible client (SeaweedFS in dev) | In main plan |
 | Analytics | client scripts + optional server events | GA4, Meta Pixel | In main plan |
 | Errors | Sentry SDKs | — | In main plan |
@@ -144,23 +144,39 @@ sequenceDiagram
 
 ## 3. SMS and WhatsApp
 
-- `MessagingProvider.send({channel, to, templateEvent, locale, variables})` →
-  `{providerMessageId, status}`; `parseStatusCallback()`.
-- **Primary: Twilio SMS. Fallback: WhatsApp** — recommended **Twilio WhatsApp** first (same
-  account, same callbacks, one integration), with the WhatsApp Business Cloud API as a
-  cheaper later option behind the same interface.
-- Fallback rule: SMS `FAILED`/`UNDELIVERED` callback, or no `DELIVERED` within 2 min for
-  OTP (10 min for others) → send the WhatsApp template; `fallback_of_id` links the rows.
-  OTP fallback only if the customer has not already requested a new code.
-- WhatsApp business-initiated messages require **pre-approved templates** per language;
-  `message_templates.provider_template_ref` stores the approved template name.
-- All sends go through the `messaging` queue (3 retries, exponential backoff for
-  provider/network errors; no retry for invalid numbers). Logged in `message_logs`.
-- Phone normalization: E.164 `+92…`; reject non-mobile numbers for SMS.
+Built in Phase 9 (`modules/messaging`).
+
+- `MessagingProvider`: `send(message)` → `{providerMessageId}`, `parseStatusCallback()` and
+  `capabilities` (`sms`, `whatsapp`, `deliveryReports`). `send` throws `MessageRejectedError`
+  when trying again is pointless; anything else is retried.
+- `MESSAGING_PROVIDER` picks **`twilio`** (default outside development and tests),
+  **`mailbox`** (development: texts and codes appear in Mailpit, nothing is sent) or
+  **`mock`** (tests). Twilio without credentials reports "not configured": the app boots, and
+  asking for a code answers 503 `NOT_CONFIGURED`.
+- **Primary: Twilio SMS. Fallback: Twilio WhatsApp** (same account, same callbacks). The
+  WhatsApp Business Cloud API stays a cheaper later option behind the same interface.
+- `MessagingService.send()` writes a `message_logs` row and a queue job. The worker renders
+  the template in the message's language, sends it (3 tries, exponential backoff) and
+  records the outcome. Placeholder values travel only in the job: codes and links are never
+  in the database or the logs. A code that waited past its 5 minutes is not sent.
+- **Fallback**: the SMS fails, is reported `FAILED`/`UNDELIVERED`, or is not `DELIVERED` within
+  2 min for codes (10 min for others) → one WhatsApp message, linked by `fallback_of_id`. None
+  for a number that is itself wrong, once the code was used or replaced, without an active
+  WhatsApp template, or while WhatsApp is not configured.
+- WhatsApp business-initiated messages require **pre-approved templates** per language, and
+  WhatsApp sends its own approved text. `message_templates.provider_template_ref` holds the
+  Content SID (`HX…`); our copy of the text is only for the log. The seed leaves it empty, so
+  it must be filled in before launch.
+- **Delivery reports**: `POST /webhooks/twilio/status` checks `X-Twilio-Signature` against the
+  callback URL (`TWILIO_STATUS_CALLBACK_URL`, or `WEB_BASE_URL` + the path when that is
+  https), then applies each report once (`webhook_events`). Without a public https address
+  there are no reports, and an SMS the provider accepted counts as good.
+- Phone normalization: E.164 `+92…` with `toPkMobile()` (`@storeapp/shared/phone`); only
+  Pakistani mobile numbers are accepted.
 - Transactional and one-way only; no features rely on replies.
-- Language: customer's `preferred_locale` (order `locale` for guests). Urdu SMS uses
-  Unicode encoding → **70 characters per segment** instead of 160, so Urdu messages cost
-  ~2–3× more; templates show a segment counter in admin.
+- Language: customer's `preferred_locale` (order `locale` for guests); the page's language
+  for codes. Urdu SMS uses Unicode encoding → **70 characters per segment** instead of 160,
+  so Urdu messages cost ~2–3× more; the template preview shows the number of SMS.
 
 ### Risks: Twilio SMS in Pakistan (verify before launch)
 - **Sender ID**: alphanumeric sender IDs to Pakistani networks may require
@@ -181,14 +197,18 @@ sequenceDiagram
 
 ## 4. Email
 
-- `EmailProvider.send({to, templateEvent, locale, variables, attachments?})`.
+- `EmailProvider.send({to, subject, text, html, locale})`: already rendered. `EMAIL_PROVIDER`
+  picks `ses`, `smtp` or `mock`; SES uses `SES_REGION` and either keys or the server's IAM
+  role. Attachments come with the first message that needs one.
 - Options: **Amazon SES** (cheapest at volume, needs domain verification + production
   access request), **Resend** or **Postmark** (best developer experience/deliverability,
   higher price). Recommendation: **Amazon SES** if hosting on AWS, otherwise Postmark.
   **Decided: Amazon SES.**
 - Dev: SMTP to Mailpit. SPF, DKIM, DMARC set up for the sending domain.
 - Uses: email verification, password reset, order/return notifications, staff invites.
-- Queue + logs like messaging (`message_logs.channel = EMAIL`). Templates in en/ur;
+- Queue (5 tries) + logs like messaging (`message_logs.channel = EMAIL`). Customer emails use
+  the editable plain-text templates, turned into HTML by us; staff emails have fixed texts
+  (`apps/api/src/i18n/staff-emails.ts`). Both in en/ur;
   Urdu emails use `dir="rtl"` and a web-safe Urdu font stack.
 
 ---

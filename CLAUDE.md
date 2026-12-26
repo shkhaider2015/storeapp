@@ -19,7 +19,8 @@ when the design changes.
 - **Monorepo**: pnpm workspaces + Turborepo.
 - **Quality**: Swagger/OpenAPI for every endpoint, Storybook for every reusable
   component, Jest unit tests, supertest API e2e, Playwright e2e, Sentry on api and web.
-- **Dev services** (Docker Compose): Postgres, Redis, SeaweedFS (S3-compatible storage), Mailpit (email).
+- **Dev services** (Docker Compose): Postgres, Redis, SeaweedFS (S3-compatible storage), Mailpit (email, and
+  text messages in development).
 
 ## Folder structure
 

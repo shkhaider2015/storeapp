@@ -47,6 +47,20 @@ describe('parseEnv', () => {
     expect(() => parseEnv({ ...valid, S3_ACCESS_KEY_ID: 'id' })).toThrow(/S3_PUBLIC_BASE_URL/);
   });
 
+  it('picks a messaging provider per environment and refuses test ones in production', () => {
+    expect(parseEnv({ ...valid, NODE_ENV: 'test' }).MESSAGING_PROVIDER).toBe('mock');
+    expect(parseEnv({ ...valid, NODE_ENV: 'development' }).MESSAGING_PROVIDER).toBe('mailbox');
+    expect(parseEnv({ ...valid, NODE_ENV: 'production' }).MESSAGING_PROVIDER).toBe('twilio');
+    for (const MESSAGING_PROVIDER of ['mock', 'mailbox']) {
+      expect(() => parseEnv({ ...valid, NODE_ENV: 'production', MESSAGING_PROVIDER })).toThrow(
+        /MESSAGING_PROVIDER/,
+      );
+    }
+    expect(() => parseEnv({ ...valid, TWILIO_ACCOUNT_SID: `AC${'0'.repeat(32)}` })).toThrow(
+      /TWILIO_AUTH_TOKEN/,
+    );
+  });
+
   it('reads the web instances to refresh, one or several', () => {
     const urls = (extra: object) => parseEnv({ ...valid, ...extra }).WEB_REVALIDATE_URLS;
     expect(urls({ WEB_BASE_URL: 'https://shop.pk' })).toEqual(['https://shop.pk']);

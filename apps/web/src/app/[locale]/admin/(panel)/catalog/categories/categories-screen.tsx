@@ -19,7 +19,7 @@ import { useMemo, useState } from 'react';
 import { ApiErrorAlert } from '@/components/admin/api-error-alert';
 import { ImageThumb } from '@/components/admin/image-thumb';
 import { PageHeader } from '@/components/admin/page-header';
-import { useErrorText } from '@/components/admin/use-error-text';
+import { useErrorText } from '@/components/common/use-error-text';
 import { usePermissions } from '@/components/admin/use-permissions';
 import {
   type Category,

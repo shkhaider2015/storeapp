@@ -4,7 +4,7 @@ import { type ValidationT } from './validation';
 
 const { EMAIL_MAX, PASSWORD_MIN, PASSWORD_MAX } = Limits;
 
-function email(t: ValidationT) {
+export function email(t: ValidationT) {
   return yup
     .string()
     .trim()
@@ -14,7 +14,7 @@ function email(t: ValidationT) {
 }
 
 /** New passwords: length only, no composition rules (NIST 800-63B, docs/01 §5). */
-function newPassword(t: ValidationT) {
+export function newPassword(t: ValidationT) {
   return yup
     .string()
     .required(t('required'))
@@ -22,22 +22,23 @@ function newPassword(t: ValidationT) {
     .max(PASSWORD_MAX, t('passwordLength', { min: PASSWORD_MIN, max: PASSWORD_MAX }));
 }
 
-function confirmation(t: ValidationT, field: string) {
+export function confirmation(t: ValidationT, field: string) {
   return yup
     .string()
     .required(t('required'))
     .oneOf([yup.ref(field)], t('passwordMismatch'));
 }
 
+/** Only presence: the length rules may have changed since the password was set. */
+export function currentPassword(t: ValidationT) {
+  return yup
+    .string()
+    .required(t('required'))
+    .max(PASSWORD_MAX, t('maxLength', { max: PASSWORD_MAX }));
+}
+
 export function loginSchema(t: ValidationT) {
-  return yup.object({
-    email: email(t),
-    // Only presence: the length rules may have changed since the password was set.
-    password: yup
-      .string()
-      .required(t('required'))
-      .max(PASSWORD_MAX, t('maxLength', { max: PASSWORD_MAX })),
-  });
+  return yup.object({ email: email(t), password: currentPassword(t) });
 }
 
 export function forgotPasswordSchema(t: ValidationT) {

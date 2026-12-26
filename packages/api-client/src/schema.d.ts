@@ -4,6 +4,143 @@
  */
 
 export interface paths {
+    "/api/v1/account/addresses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your addresses, the default first */
+        get: operations["AccountController_listAddresses"];
+        put?: never;
+        /**
+         * Add an address
+         * @description The first one becomes the default.
+         */
+        post: operations["AccountController_addAddress"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/account/addresses/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Replace an address
+         * @description The default stays the default; to change it, save another address with `isDefault`.
+         */
+        put: operations["AccountController_updateAddress"];
+        post?: never;
+        /** Delete an address */
+        delete: operations["AccountController_removeAddress"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/account/email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add or change your email address
+         * @description Emails a link to the new address; it counts once POST /auth/customer/verify-email confirms it. An address of another account is refused there (`IDENTIFIER_IN_USE`).
+         */
+        post: operations["AccountSecurityController_changeEmail"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/account/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set or change your password
+         * @description Needs the current password if there is one. Ends every other session and sets new cookies for this one.
+         */
+        post: operations["AccountSecurityController_changePassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/account/phone": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add or change your phone number
+         * @description Texts a code to the new number; same limits as a sign-in code.
+         */
+        post: operations["AccountSecurityController_changePhone"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/account/phone/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm the new phone number with the code */
+        post: operations["AccountSecurityController_confirmPhone"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/account/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your profile */
+        get: operations["AccountController_profile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change your name or the language of our messages */
+        patch: operations["AccountController_updateProfile"];
+        trace?: never;
+    };
     "/api/v1/admin/attributes": {
         parameters: {
             query?: never;
@@ -373,6 +510,61 @@ export interface paths {
          * @description 409 INSUFFICIENT_STOCK when it would go below zero; `details` has what is left.
          */
         post: operations["AdminInventoryController_adjust"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/message-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every template, in both languages */
+        get: operations["AdminMessageTemplatesController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/message-templates/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One template */
+        get: operations["AdminMessageTemplatesController_get"];
+        /**
+         * Change a template
+         * @description Only the placeholders in `variables` are accepted, and a code or link the message is about must stay in the text. Templates needed to sign in cannot be switched off (409).
+         */
+        put: operations["AdminMessageTemplatesController_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/message-templates/{id}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The given text with example values; nothing is saved or sent */
+        post: operations["AdminMessageTemplatesController_preview"];
         delete?: never;
         options?: never;
         head?: never;
@@ -881,6 +1073,203 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/customer/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sign in with an email address or phone number, and a password
+         * @description Five wrong passwords lock password sign-in for 15 minutes (423). `EMAIL_NOT_VERIFIED` (403) means the password is right but the link was not opened yet; it is sent again.
+         */
+        post: operations["CustomerAuthController_login"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/customer/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** End this session and clear the cookies */
+        post: operations["CustomerAuthController_logout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/customer/otp/request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Text a sign-in code to a phone
+         * @description Six digits, good for 5 minutes. One code a minute and five an hour per phone, twenty an hour per IP: then 429 `OTP_RATE_LIMITED` with `retryAfterSeconds` in `details`.
+         */
+        post: operations["CustomerAuthController_requestCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/customer/otp/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sign in with the code
+         * @description Creates an account for a new number. Five wrong codes end the code.
+         */
+        post: operations["CustomerAuthController_verifyCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/customer/password/forgot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask for a password reset link (email) or code (phone)
+         * @description Always answers 202, whether or not there is an account.
+         */
+        post: operations["CustomerAuthController_forgotPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/customer/password/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set a new password with the emailed link
+         * @description Ends every session of the account. Then sign in.
+         */
+        post: operations["CustomerAuthController_resetWithLink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/customer/password/reset-with-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set a new password with the code sent to the phone
+         * @description Ends every session of the account. Then sign in.
+         */
+        post: operations["CustomerAuthController_resetWithCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/customer/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Swap the refresh cookie for new session cookies
+         * @description Replaying an old refresh token ends the session (theft detection).
+         */
+        post: operations["CustomerAuthController_refresh"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/customer/register/email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sign up with an email address and a password
+         * @description Always answers 202 and emails the address: a confirmation link, or a note if it already has an account. Nobody can sign in before the link is opened. One email a minute, five an hour per address.
+         */
+        post: operations["CustomerAuthController_registerByEmail"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/customer/verify-email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm an email address with the emailed link
+         * @description Needs the session of the account or its password (`PASSWORD_REQUIRED` when missing), because the link alone does not prove who made the account. With the password it also signs in.
+         */
+        post: operations["CustomerAuthController_verifyEmail"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/staff/accept-invite": {
         parameters: {
             query?: never;
@@ -1103,6 +1492,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/store/cities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cities we deliver to, for address forms */
+        get: operations["StoreCitiesController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/store/products": {
         parameters: {
             query?: never;
@@ -1191,10 +1597,62 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/webhooks/twilio/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Status callback of a Twilio message
+         * @description Called by Twilio only: the signature is checked first. Each report is applied once. A failed SMS starts the WhatsApp fallback at once.
+         */
+        post: operations["TwilioWebhookController_status"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AddressDto: {
+            addressLine1: string;
+            addressLine2: string | null;
+            area: string | null;
+            city: components["schemas"]["CityDto"];
+            fullName: string;
+            /** Format: uuid */
+            id: string;
+            isDefault: boolean;
+            label: string | null;
+            landmark: string | null;
+            /** @example +923001234567 */
+            phoneE164: string;
+            postalCode: string | null;
+        };
+        AddressInputDto: {
+            addressLine1: string;
+            addressLine2?: string | null;
+            area?: string | null;
+            /** Format: uuid */
+            cityId: string;
+            fullName: string;
+            /** @default false */
+            isDefault: boolean;
+            /** @description The customer’s name for it, e.g. "Home" */
+            label?: string | null;
+            landmark?: string | null;
+            /** @example 0300 1234567 */
+            phoneE164: string;
+            /** @example 54000 */
+            postalCode?: string | null;
+        };
         AdjustStockDto: {
             /** @description Units to add, or to remove when negative. A write-off must be negative */
             delta: number;
@@ -1456,11 +1914,51 @@ export interface components {
             nameEn: string;
             nameUr: string | null;
         };
+        ChangeEmailDto: {
+            /** Format: email */
+            email: string;
+            /**
+             * @description Language of the message, and of a new account
+             * @enum {string}
+             */
+            locale: "en" | "ur";
+        };
         ChangePasswordDto: {
             /** Format: password */
             currentPassword: string;
             /** Format: password */
             newPassword: string;
+        };
+        ChangePhoneDto: {
+            /**
+             * @description Language of the message, and of a new account
+             * @enum {string}
+             */
+            locale: "en" | "ur";
+            /** @example 0300 1234567 */
+            phone: string;
+        };
+        CityDto: {
+            /** Format: uuid */
+            id: string;
+            nameEn: string;
+            nameUr: string;
+            province: components["schemas"]["Province"];
+        };
+        CodeLoginResultDto: {
+            /**
+             * Format: date-time
+             * @description Refresh (POST /auth/customer/refresh) shortly before this
+             */
+            accessExpiresAt: string;
+            customer: components["schemas"]["CustomerProfileDto"];
+            /** @description The account was created just now */
+            isNew: boolean;
+            /**
+             * Format: date-time
+             * @description The session ends here; sign in again after it
+             */
+            sessionExpiresAt: string;
         };
         CombinationPreviewDto: {
             /**
@@ -1471,6 +1969,12 @@ export interface components {
             /** @description A free SKU made from the slug and the values */
             sku: string;
             values: components["schemas"]["VariantValueDto"][];
+        };
+        ConfirmPhoneDto: {
+            /** @example 123456 */
+            code: string;
+            /** @example 0300 1234567 */
+            phone: string;
         };
         ContrastWarningDto: {
             /** @example primary */
@@ -1582,12 +2086,59 @@ export interface components {
             /** @description SUPER_ADMIN-only codes are refused */
             permissions: ("dashboard.view" | "reports.view" | "catalog.view" | "catalog.manage" | "catalog.import_export" | "inventory.view" | "inventory.adjust" | "orders.view" | "orders.confirm" | "orders.confirm_flagged" | "orders.edit" | "orders.edit_discount" | "orders.cancel" | "orders.hold" | "orders.assign_tasks" | "fulfillment.pick" | "fulfillment.verify" | "fulfillment.pack" | "fulfillment.handover" | "shipments.view" | "shipments.manage" | "shipments.delivery_decisions" | "shipping.manage" | "couriers.coverage" | "payments.view" | "payments.cod_override" | "cod.reconcile" | "cod.rules" | "risk.manage" | "returns.view" | "returns.manage" | "returns.receive" | "refunds.manage" | "coupons.manage" | "content.manage" | "customers.view" | "customers.manage" | "couriers.config" | "staff.manage" | "roles.manage" | "settings.store" | "templates.manage" | "integrations.view" | "audit.view" | "audit.export" | "system.view")[];
         };
+        CustomerLoginDto: {
+            /** @description Email address or mobile number */
+            identifier: string;
+            /** Format: password */
+            password: string;
+        };
+        CustomerLoginResultDto: {
+            /**
+             * Format: date-time
+             * @description Refresh (POST /auth/customer/refresh) shortly before this
+             */
+            accessExpiresAt: string;
+            customer: components["schemas"]["CustomerProfileDto"];
+            /**
+             * Format: date-time
+             * @description The session ends here; sign in again after it
+             */
+            sessionExpiresAt: string;
+        };
+        CustomerProfileDto: {
+            /** @description Confirmed address */
+            email: string | null;
+            fullName: string | null;
+            /** @description Whether they can sign in with a password */
+            hasPassword: boolean;
+            /** Format: uuid */
+            id: string;
+            /** @description Confirmed number, E.164 */
+            phoneE164: string | null;
+            /**
+             * @description Language of our messages to them
+             * @enum {string}
+             */
+            preferredLocale: "en" | "ur";
+        };
+        CustomerSessionDto: {
+            /**
+             * Format: date-time
+             * @description Refresh (POST /auth/customer/refresh) shortly before this
+             */
+            accessExpiresAt: string;
+            /**
+             * Format: date-time
+             * @description The session ends here; sign in again after it
+             */
+            sessionExpiresAt: string;
+        };
         ErrorBodyDto: {
             /**
              * @example VALIDATION_FAILED
              * @enum {string}
              */
-            code: "VALIDATION_FAILED" | "BAD_REQUEST" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "VERSION_CONFLICT" | "PAYLOAD_TOO_LARGE" | "RATE_LIMITED" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_INVALID" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_REQUEST_IN_PROGRESS" | "INVALID_CREDENTIALS" | "ACCOUNT_LOCKED" | "SESSION_EXPIRED" | "CSRF_TOKEN_INVALID" | "PASSWORD_CHANGE_REQUIRED" | "PASSWORD_REUSED" | "LINK_INVALID" | "SELF_ACTION_FORBIDDEN" | "LAST_SUPER_ADMIN" | "ROLE_NOT_EDITABLE" | "ROLE_IN_USE" | "PERMISSION_NOT_GRANTABLE" | "EXPORT_TOO_LARGE" | "URDU_REQUIRED" | "CATEGORY_HAS_CHILDREN" | "CATEGORY_MOVE_INVALID" | "ATTRIBUTE_IN_USE" | "ATTRIBUTE_ROLE_CONFLICT" | "CATEGORY_HAS_PRODUCTS" | "PRODUCT_NOT_READY" | "PRODUCT_PUBLISHED" | "PRODUCT_HAS_VARIANTS" | "VARIANT_HAS_STOCK" | "INSUFFICIENT_STOCK" | "IMAGE_TYPE_UNSUPPORTED" | "IMAGE_DIMENSIONS_INVALID" | "INVALID_STATUS_TRANSITION" | "STATUS_ACTOR_NOT_ALLOWED" | "STATUS_CHANGED_CONCURRENTLY" | "NOT_CONFIGURED" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR";
+            code: "VALIDATION_FAILED" | "BAD_REQUEST" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "VERSION_CONFLICT" | "PAYLOAD_TOO_LARGE" | "RATE_LIMITED" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_INVALID" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_REQUEST_IN_PROGRESS" | "INVALID_CREDENTIALS" | "ACCOUNT_LOCKED" | "SESSION_EXPIRED" | "CSRF_TOKEN_INVALID" | "PASSWORD_CHANGE_REQUIRED" | "PASSWORD_REUSED" | "LINK_INVALID" | "OTP_INVALID" | "OTP_ATTEMPTS_EXCEEDED" | "OTP_RATE_LIMITED" | "IDENTIFIER_IN_USE" | "PASSWORD_REQUIRED" | "EMAIL_NOT_VERIFIED" | "ACCOUNT_SUSPENDED" | "ADDRESS_LIMIT_REACHED" | "TEMPLATE_REQUIRED" | "WEBHOOK_SIGNATURE_INVALID" | "SELF_ACTION_FORBIDDEN" | "LAST_SUPER_ADMIN" | "ROLE_NOT_EDITABLE" | "ROLE_IN_USE" | "PERMISSION_NOT_GRANTABLE" | "EXPORT_TOO_LARGE" | "URDU_REQUIRED" | "CATEGORY_HAS_CHILDREN" | "CATEGORY_MOVE_INVALID" | "ATTRIBUTE_IN_USE" | "ATTRIBUTE_ROLE_CONFLICT" | "CATEGORY_HAS_PRODUCTS" | "PRODUCT_NOT_READY" | "PRODUCT_PUBLISHED" | "PRODUCT_HAS_VARIANTS" | "VARIANT_HAS_STOCK" | "INSUFFICIENT_STOCK" | "IMAGE_TYPE_UNSUPPORTED" | "IMAGE_DIMENSIONS_INVALID" | "INVALID_STATUS_TRANSITION" | "STATUS_ACTOR_NOT_ALLOWED" | "STATUS_CHANGED_CONCURRENTLY" | "NOT_CONFIGURED" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR";
             details?: components["schemas"]["ErrorDetailDto"][];
             /** @example Validation failed */
             message: string;
@@ -1646,6 +2197,20 @@ export interface components {
             labelEn: string;
             labelUr: string | null;
             selected: boolean;
+        };
+        ForgotCustomerPasswordDto: {
+            /**
+             * Format: email
+             * @description Give either an email or a phone
+             */
+            email?: string;
+            /**
+             * @description Language of the message, and of a new account
+             * @enum {string}
+             */
+            locale: "en" | "ur";
+            /** @example 0300 1234567 */
+            phone?: string;
         };
         ForgotPasswordDto: {
             email: string;
@@ -1772,6 +2337,40 @@ export interface components {
             en: string;
             ur: string;
         };
+        /** @enum {string} */
+        MessageChannel: "SMS" | "WHATSAPP" | "EMAIL";
+        /** @enum {string} */
+        MessageEvent: "OTP" | "EMAIL_VERIFY" | "PASSWORD_RESET" | "ACCOUNT_EXISTS";
+        MessageTemplateDto: {
+            /** @description Plain text with placeholders such as {{code}} */
+            body: string;
+            channel: components["schemas"]["MessageChannel"];
+            event: components["schemas"]["MessageEvent"];
+            /** Format: uuid */
+            id: string;
+            isActive: boolean;
+            /** @description The message must stay on: customers cannot sign in without it */
+            isRequired: boolean;
+            /** @enum {string} */
+            locale: "en" | "ur";
+            /** @description WhatsApp only: the id of the approved template at the provider */
+            providerTemplateRef: string | null;
+            /** @description Emails only */
+            subject: string | null;
+            /** Format: date-time */
+            updatedAt: string;
+            /** @description Placeholders the text may use */
+            variables: ("brand" | "code" | "minutes" | "name" | "link" | "hours")[];
+            version: number;
+        };
+        MessageTemplatePreviewDto: {
+            /** @description Emails only */
+            html: string | null;
+            /** @description SMS only */
+            sms: components["schemas"]["SmsSizeDto"] | null;
+            subject: string | null;
+            text: string;
+        };
         MoveCategoryDto: {
             /**
              * Format: uuid
@@ -1823,6 +2422,11 @@ export interface components {
             group: "dashboard" | "catalog" | "orders" | "fulfillment" | "shipping" | "payments" | "returns" | "marketing" | "super_admin";
             /** @description Held only by SUPER_ADMIN; can never be granted to a role */
             superAdminOnly: boolean;
+        };
+        PreviewMessageTemplateDto: {
+            body: string;
+            /** @description Required for emails */
+            subject?: string | null;
         };
         PreviewVariantsDto: {
             /** @description The values to combine, for every axis; empty for a product without axes */
@@ -1949,6 +2553,8 @@ export interface components {
             version: number;
             weightGrams: number | null;
         };
+        /** @enum {string} */
+        Province: "PUNJAB" | "SINDH" | "KHYBER_PAKHTUNKHWA" | "BALOCHISTAN" | "ISLAMABAD" | "AZAD_KASHMIR" | "GILGIT_BALTISTAN";
         PublicSettingsDto: {
             address: components["schemas"]["OptionalLocalizedTextDto"];
             analytics: components["schemas"]["StoreAnalyticsDto"];
@@ -1991,6 +2597,18 @@ export interface components {
             checks: components["schemas"]["ReadinessChecksDto"];
             /** @example ok */
             status: string;
+        };
+        RegisterByEmailDto: {
+            /** Format: email */
+            email: string;
+            fullName: string;
+            /**
+             * @description Language of the message, and of a new account
+             * @enum {string}
+             */
+            locale: "en" | "ur";
+            /** Format: password */
+            password: string;
         };
         ReorderCategoriesDto: {
             /** @description Every id, in the new order */
@@ -2036,6 +2654,29 @@ export interface components {
             /** @description The version you loaded */
             version: number;
         };
+        RequestCodeDto: {
+            /**
+             * @description Language of the message, and of a new account
+             * @enum {string}
+             */
+            locale: "en" | "ur";
+            /** @example 0300 1234567 */
+            phone: string;
+        };
+        ResetWithCodeDto: {
+            /** @example 123456 */
+            code: string;
+            /** Format: password */
+            password: string;
+            /** @example 0300 1234567 */
+            phone: string;
+        };
+        ResetWithLinkDto: {
+            /** Format: password */
+            password: string;
+            /** @description The token from the emailed link */
+            token: string;
+        };
         RoleDto: {
             /** @example WAREHOUSE_LEAD */
             code: string;
@@ -2067,6 +2708,12 @@ export interface components {
             /** @example Picker */
             name: string;
         };
+        SetCustomerPasswordDto: {
+            /** Format: password */
+            currentPassword?: string;
+            /** Format: password */
+            newPassword: string;
+        };
         SetPasswordWithLinkDto: {
             /** Format: password */
             password: string;
@@ -2086,6 +2733,13 @@ export interface components {
             slug: string;
             /** Format: date-time */
             updatedAt: string;
+        };
+        SmsSizeDto: {
+            /** @enum {string} */
+            encoding: "GSM-7" | "UCS-2";
+            length: number;
+            /** @description Text messages paid for */
+            segments: number;
         };
         SpecificationInputDto: {
             /** Format: uuid */
@@ -2517,6 +3171,15 @@ export interface components {
             altEn?: string | null;
             altUr?: string | null;
         };
+        UpdateMessageTemplateDto: {
+            body: string;
+            isActive: boolean;
+            providerTemplateRef?: string | null;
+            /** @description Required for emails */
+            subject?: string | null;
+            /** @description The version you loaded */
+            version: number;
+        };
         UpdateOperationalSettingsDto: {
             codAutoCancelHours?: number;
             codEnabled?: boolean;
@@ -2569,6 +3232,11 @@ export interface components {
             slug?: string;
             /** @description The version you loaded */
             version: number;
+        };
+        UpdateProfileDto: {
+            fullName?: string;
+            /** @enum {string} */
+            preferredLocale?: "en" | "ur";
         };
         UpdateRoleDto: {
             description?: string | null;
@@ -2666,6 +3334,28 @@ export interface components {
             /** Format: uuid */
             valueId: string;
         };
+        VerifyCodeDto: {
+            /** @example 123456 */
+            code: string;
+            /**
+             * @description Language of a new account
+             * @enum {string}
+             */
+            locale: "en" | "ur";
+            /** @example 0300 1234567 */
+            phone: string;
+        };
+        VerifyEmailDto: {
+            /** Format: password */
+            password?: string;
+            /** @description The token from the emailed link */
+            token: string;
+        };
+        VerifyEmailResultDto: {
+            customer: components["schemas"]["CustomerProfileDto"];
+            /** @description Null when they were already signed in */
+            session: components["schemas"]["CustomerSessionDto"] | null;
+        };
         VersionDto: {
             /** @description The version you loaded */
             version: number;
@@ -2679,6 +3369,623 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    AccountController_listAddresses: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AddressDto"][];
+                    };
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AccountController_addAddress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddressInputDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AddressDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Conflict (stale version, invalid status change, duplicate) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AccountController_updateAddress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddressInputDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AddressDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AccountController_removeAddress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AccountSecurityController_changeEmail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeEmailDto"];
+            };
+        };
+        responses: {
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AccountSecurityController_changePassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetCustomerPasswordDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CustomerSessionDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AccountSecurityController_changePhone: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangePhoneDto"];
+            };
+        };
+        responses: {
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AccountSecurityController_confirmPhone: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmPhoneDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CustomerProfileDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Conflict (stale version, invalid status change, duplicate) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AccountController_profile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CustomerProfileDto"];
+                    };
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AccountController_updateProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateProfileDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CustomerProfileDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
     AdminAttributesController_list: {
         parameters: {
             query?: never;
@@ -4768,6 +6075,275 @@ export interface operations {
             };
             /** @description Idempotency-Key reused with a different request */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminMessageTemplatesController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["MessageTemplateDto"][];
+                    };
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminMessageTemplatesController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["MessageTemplateDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminMessageTemplatesController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateMessageTemplateDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["MessageTemplateDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Conflict (stale version, invalid status change, duplicate) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AdminMessageTemplatesController_preview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreviewMessageTemplateDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["MessageTemplatePreviewDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -7361,6 +8937,557 @@ export interface operations {
             };
         };
     };
+    CustomerAuthController_login: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomerLoginDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CustomerLoginResultDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Account locked after repeated wrong passwords */
+            423: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    CustomerAuthController_logout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    CustomerAuthController_requestCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestCodeDto"];
+            };
+        };
+        responses: {
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    CustomerAuthController_verifyCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerifyCodeDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CodeLoginResultDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    CustomerAuthController_forgotPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ForgotCustomerPasswordDto"];
+            };
+        };
+        responses: {
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    CustomerAuthController_resetWithLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResetWithLinkDto"];
+            };
+        };
+        responses: {
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    CustomerAuthController_resetWithCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResetWithCodeDto"];
+            };
+        };
+        responses: {
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    CustomerAuthController_refresh: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CustomerSessionDto"];
+                    };
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    CustomerAuthController_registerByEmail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegisterByEmailDto"];
+            };
+        };
+        responses: {
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    CustomerAuthController_verifyEmail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerifyEmailDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["VerifyEmailResultDto"];
+                    };
+                };
+            };
+            /** @description Validation failed or bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not authenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Conflict (stale version, invalid status change, duplicate) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Account locked after repeated wrong passwords */
+            423: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
     StaffAuthController_acceptInvite: {
         parameters: {
             query?: never;
@@ -7937,6 +10064,45 @@ export interface operations {
             };
         };
     };
+    StoreCitiesController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CityDto"][];
+                    };
+                };
+            };
+            /** @description Rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
     StoreCatalogController_listProducts: {
         parameters: {
             query?: {
@@ -8184,6 +10350,37 @@ export interface operations {
             };
             /** @description Rate limit exceeded */
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    TwilioWebhookController_status: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Twilio-Signature": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Not allowed */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

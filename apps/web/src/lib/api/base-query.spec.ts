@@ -1,6 +1,6 @@
 import type { BaseQueryApi } from '@reduxjs/toolkit/query';
 import { ErrorCode } from '@storeapp/shared';
-import { sessionEnded } from '@/features/auth/auth-slice';
+import { customerSessionEnded, sessionEnded } from '@/features/auth/auth-slice';
 import { baseQuery } from './base-query';
 
 // Node's Request needs absolute URLs; the browser resolves `/api/v1/...` against the page.
@@ -112,6 +112,44 @@ describe('baseQuery', () => {
     expect(result.error?.status).toBe(401);
     expect(requests).toHaveLength(1);
     expect(a.dispatch).not.toHaveBeenCalled();
+  });
+
+  describe('customer session', () => {
+    const cookies = (cookie: string) => {
+      (globalThis as { document?: unknown }).document = { cookie };
+    };
+
+    it('has its own CSRF token and refresh', async () => {
+      cookies('sa_csrf=staff; sa_customer_csrf=customer');
+      replies['/api/v1/account/profile'] = [unauthorized, ok('profile')];
+      replies['/api/v1/auth/customer/refresh'] = [{ status: 200 }];
+      const result = await baseQuery('/account/profile', api(), {});
+      expect(result).toMatchObject({ data: { data: 'profile' } });
+      expect(requests.map((r) => r.headers.get('X-CSRF-Token'))).toEqual(
+        requests.map(() => 'customer'),
+      );
+      expect(requests[1]!.url).toContain('/auth/customer/refresh');
+    });
+
+    it('borrows the staff token to sign in next to a staff session', async () => {
+      cookies('sa_csrf=staff');
+      await baseQuery({ url: '/auth/customer/login', method: 'POST' }, api(), {});
+      expect(requests[0]!.headers.get('X-CSRF-Token')).toBe('staff');
+    });
+
+    it('ends without ending the staff one', async () => {
+      replies['/api/v1/account/addresses'] = [unauthorized];
+      replies['/api/v1/auth/customer/refresh'] = [unauthorized];
+      const a = api();
+      await baseQuery('/account/addresses', a, {});
+      expect(a.dispatch.mock.calls).toEqual([[customerSessionEnded()]]);
+    });
+
+    it('is not refreshed for a wrong password', async () => {
+      replies['/api/v1/auth/customer/verify-email'] = [unauthorized];
+      await baseQuery({ url: '/auth/customer/verify-email', method: 'POST' }, api(), {});
+      expect(requests).toHaveLength(1);
+    });
   });
 
   it('reports a network failure as NETWORK_ERROR', async () => {

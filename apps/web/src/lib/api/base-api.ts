@@ -21,6 +21,9 @@ export const baseApi = createApi({
     'AttributeValue',
     'Product',
     'Inventory',
+    'Customer',
+    'Address',
+    'MessageTemplate',
   ],
   endpoints: () => ({}),
 });

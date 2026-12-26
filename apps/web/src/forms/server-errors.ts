@@ -19,6 +19,8 @@ const RULE_MESSAGES: Record<string, Parameters<ValidationT>[0]> = {
   leafCategory: 'leafCategory',
   arrayMaxSize: 'tooMany',
   urduRequired: 'urduRequired',
+  isPkMobile: 'mobile',
+  placeholders: 'placeholders',
 };
 
 /**

@@ -1,6 +1,7 @@
 import { categoryMachine } from './category.machine';
 import { fulfillmentTaskMachine } from './fulfillment-task.machine';
 import { imageMachine } from './image.machine';
+import { messageMachine } from './message.machine';
 import { orderMachine } from './order.machine';
 import { paymentAttemptMachine, paymentMachine } from './payment.machine';
 import { productMachine, variantMachine } from './product.machine';
@@ -13,6 +14,7 @@ export {
   categoryMachine,
   fulfillmentTaskMachine,
   imageMachine,
+  messageMachine,
   orderMachine,
   paymentAttemptMachine,
   paymentMachine,
@@ -38,4 +40,5 @@ export const STATE_MACHINES = [
   imageMachine,
   productMachine,
   variantMachine,
+  messageMachine,
 ] as const;

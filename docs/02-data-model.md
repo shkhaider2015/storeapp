@@ -112,13 +112,16 @@ require the expected `version` and return contrast warnings. The storefront read
 `GET /api/v1/store/settings` (public fields only).
 
 ### `message_templates`
-`id`, `event` (enum: `OTP`, `ORDER_CONFIRMED`, `HANDED_TO_COURIER`, `OUT_FOR_DELIVERY`,
+`id`, `event` (built: `OTP`, `EMAIL_VERIFY`, `PASSWORD_RESET`, `ACCOUNT_EXISTS`; later phases
+add `ORDER_CONFIRMED`, `HANDED_TO_COURIER`, `OUT_FOR_DELIVERY`,
 `DELIVERED`, `DELIVERY_FAILED`, `ORDER_CANCELLED`, `RETURN_APPROVED`, `RETURN_REJECTED`,
-`REFUND_PROCESSED`, `EMAIL_VERIFY`, `PASSWORD_RESET`, …), `channel` (`SMS`|`WHATSAPP`|`EMAIL`),
+`REFUND_PROCESSED`, …), `channel` (`SMS`|`WHATSAPP`|`EMAIL`),
 `locale` (`en`|`ur`), `subject` (email), `body` (Handlebars-style placeholders from a
-whitelist per event), `provider_template_ref` (approved WhatsApp template name),
-`is_active`, `updated_by`, `updated_at`.
-Unique `(event, channel, locale)`.
+whitelist per event, `MESSAGE_EVENTS` in `packages/shared`), `provider_template_ref` (id of
+the approved WhatsApp template: Twilio's Content SID), `is_active`, `version`, `updated_by`,
+timestamps. Unique `(event, channel, locale)`; a subject exactly for emails (CHECK). The rows
+come from the seed; SUPER_ADMIN edits them but can't add, delete, or switch off the SMS and
+email texts customers need to sign in.
 
 ### `content_pages`
 `id`, `slug` (unique), `kind` (`ABOUT`, `FAQ`, `CONTACT`, `SHIPPING_POLICY`, `RETURN_POLICY`,
@@ -385,7 +388,7 @@ with entity id `role_id:code`, `staff_user_role.create/delete` with `staff_user_
 | Column | Notes |
 |---|---|
 | id uuid | |
-| full_name | |
+| full_name NULL | Unknown until a customer who signed up with a code fills it in |
 | email citext NULL, email_verified_at | partial unique on email where not anonymized |
 | phone_e164 NULL, phone_verified_at | partial unique on phone where not anonymized |
 | password_hash NULL | Phone-OTP-only customers have none |
@@ -400,6 +403,8 @@ with entity id `role_id:code`, `staff_user_role.create/delete` with `staff_user_
 ### `customer_addresses`
 `id`, `customer_id`, `label`, `full_name`, `phone_e164`, `city_id`, `area`,
 `address_line1`, `address_line2`, `landmark`, `postal_code`, `is_default`, timestamps.
+At most 20 per customer and one default (partial unique index); the first address is the
+default, and deleting the default passes it on.
 
 ### `auth_tokens` (email links)
 `id`, `subject_type` (`CUSTOMER`|`STAFF`), `subject_id`, `purpose` (`EMAIL_VERIFY`,
@@ -407,7 +412,7 @@ with entity id `role_id:code`, `staff_user_role.create/delete` with `staff_user_
 verified), `expires_at`, `used_at`, `created_at`. Single-use: consumed with one
 `UPDATE … WHERE used_at IS NULL AND expires_at > now() RETURNING`, and issuing a new link
 voids the subject's older unused links of the same purpose. Staff invites last 72 hours,
-password resets 60 minutes. The raw token travels only in the emailed link's URL fragment.
+password resets 60 minutes, email confirmations 24 hours. The raw token travels only in the emailed link's URL fragment.
 OTPs and refresh tokens live in **Redis** (see [01 §5](01-architecture.md#5-authentication-and-sessions)).
 
 ---
@@ -421,6 +426,8 @@ OTPs and refresh tokens live in **Redis** (see [01 §5](01-architecture.md#5-aut
 ### `cities`
 `id`, `name_en`, `name_ur`, `province`, `shipping_zone_id` NULL (NULL → store default
 fee), `is_active`, `aliases` text[] (spelling variants for matching courier city lists).
+Unique `(province, name_en)`. Created in Phase 9, because addresses need it;
+`shipping_zone_id` and the admin screens come in Phase 10.
 
 ### `couriers`
 `id`, `code` (`POSTEX`, `TCS`, `MOCK`), `name`, `is_active`, `tracking_url_template`
@@ -593,6 +600,7 @@ Index `(order_id, created_at)`, `(provider, provider_event_id)`.
 `id`, `source` (`PAYMENT:RAPID`, `COURIER:POSTEX`, `TWILIO`, …), `event_id`,
 `received_at`, `processed_at`, `status` (`RECEIVED`, `PROCESSED`, `IGNORED`, `FAILED`),
 `payload_hash`, `error`. **Unique `(source, event_id)`** — insert-first idempotency.
+Created in Phase 9 for Twilio's delivery reports.
 
 ### `refunds`
 | Column | Notes |
@@ -760,7 +768,9 @@ Per-customer limit counts `ACTIVE` redemptions by customer_id **or** phone.
 `template_event`, `locale`, `provider`, `provider_message_id`, `status` (`QUEUED`, `SENT`,
 `DELIVERED`, `FAILED`, `UNDELIVERED`), `error_code`, `error_message`, `attempts`,
 `fallback_of_id` (WhatsApp row points to the failed SMS row), `order_id`, `customer_id`,
-`body_preview` (OTP bodies stored **redacted**), `created_at`, `updated_at`.
+`body_preview` (codes and links stored **redacted**), `created_at`, `updated_at`.
+Staff emails are logged too. `fallback_of_id` is unique: one fallback per message. Status
+changes go through the message state machine (`packages/shared`).
 Index `(provider, provider_message_id)`, `(order_id)`, `(recipient, created_at)`.
 
 ### `import_jobs` / `import_job_rows`
@@ -818,8 +828,9 @@ Index `(provider, provider_message_id)`, `(order_id)`, `(recipient, created_at)`
 - System roles + permissions. New permission codes are inserted on every run; existing
   system roles receive only permissions that are new in this run, so a SUPER_ADMIN's
   edits to ADMIN/PICKER/VERIFIER/PACKER are never undone (built in Phase 3).
-- Cities of Pakistan (major ~150) with Urdu names and default zones (e.g. Karachi,
-  Lahore, Islamabad/Rawalpindi, Other).
+- Cities of Pakistan with Urdu names (Phase 9); default zones (e.g. Karachi, Lahore,
+  Islamabad/Rawalpindi, Other) with Phase 10.
+- Message templates (en/ur). Missing ones are added; edited ones are never overwritten.
 - Mock courier with full coverage; PostEx/TCS rows inactive.
 - **Clothing demo**: Clothing > Men > Shirts, Clothing > Women > Kurtas; attributes Size
   (VARIANT), Color (VARIANT, swatch), Fabric (SPEC), Fit (SPEC).
@@ -828,5 +839,4 @@ Index `(provider, provider_message_id)`, `(order_id)`, `(recipient, created_at)`
 - The demo catalogs are a command of their own, `pnpm db:seed:demo` (Phase 7): a real store
   runs `pnpm db:seed` too and must not get them. They go through the services as the first
   active SUPER_ADMIN, with drawn placeholder pictures, and are skipped where present.
-- All demo catalog content in English and Urdu; sample coupons, banners, content pages,
-  message templates (en/ur).
+- All demo catalog content in English and Urdu; sample coupons, banners, content pages.

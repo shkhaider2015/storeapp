@@ -2,23 +2,10 @@ import { ApiProperty } from '@nestjs/swagger';
 import { ALL_PERMISSIONS, Limits, type Permission, Patterns } from '@storeapp/shared';
 import { Transform } from 'class-transformer';
 import { IsEmail, IsString, Matches, MaxLength, MinLength } from 'class-validator';
+import { NewPasswordField } from '../../../core/http/fields';
 import { StaffUserDto } from '../../staff/dto/staff.dto';
 
 const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
-
-/** Passwords: length rules only (NIST 800-63B); never trimmed. */
-function NewPassword() {
-  return (target: object, key: string) => {
-    ApiProperty({
-      minLength: Limits.PASSWORD_MIN,
-      maxLength: Limits.PASSWORD_MAX,
-      format: 'password',
-    })(target, key);
-    IsString()(target, key);
-    MinLength(Limits.PASSWORD_MIN)(target, key);
-    MaxLength(Limits.PASSWORD_MAX)(target, key);
-  };
-}
 
 export class StaffLoginDto {
   @ApiProperty({ example: 'admin@storeapp.local', maxLength: Limits.EMAIL_MAX })
@@ -48,7 +35,7 @@ export class SetPasswordWithLinkDto {
   @Matches(Patterns.LINK_TOKEN, { message: 'token is not valid' })
   token!: string;
 
-  @NewPassword()
+  @NewPasswordField()
   password!: string;
 }
 
@@ -59,7 +46,7 @@ export class ChangePasswordDto {
   @MaxLength(Limits.PASSWORD_MAX)
   currentPassword!: string;
 
-  @NewPassword()
+  @NewPasswordField()
   newPassword!: string;
 }
 

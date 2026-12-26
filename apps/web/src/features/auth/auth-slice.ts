@@ -1,11 +1,13 @@
 import { createSlice } from '@reduxjs/toolkit';
 
-/** Set when the staff session is gone (refresh failed); the admin shell then signs out. */
+/** Sessions that are gone (the refresh failed); the page of that session then signs out. */
 export interface AuthState {
+  /** Staff. */
   sessionEnded: boolean;
+  customerSessionEnded: boolean;
 }
 
-const initialState: AuthState = { sessionEnded: false };
+const initialState: AuthState = { sessionEnded: false, customerSessionEnded: false };
 
 export const authSlice = createSlice({
   name: 'auth',
@@ -17,7 +19,14 @@ export const authSlice = createSlice({
     sessionStarted: (state) => {
       state.sessionEnded = false;
     },
+    customerSessionEnded: (state) => {
+      state.customerSessionEnded = true;
+    },
+    customerSessionStarted: (state) => {
+      state.customerSessionEnded = false;
+    },
   },
 });
 
-export const { sessionEnded, sessionStarted } = authSlice.actions;
+export const { sessionEnded, sessionStarted, customerSessionEnded, customerSessionStarted } =
+  authSlice.actions;

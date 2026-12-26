@@ -3,9 +3,10 @@ import { APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
 import { AccessTokenService } from './access-token.service';
 import { AuthCookies } from './auth-cookies';
+import { CustomerAccessService } from './customer-access.service';
 import { SessionStore } from './session.store';
 import { StaffAccessService } from './staff-access.service';
-import { StaffAuthGuard } from './staff-auth.guard';
+import { AuthGuard } from './auth.guard';
 
 /**
  * Token, session and access primitives plus the global auth guard. Sign-in flows live
@@ -17,11 +18,19 @@ import { StaffAuthGuard } from './staff-auth.guard';
   providers: [
     AccessTokenService,
     AuthCookies,
+    CustomerAccessService,
     SessionStore,
     StaffAccessService,
-    StaffAuthGuard,
-    { provide: APP_GUARD, useExisting: StaffAuthGuard },
+    AuthGuard,
+    { provide: APP_GUARD, useExisting: AuthGuard },
   ],
-  exports: [AccessTokenService, AuthCookies, SessionStore, StaffAccessService, StaffAuthGuard],
+  exports: [
+    AccessTokenService,
+    AuthCookies,
+    SessionStore,
+    StaffAccessService,
+    CustomerAccessService,
+    AuthGuard,
+  ],
 })
 export class AuthCoreModule {}
