@@ -1,0 +1,40 @@
+@use 'tokens' as *;
+@use 'breakpoints' as *;
+
+.alert {
+  margin-block-end: $space-4;
+}
+
+.muted {
+  color: $color-text-muted;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  max-inline-size: 22rem;
+  white-space: normal;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-3;
+  margin-block-end: $space-4;
+}
+
+.search.search {
+  inline-size: 100%;
+
+  @include from(md) {
+    inline-size: 18rem;
+  }
+}
+
+.select.select {
+  inline-size: 100%;
+
+  @include from(md) {
+    inline-size: 12rem;
+  }
+}

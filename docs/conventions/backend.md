@@ -114,7 +114,14 @@ events/           domain event classes
   then open the transaction, lock, and check again whether the answer still fits.
 - An order is moved, paid and cancelled only through the services in `modules/orders/services`
   (`OrderStatusService`, `OrderPaymentsService`, `OrderCancellationService`). They keep stock,
-  coupon, payments and counters in step.
+  coupon, payments and counters in step. Staff change an order only through `OrderEditService`
+  (the rules of docs/11 §6 come from `orderEditRule()` in `packages/shared`) and confirm, hold or
+  annotate it through `AdminOrderActionsService`.
+- Couriers are asked through `CouriersService` (`options`, `assertServiceable`), never a
+  provider; whether one serves a city is `serviceability()` from `packages/shared`.
+- `ContactLimiter` guards the messages anyone can trigger (codes, links). A message only staff
+  can ask for has its own, narrower limit (resending the tracking link: once a minute per order),
+  so it never uses up a customer's codes.
 
 ## Auditing
 

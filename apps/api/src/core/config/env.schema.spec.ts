@@ -74,6 +74,19 @@ describe('parseEnv', () => {
     );
   });
 
+  it('has the mock courier in development and tests, never in production', () => {
+    const mock = (NODE_ENV: string) => parseEnv({ ...valid, NODE_ENV }).MOCK_COURIER;
+    expect(mock('development')).toBe(true);
+    expect(mock('test')).toBe(true);
+    expect(mock('production')).toBe(false);
+    expect(parseEnv({ ...valid, NODE_ENV: 'test', MOCK_COURIER: 'false' }).MOCK_COURIER).toBe(
+      false,
+    );
+    expect(() => parseEnv({ ...valid, NODE_ENV: 'production', MOCK_COURIER: 'true' })).toThrow(
+      /MOCK_COURIER/,
+    );
+  });
+
   it('reads the web instances to refresh, one or several', () => {
     const urls = (extra: object) => parseEnv({ ...valid, ...extra }).WEB_REVALIDATE_URLS;
     expect(urls({ WEB_BASE_URL: 'https://shop.pk' })).toEqual(['https://shop.pk']);

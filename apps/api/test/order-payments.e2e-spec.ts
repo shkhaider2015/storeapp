@@ -56,6 +56,8 @@ describe('Order payments (e2e)', () => {
     admin = await signIn(app, (await createStaff(db, { roles: [SystemRole.ADMIN] })).email);
     category = await createPublishedCategory(admin);
     shirt = await product();
+    // Settings outlive a run (the browser tests change them): set what the amounts below assume.
+    await settings({ defaultShippingFee: 25_000, freeShippingThreshold: null, codFee: 0 });
   });
   afterAll(() => app.close());
   beforeEach(async () => {

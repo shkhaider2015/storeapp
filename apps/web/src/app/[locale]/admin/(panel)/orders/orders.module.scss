@@ -1,0 +1,90 @@
+@use 'tokens' as *;
+@use 'breakpoints' as *;
+
+.alert {
+  margin-block-end: $space-4;
+}
+
+.muted {
+  color: $color-text-muted;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-3;
+  margin-block: $space-4;
+}
+
+.search.search {
+  inline-size: 100%;
+
+  @include from(md) {
+    inline-size: 22rem;
+  }
+}
+
+.select.select {
+  inline-size: 100%;
+
+  @include from(md) {
+    inline-size: 12rem;
+  }
+}
+
+.grid {
+  display: grid;
+  gap: $space-4;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+
+  @include from(lg) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+  min-inline-size: 0;
+}
+
+.totals {
+  margin-inline-start: auto;
+  max-inline-size: 24rem;
+}
+
+.removed {
+  color: $color-text-muted;
+  text-decoration: line-through;
+}
+
+.lineEditor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-2;
+  padding-block: $space-2;
+  border-block-end: 1px solid $color-border;
+}
+
+.lineName {
+  flex: 1 1 12rem;
+  min-inline-size: 0;
+}
+
+.preview {
+  margin-block: $space-4;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+}

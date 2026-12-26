@@ -13,12 +13,21 @@ import {
 import { bigintNumber } from '../../../core/database/transformers';
 import { uuidv7 } from '../../../core/database/uuid';
 import { Coupon } from '../../coupons/entities/coupon.entity';
+import { StaffUser } from '../../staff/entities/staff-user.entity';
 import { Order } from './order.entity';
 
-/** Why an order costs less. Manual discounts by staff come with order editing (Phase 12). */
+/**
+ * Why an order costs less: its coupon, and one discount by staff. Never deleted: a removed
+ * coupon or staff discount stays with amount 0.
+ */
 @Entity('order_discounts')
 @Index('ix_order_discounts_order', ['orderId'])
 @Index('ix_order_discounts_coupon', ['couponId'])
+@Index('ix_order_discounts_created_by', ['createdBy'])
+@Index('uq_order_discounts_manual', ['orderId'], {
+  unique: true,
+  where: `"source" = 'MANUAL_ADMIN'`,
+})
 @Check('ck_order_discounts_source', `"source" IN ('COUPON', 'MANUAL_ADMIN')`)
 @Check('ck_order_discounts_type', `"type" IN ('PERCENTAGE', 'FIXED', 'FREE_SHIPPING')`)
 @Check('ck_order_discounts_amount', `"amount" >= 0`)
@@ -53,6 +62,14 @@ export class OrderDiscount {
   /** Paisa: off the items, or the delivery fee it saved (FREE_SHIPPING). */
   @Column({ type: 'bigint', transformer: bigintNumber })
   amount!: number;
+
+  /** Staff who set a manual discount last. */
+  @Column({ name: 'created_by', type: 'uuid', nullable: true })
+  createdBy!: string | null;
+
+  @ManyToOne(() => StaffUser, { onDelete: 'NO ACTION' })
+  @JoinColumn({ name: 'created_by', foreignKeyConstraintName: 'fk_order_discounts_created_by' })
+  creator?: StaffUser | null;
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt!: Date;

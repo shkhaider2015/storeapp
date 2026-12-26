@@ -1,11 +1,13 @@
 import {
   ApartmentOutlined,
   AuditOutlined,
+  CarOutlined,
   HomeOutlined,
   InboxOutlined,
   MessageOutlined,
   PercentageOutlined,
   PhoneOutlined,
+  ProfileOutlined,
   SafetyCertificateOutlined,
   SettingOutlined,
   ShoppingOutlined,
@@ -18,12 +20,14 @@ import { type ReactNode } from 'react';
 
 export type AdminSection =
   | 'home'
+  | 'orders'
   | 'products'
   | 'inventory'
   | 'categories'
   | 'attributes'
   | 'coupons'
   | 'shipping'
+  | 'couriers'
   | 'phoneRisk'
   | 'staff'
   | 'roles'
@@ -45,6 +49,7 @@ const P = Permission;
 /** The admin menu. Later phases add their sections here. */
 export const ADMIN_NAV: readonly AdminNavItem[] = [
   { key: 'home', href: '/admin', icon: <HomeOutlined /> },
+  { key: 'orders', href: '/admin/orders', icon: <ProfileOutlined />, any: [P.ORDERS_VIEW] },
   {
     key: 'products',
     href: '/admin/catalog/products',
@@ -80,6 +85,12 @@ export const ADMIN_NAV: readonly AdminNavItem[] = [
     href: '/admin/shipping',
     icon: <TruckOutlined />,
     any: [P.SHIPPING_MANAGE],
+  },
+  {
+    key: 'couriers',
+    href: '/admin/couriers',
+    icon: <CarOutlined />,
+    any: [P.COURIERS_COVERAGE],
   },
   {
     key: 'phoneRisk',

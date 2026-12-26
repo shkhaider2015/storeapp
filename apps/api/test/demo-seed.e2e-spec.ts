@@ -3,6 +3,7 @@ import { NestFactory } from '@nestjs/core';
 import { ImagePurpose, SystemRole } from '@storeapp/shared';
 import { DataSource } from 'typeorm';
 import { DEMO_CATEGORIES, DEMO_PRODUCTS } from '../src/database/seeds/demo/demo-catalog';
+import { DEMO_ZONES } from '../src/database/seeds/demo/demo-offers';
 import { DemoSeedModule } from '../src/database/seeds/demo/demo-seed.module';
 import { seedDemoCatalog } from '../src/database/seeds/demo/seed-demo-catalog';
 import { InventoryLedgerService } from '../src/modules/inventory/services/inventory-ledger.service';
@@ -18,7 +19,17 @@ describe('Demo catalogs (e2e)', () => {
     db = app.get(DataSource);
     await createStaff(db, { roles: [SystemRole.SUPER_ADMIN] });
   });
-  afterAll(() => app.close());
+  afterAll(async () => {
+    // Other suites price deliveries at the default fee: the demo zones must not outlive this one.
+    const names = DEMO_ZONES.map((zone) => zone.name);
+    await db.query(
+      `UPDATE cities SET shipping_zone_id = NULL
+        WHERE shipping_zone_id IN (SELECT id FROM shipping_zones WHERE name = ANY($1))`,
+      [names],
+    );
+    await db.query(`DELETE FROM shipping_zones WHERE name = ANY($1)`, [names]);
+    await app.close();
+  });
 
   it('seeds clothing and perfume, published and complete, and only once', async () => {
     expect(await seedDemoCatalog(app)).toEqual({

@@ -100,6 +100,10 @@ export const envSchema = z
     // Online payment (docs/07-integrations.md §1). Rapid has no credentials yet: "not configured".
     PAYMENT_PROVIDER: z.enum(['rapid', 'mock']).optional(),
 
+    // Couriers (docs/07-integrations.md §2). PostEx and TCS have no credentials yet: "not configured".
+    /** The mock courier, for development and tests. Never in production. */
+    MOCK_COURIER: bool.optional(),
+
     // Object storage (docs/07-integrations.md §8). Without credentials uploads are "not configured".
     STORAGE_PROVIDER: z.enum(['s3', 'mock']).optional(),
     /** S3-compatible endpoint; leave empty for AWS S3. */
@@ -140,6 +144,7 @@ export const envSchema = z
       env.PAYMENT_PROVIDER ??
       (['development', 'test'].includes(env.NODE_ENV) ? ('mock' as const) : ('rapid' as const)),
     STORAGE_PROVIDER: env.STORAGE_PROVIDER ?? (env.NODE_ENV === 'test' ? 'mock' : 's3'),
+    MOCK_COURIER: env.MOCK_COURIER ?? ['development', 'test'].includes(env.NODE_ENV),
   }))
   .superRefine((env, ctx) => {
     for (const name of [
@@ -156,6 +161,13 @@ export const envSchema = z
           message: `${provider} is not allowed in production`,
         });
       }
+    }
+    if (env.MOCK_COURIER && env.NODE_ENV === 'production') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['MOCK_COURIER'],
+        message: 'The mock courier is not allowed in production',
+      });
     }
     const together = [
       ['TWILIO_ACCOUNT_SID', 'TWILIO_AUTH_TOKEN'],

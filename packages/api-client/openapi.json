@@ -14296,6 +14296,1480 @@
         ]
       }
     },
+    "/api/v1/admin/orders/search": {
+      "post": {
+        "description": "A POST: the search may be a phone number, which stays out of addresses and logs.",
+        "operationId": "AdminOrdersController_search",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminOrderSearchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AdminOrderSummaryDto"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "required": [
+                        "page",
+                        "pageSize",
+                        "total"
+                      ],
+                      "properties": {
+                        "page": {
+                          "type": "integer",
+                          "example": 1
+                        },
+                        "pageSize": {
+                          "type": "integer",
+                          "example": 20
+                        },
+                        "total": {
+                          "type": "integer",
+                          "example": 134
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Orders, the newest first",
+        "tags": [
+          "admin: orders"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "orders.view"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/orders/queue-counts": {
+      "get": {
+        "operationId": "AdminOrdersController_queueCounts",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/QueueCountsDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "How many orders wait to be confirmed, on hold or for a payment",
+        "tags": [
+          "admin: orders"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "orders.view"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/orders/{id}": {
+      "get": {
+        "operationId": "AdminOrdersController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AdminOrderDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "One order with everything staff need, customer data included",
+        "tags": [
+          "admin: orders"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "orders.view"
+          ]
+        }
+      },
+      "patch": {
+        "description": "Contact, address, items, delivery fee and discounts (a staff discount takes orders.edit_discount). 409 when a decision is missing: the coupon minimum (DISCOUNT_DECISION_REQUIRED), a paid order that costs more (BALANCE_DECISION_REQUIRED), a courier for the new city (COURIER_NOT_SERVICEABLE).",
+        "operationId": "AdminOrdersController_edit",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditOrderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AdminOrderDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Edit the order",
+        "tags": [
+          "admin: orders"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "orders.edit"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/orders/{id}/timeline": {
+      "get": {
+        "operationId": "AdminOrdersController_timeline",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AdminTimelineEntryDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Status changes, edits and notes, the oldest first",
+        "tags": [
+          "admin: orders"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "orders.view"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/orders/{id}/courier-options": {
+      "get": {
+        "description": "Only SERVED couriers can be chosen; the API refuses the others too.",
+        "operationId": "AdminOrdersController_courierOptions",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CourierOptionDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Which couriers can take the order to its city",
+        "tags": [
+          "admin: orders"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "orders.confirm"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/orders/{id}/confirm": {
+      "post": {
+        "description": "The courier must serve the city (COD included for COD orders), a blocked phone cannot pay cash on delivery, and an order that needs a review takes orders.confirm_flagged and a note.",
+        "operationId": "AdminOrdersController_confirm",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmOrderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AdminOrderDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Confirm the order with a courier",
+        "tags": [
+          "admin: orders"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "orders.confirm"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/orders/{id}/edit-preview": {
+      "post": {
+        "description": "New totals, the balance, whether the order goes back to be picked, and what staff must still decide. Rules per status: docs/11-workflows.md §6.",
+        "operationId": "AdminOrdersController_preview",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderEditRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/OrderEditPreviewDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "What an edit would do, without doing it",
+        "tags": [
+          "admin: orders"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "orders.edit"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/orders/{id}/cancel": {
+      "post": {
+        "description": "Stock comes back and the coupon can be used again. A paid order stays PAID until its refund.",
+        "operationId": "AdminOrdersController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminCancelOrderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AdminOrderDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Cancel the order (before the handover)",
+        "tags": [
+          "admin: orders"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "orders.cancel"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/orders/{id}/hold": {
+      "post": {
+        "operationId": "AdminOrdersController_hold",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HoldOrderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AdminOrderDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Put the order on hold, with why",
+        "tags": [
+          "admin: orders"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "orders.hold"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/orders/{id}/release-hold": {
+      "post": {
+        "operationId": "AdminOrdersController_release",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReleaseHoldDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AdminOrderDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Release the hold: the order waits for a picker again",
+        "tags": [
+          "admin: orders"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "orders.hold"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/orders/{id}/notes": {
+      "post": {
+        "description": "CALL_UNREACHABLE adds the UNREACHABLE risk signal and counts for the phone.",
+        "operationId": "AdminOrdersController_addNote",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddOrderNoteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/OrderNoteDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Write a note or log a confirmation call",
+        "tags": [
+          "admin: orders"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "orders.view"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/orders/{id}/resend-tracking": {
+      "post": {
+        "description": "At most once a minute per number (429 with the seconds to wait).",
+        "operationId": "AdminOrdersController_resendTracking",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Queued"
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Text the tracking link to the contact phone again",
+        "tags": [
+          "admin: orders"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "orders.edit"
+          ]
+        }
+      }
+    },
     "/api/v1/admin/risk/phones": {
       "get": {
         "operationId": "AdminPhoneRiskController_list",
@@ -14637,6 +16111,479 @@
           ]
         }
       }
+    },
+    "/api/v1/admin/couriers": {
+      "get": {
+        "operationId": "AdminCouriersController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CourierDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Every courier, with whether it can be used now",
+        "tags": [
+          "admin: couriers"
+        ],
+        "x-permissions": {
+          "mode": "any",
+          "permissions": [
+            "shipments.view",
+            "couriers.coverage",
+            "orders.confirm"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/couriers/{id}/coverage": {
+      "get": {
+        "description": "Active cities, and inactive ones with an override, by province and name.",
+        "operationId": "AdminCouriersController_coverageOf",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Part of the city name",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "override",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ALLOW",
+                "BLOCK",
+                "NONE"
+              ]
+            }
+          },
+          {
+            "name": "served",
+            "required": false,
+            "in": "query",
+            "description": "Served or not, after the override",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CoverageRowDto"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "required": [
+                        "page",
+                        "pageSize",
+                        "total"
+                      ],
+                      "properties": {
+                        "page": {
+                          "type": "integer",
+                          "example": 1
+                        },
+                        "pageSize": {
+                          "type": "integer",
+                          "example": 20
+                        },
+                        "total": {
+                          "type": "integer",
+                          "example": 134
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Cities and whether the courier serves them",
+        "tags": [
+          "admin: couriers"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "couriers.coverage"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/couriers/{id}/coverage/{cityId}": {
+      "put": {
+        "description": "ALLOW: staff know the courier delivers there, cash on delivery included. BLOCK: never offered for the city, whatever its list says.",
+        "operationId": "AdminCouriersController_setOverride",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cityId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetCoverageOverrideDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CoverageRowDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Allow or block the courier for a city, or clear that",
+        "tags": [
+          "admin: couriers"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "couriers.coverage"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/couriers/{id}/coverage/sync": {
+      "post": {
+        "description": "Runs in the background; it also runs every night at 03:00 Pakistan time.",
+        "operationId": "AdminCouriersController_requestSync",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Queued"
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Fetch the courier's city list now",
+        "tags": [
+          "admin: couriers"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "couriers.coverage"
+          ]
+        }
+      }
     }
   },
   "info": {
@@ -14759,7 +16706,14 @@
               "PAYMENT_WINDOW_CLOSED",
               "ORDER_ALREADY_PAID",
               "PAYMENT_PROVIDER_FAILED",
+              "ORDER_NOT_EDITABLE",
+              "ORDER_EDIT_REATTEMPT_ONLY",
+              "NO_CHANGES",
+              "DISCOUNT_DECISION_REQUIRED",
+              "BALANCE_DECISION_REQUIRED",
               "CITY_IN_USE",
+              "COURIER_UNAVAILABLE",
+              "COURIER_NOT_SERVICEABLE",
               "IMAGE_TYPE_UNSUPPORTED",
               "IMAGE_DIMENSIONS_INVALID",
               "INVALID_STATUS_TRANSITION",
@@ -16689,7 +18643,9 @@
           "PASSWORD_RESET",
           "ACCOUNT_EXISTS",
           "ORDER_CONFIRMATION",
-          "ORDER_CANCELLED"
+          "ORDER_CANCELLED",
+          "ORDER_UPDATED",
+          "ORDER_TRACKING_LINK"
         ]
       },
       "MessageChannel": {
@@ -22588,6 +24544,493 @@
           "timeline"
         ]
       },
+      "OrderStatus": {
+        "type": "string",
+        "enum": [
+          "PENDING_PAYMENT",
+          "PENDING_CONFIRMATION",
+          "CONFIRMED",
+          "PICKING",
+          "PICKED",
+          "VERIFYING",
+          "VERIFIED",
+          "PACKING",
+          "READY_FOR_COURIER",
+          "HANDED_TO_COURIER",
+          "IN_TRANSIT",
+          "OUT_FOR_DELIVERY",
+          "DELIVERED",
+          "DELIVERY_FAILED",
+          "RETURNING",
+          "RETURNED",
+          "ON_HOLD",
+          "CANCELLED",
+          "LOST"
+        ]
+      },
+      "CourierCode": {
+        "type": "string",
+        "enum": [
+          "MOCK",
+          "POSTEX",
+          "TCS"
+        ]
+      },
+      "OrderCourierDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CourierCode"
+              }
+            ]
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name"
+        ]
+      },
+      "AdminOrderSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderNumber": {
+            "type": "string",
+            "example": "ORD-2026-000123"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OrderStatus"
+              }
+            ]
+          },
+          "paymentStatus": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaymentStatus"
+              }
+            ]
+          },
+          "paymentMethod": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaymentMethod"
+              }
+            ]
+          },
+          "total": {
+            "type": "integer",
+            "description": "Paisa"
+          },
+          "contactName": {
+            "type": "string"
+          },
+          "contactPhoneE164": {
+            "type": "string",
+            "example": "+923001234567"
+          },
+          "cityEn": {
+            "type": "string"
+          },
+          "cityUr": {
+            "type": "string"
+          },
+          "itemCount": {
+            "type": "integer",
+            "description": "Units"
+          },
+          "requiresManualReview": {
+            "type": "boolean"
+          },
+          "riskScore": {
+            "type": "integer"
+          },
+          "courier": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OrderCourierDto"
+              }
+            ]
+          },
+          "placedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "orderNumber",
+          "status",
+          "paymentStatus",
+          "paymentMethod",
+          "total",
+          "contactName",
+          "contactPhoneE164",
+          "cityEn",
+          "cityUr",
+          "itemCount",
+          "requiresManualReview",
+          "riskScore",
+          "courier",
+          "placedAt"
+        ]
+      },
+      "AdminOrderSearchDto": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "number",
+            "minimum": 1,
+            "default": 1
+          },
+          "pageSize": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "statuses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderStatus"
+            }
+          },
+          "paymentStatus": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaymentStatus"
+              }
+            ]
+          },
+          "paymentMethod": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaymentMethod"
+              }
+            ]
+          },
+          "courierId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Chosen at confirmation"
+          },
+          "cityId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Delivery city"
+          },
+          "from": {
+            "type": "string",
+            "example": "2026-12-01",
+            "description": "Placed on or after (Pakistan time)"
+          },
+          "to": {
+            "type": "string",
+            "example": "2026-12-31",
+            "description": "Placed on or before (Pakistan time)"
+          },
+          "flagged": {
+            "type": "boolean",
+            "description": "Needs a manual review"
+          },
+          "q": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 100,
+            "description": "Order number (or its start), mobile number, name or email"
+          }
+        }
+      },
+      "QueueCountsDto": {
+        "type": "object",
+        "properties": {
+          "toConfirm": {
+            "type": "integer"
+          },
+          "flagged": {
+            "type": "integer",
+            "description": "Of toConfirm, those that need a review"
+          },
+          "onHold": {
+            "type": "integer"
+          },
+          "awaitingPayment": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "toConfirm",
+          "flagged",
+          "onHold",
+          "awaitingPayment"
+        ]
+      },
+      "AdminOrderContactDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "phoneE164": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "name",
+          "phoneE164",
+          "email"
+        ]
+      },
+      "AdminOrderRecipientDto": {
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "type": "string"
+          },
+          "phoneE164": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "fullName",
+          "phoneE164"
+        ]
+      },
+      "AdminOrderAddressDto": {
+        "type": "object",
+        "properties": {
+          "cityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "cityEn": {
+            "type": "string"
+          },
+          "cityUr": {
+            "type": "string"
+          },
+          "area": {
+            "type": "string",
+            "nullable": true
+          },
+          "addressLine1": {
+            "type": "string"
+          },
+          "addressLine2": {
+            "type": "string",
+            "nullable": true
+          },
+          "landmark": {
+            "type": "string",
+            "nullable": true
+          },
+          "postalCode": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "cityId",
+          "cityEn",
+          "cityUr",
+          "area",
+          "addressLine1",
+          "addressLine2",
+          "landmark",
+          "postalCode"
+        ]
+      },
+      "AdminOrderLineDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "variantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "nameUr": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CartOptionDto"
+            }
+          },
+          "image": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StoreImageDto"
+              }
+            ]
+          },
+          "unitPrice": {
+            "type": "integer"
+          },
+          "compareAtPrice": {
+            "type": "integer",
+            "nullable": true
+          },
+          "quantity": {
+            "type": "integer",
+            "description": "0: removed by an edit"
+          },
+          "subtotal": {
+            "type": "integer"
+          },
+          "discount": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "isReturnable": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "variantId",
+          "productId",
+          "sku",
+          "slug",
+          "nameEn",
+          "nameUr",
+          "options",
+          "image",
+          "unitPrice",
+          "compareAtPrice",
+          "quantity",
+          "subtotal",
+          "discount",
+          "total",
+          "isReturnable"
+        ]
+      },
+      "AdminOrderAmountsDto": {
+        "type": "object",
+        "properties": {
+          "subtotal": {
+            "type": "integer"
+          },
+          "discountTotal": {
+            "type": "integer"
+          },
+          "couponCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "couponDiscount": {
+            "type": "integer",
+            "description": "Part of discountTotal"
+          },
+          "manualDiscount": {
+            "type": "integer",
+            "description": "Part of discountTotal"
+          },
+          "shippingFee": {
+            "type": "integer"
+          },
+          "shippingFeeOverride": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Set by staff"
+          },
+          "codFee": {
+            "type": "integer"
+          },
+          "taxTotal": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "paidTotal": {
+            "type": "integer"
+          },
+          "refundedTotal": {
+            "type": "integer"
+          },
+          "amountToCollect": {
+            "type": "integer",
+            "description": "What the courier collects at the door"
+          },
+          "refundDue": {
+            "type": "integer",
+            "description": "Paid beyond what it costs now"
+          }
+        },
+        "required": [
+          "subtotal",
+          "discountTotal",
+          "couponCode",
+          "couponDiscount",
+          "manualDiscount",
+          "shippingFee",
+          "shippingFeeOverride",
+          "codFee",
+          "taxTotal",
+          "total",
+          "paidTotal",
+          "refundedTotal",
+          "amountToCollect",
+          "refundDue"
+        ]
+      },
+      "RiskSignal": {
+        "type": "string",
+        "enum": [
+          "PHONE_FLAGGED",
+          "PHONE_BLOCKED",
+          "HIGH_REFUSAL_RATE",
+          "HIGH_VALUE_FIRST_ORDER",
+          "MANY_ORDERS_PHONE",
+          "MANY_ORDERS_IP",
+          "CHANGING_DETAILS",
+          "WEAK_ADDRESS",
+          "HIGH_REFUSAL_CITY",
+          "DISPOSABLE_EMAIL",
+          "UNREACHABLE"
+        ]
+      },
       "PhoneRiskStatus": {
         "type": "string",
         "enum": [
@@ -22639,6 +25082,10 @@
           "cancelled": {
             "type": "integer"
           },
+          "unreachable": {
+            "type": "integer",
+            "description": "Confirmation calls nobody answered"
+          },
           "refusalPercent": {
             "type": "integer",
             "description": "Of the finished COD orders"
@@ -22655,7 +25102,1259 @@
           "refused",
           "returnedRto",
           "cancelled",
+          "unreachable",
           "refusalPercent"
+        ]
+      },
+      "AdminOrderRiskDto": {
+        "type": "object",
+        "properties": {
+          "score": {
+            "type": "integer"
+          },
+          "signals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RiskSignal"
+            }
+          },
+          "requiresManualReview": {
+            "type": "boolean"
+          },
+          "phone": {
+            "nullable": true,
+            "description": "Of the contact phone",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PhoneRiskProfileDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "score",
+          "signals",
+          "requiresManualReview",
+          "phone"
+        ]
+      },
+      "ActorType": {
+        "type": "string",
+        "enum": [
+          "STAFF",
+          "CUSTOMER",
+          "SYSTEM",
+          "WEBHOOK",
+          "JOB"
+        ]
+      },
+      "AdminOrderCancellationDto": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "byType": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActorType"
+              }
+            ]
+          },
+          "reasonCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "at",
+          "byType",
+          "reasonCode",
+          "note"
+        ]
+      },
+      "AdminOrderPaymentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "attemptNo": {
+            "type": "integer"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaymentAttemptStatus"
+              }
+            ]
+          },
+          "amount": {
+            "type": "integer"
+          },
+          "failureCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "attemptNo",
+          "provider",
+          "status",
+          "amount",
+          "failureCode",
+          "createdAt",
+          "completedAt"
+        ]
+      },
+      "OrderNoteKind": {
+        "type": "string",
+        "enum": [
+          "NOTE",
+          "CALL_REACHED",
+          "CALL_UNREACHABLE"
+        ]
+      },
+      "OrderNoteDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OrderNoteKind"
+              }
+            ]
+          },
+          "body": {
+            "type": "string",
+            "nullable": true
+          },
+          "by": {
+            "type": "string",
+            "nullable": true,
+            "description": "Staff member"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "body",
+          "by",
+          "at"
+        ]
+      },
+      "AdminOrderDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderNumber": {
+            "type": "string"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OrderStatus"
+              }
+            ]
+          },
+          "paymentStatus": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaymentStatus"
+              }
+            ]
+          },
+          "paymentMethod": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaymentMethod"
+              }
+            ]
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ur"
+            ],
+            "description": "Of the checkout: messages use it"
+          },
+          "version": {
+            "type": "integer",
+            "description": "Send it back with every change"
+          },
+          "placedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "customerId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "contact": {
+            "$ref": "#/components/schemas/AdminOrderContactDto"
+          },
+          "recipient": {
+            "$ref": "#/components/schemas/AdminOrderRecipientDto"
+          },
+          "address": {
+            "$ref": "#/components/schemas/AdminOrderAddressDto"
+          },
+          "customerNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "lines": {
+            "description": "Removed lines too, with 0",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminOrderLineDto"
+            }
+          },
+          "amounts": {
+            "$ref": "#/components/schemas/AdminOrderAmountsDto"
+          },
+          "risk": {
+            "$ref": "#/components/schemas/AdminOrderRiskDto"
+          },
+          "courier": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OrderCourierDto"
+              }
+            ]
+          },
+          "confirmedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "confirmedBy": {
+            "type": "string",
+            "nullable": true,
+            "description": "Staff member"
+          },
+          "heldFromStatus": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OrderStatus"
+              }
+            ]
+          },
+          "cancellation": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdminOrderCancellationDto"
+              }
+            ]
+          },
+          "reservationExpiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "payments": {
+            "description": "Online attempts, the latest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminOrderPaymentDto"
+            }
+          },
+          "notes": {
+            "description": "The latest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderNoteDto"
+            }
+          },
+          "trackingUrl": {
+            "type": "string",
+            "description": "The public tracking page (masked data only)"
+          }
+        },
+        "required": [
+          "id",
+          "orderNumber",
+          "status",
+          "paymentStatus",
+          "paymentMethod",
+          "locale",
+          "version",
+          "placedAt",
+          "customerId",
+          "contact",
+          "recipient",
+          "address",
+          "customerNote",
+          "lines",
+          "amounts",
+          "risk",
+          "courier",
+          "confirmedAt",
+          "confirmedBy",
+          "heldFromStatus",
+          "cancellation",
+          "reservationExpiresAt",
+          "payments",
+          "notes",
+          "trackingUrl"
+        ]
+      },
+      "OrderTimelineKind": {
+        "type": "string",
+        "enum": [
+          "STATUS",
+          "PAYMENT_STATUS",
+          "EDIT",
+          "NOTE"
+        ]
+      },
+      "TimelineStatusDto": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "enum": [
+              "status",
+              "payment_status"
+            ]
+          },
+          "from": {
+            "type": "string",
+            "nullable": true
+          },
+          "to": {
+            "type": "string"
+          },
+          "event": {
+            "type": "string",
+            "example": "CONFIRM"
+          },
+          "actorType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActorType"
+              }
+            ]
+          },
+          "actorName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Staff member"
+          },
+          "reasonCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "field",
+          "from",
+          "to",
+          "event",
+          "actorType",
+          "actorName",
+          "reasonCode",
+          "note"
+        ]
+      },
+      "OrderEditPart": {
+        "type": "string",
+        "enum": [
+          "CONTACT",
+          "ADDRESS",
+          "ITEMS",
+          "CHARGES"
+        ]
+      },
+      "TimelineFieldChangeDto": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "before": {
+            "type": "string",
+            "nullable": true,
+            "description": "Personal data is masked"
+          },
+          "after": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "field",
+          "before",
+          "after"
+        ]
+      },
+      "TimelineLineChangeDto": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "sku": {
+            "type": "string"
+          },
+          "before": {
+            "type": "integer"
+          },
+          "after": {
+            "type": "integer"
+          },
+          "unitPrice": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "itemId",
+          "sku",
+          "before",
+          "after",
+          "unitPrice"
+        ]
+      },
+      "OrderBalanceAction": {
+        "type": "string",
+        "enum": [
+          "NONE",
+          "REFUND_DUE",
+          "COLLECT_DIFFERENCE",
+          "COD_AMOUNT_UPDATED"
+        ]
+      },
+      "CourierAction": {
+        "type": "string",
+        "enum": [
+          "NONE",
+          "UPDATE",
+          "REBOOK",
+          "CANCEL"
+        ]
+      },
+      "TimelineEditDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "by": {
+            "type": "string",
+            "nullable": true
+          },
+          "reason": {
+            "type": "string"
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderEditPart"
+            }
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimelineFieldChangeDto"
+            }
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimelineLineChangeDto"
+            }
+          },
+          "totalBefore": {
+            "type": "integer"
+          },
+          "totalAfter": {
+            "type": "integer"
+          },
+          "balanceAction": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OrderBalanceAction"
+              }
+            ]
+          },
+          "balanceAmount": {
+            "type": "integer"
+          },
+          "restarted": {
+            "type": "boolean"
+          },
+          "courierAction": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CourierAction"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "by",
+          "reason",
+          "parts",
+          "fields",
+          "lines",
+          "totalBefore",
+          "totalAfter",
+          "balanceAction",
+          "balanceAmount",
+          "restarted",
+          "courierAction"
+        ]
+      },
+      "AdminTimelineEntryDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OrderTimelineKind"
+              }
+            ]
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "$ref": "#/components/schemas/TimelineStatusDto"
+          },
+          "edit": {
+            "$ref": "#/components/schemas/TimelineEditDto"
+          },
+          "note": {
+            "$ref": "#/components/schemas/OrderNoteDto"
+          }
+        },
+        "required": [
+          "kind",
+          "at"
+        ]
+      },
+      "CourierCapabilitiesDto": {
+        "type": "object",
+        "properties": {
+          "bookingUpdate": {
+            "type": "boolean"
+          },
+          "reattempt": {
+            "type": "boolean"
+          },
+          "reversePickup": {
+            "type": "boolean"
+          },
+          "codSettlementApi": {
+            "type": "boolean"
+          },
+          "webhooks": {
+            "type": "boolean"
+          },
+          "bulkTracking": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "bookingUpdate",
+          "reattempt",
+          "reversePickup",
+          "codSettlementApi",
+          "webhooks",
+          "bulkTracking"
+        ]
+      },
+      "Serviceability": {
+        "type": "string",
+        "enum": [
+          "SERVED",
+          "BLOCKED",
+          "NOT_SERVED",
+          "COD_NOT_AVAILABLE",
+          "UNAVAILABLE"
+        ]
+      },
+      "CoverageOverride": {
+        "type": "string",
+        "enum": [
+          "ALLOW",
+          "BLOCK"
+        ]
+      },
+      "CourierOptionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CourierCode"
+              }
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "Switched on by SUPER_ADMIN"
+          },
+          "configured": {
+            "type": "boolean",
+            "description": "Its provider has credentials"
+          },
+          "available": {
+            "type": "boolean",
+            "description": "Active and configured: offered when confirming orders"
+          },
+          "capabilities": {
+            "$ref": "#/components/schemas/CourierCapabilitiesDto"
+          },
+          "serviceability": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Serviceability"
+              }
+            ]
+          },
+          "override": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CoverageOverride"
+              }
+            ]
+          },
+          "overrideReason": {
+            "type": "string",
+            "nullable": true,
+            "description": "Why staff set the override"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "isActive",
+          "configured",
+          "available",
+          "capabilities",
+          "serviceability",
+          "override",
+          "overrideReason"
+        ]
+      },
+      "ConfirmOrderDto": {
+        "type": "object",
+        "properties": {
+          "courierId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 1000,
+            "description": "Required when the order needs a review"
+          },
+          "version": {
+            "type": "number",
+            "description": "The version you loaded"
+          }
+        },
+        "required": [
+          "courierId",
+          "version"
+        ]
+      },
+      "EditPreviewLineDto": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Null: a new line"
+          },
+          "variantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "nameUr": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CartOptionDto"
+            }
+          },
+          "unitPrice": {
+            "type": "integer"
+          },
+          "quantityBefore": {
+            "type": "integer"
+          },
+          "quantity": {
+            "type": "integer"
+          },
+          "subtotal": {
+            "type": "integer"
+          },
+          "discount": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "problem": {
+            "type": "string",
+            "enum": [
+              "INSUFFICIENT_STOCK"
+            ],
+            "nullable": true
+          }
+        },
+        "required": [
+          "itemId",
+          "variantId",
+          "sku",
+          "nameEn",
+          "nameUr",
+          "options",
+          "unitPrice",
+          "quantityBefore",
+          "quantity",
+          "subtotal",
+          "discount",
+          "total",
+          "problem"
+        ]
+      },
+      "EditTotalsDto": {
+        "type": "object",
+        "properties": {
+          "subtotal": {
+            "type": "integer"
+          },
+          "discountTotal": {
+            "type": "integer"
+          },
+          "manualDiscount": {
+            "type": "integer",
+            "description": "Part of discountTotal"
+          },
+          "shippingFee": {
+            "type": "integer"
+          },
+          "codFee": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "subtotal",
+          "discountTotal",
+          "manualDiscount",
+          "shippingFee",
+          "codFee",
+          "total"
+        ]
+      },
+      "EditBalanceDto": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OrderBalanceAction"
+              }
+            ]
+          },
+          "amount": {
+            "type": "integer",
+            "description": "To refund, to collect, or the new COD amount"
+          }
+        },
+        "required": [
+          "action",
+          "amount"
+        ]
+      },
+      "OrderEditPreviewDto": {
+        "type": "object",
+        "properties": {
+          "parts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderEditPart"
+            }
+          },
+          "restart": {
+            "type": "boolean",
+            "description": "The order goes back to CONFIRMED, to be picked again"
+          },
+          "courierAction": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CourierAction"
+              }
+            ]
+          },
+          "lines": {
+            "description": "Every line, removed ones too",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EditPreviewLineDto"
+            }
+          },
+          "before": {
+            "$ref": "#/components/schemas/EditTotalsDto"
+          },
+          "after": {
+            "$ref": "#/components/schemas/EditTotalsDto"
+          },
+          "couponCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "couponRemoved": {
+            "type": "boolean"
+          },
+          "couponProblem": {
+            "type": "string",
+            "nullable": true,
+            "description": "Why the coupon takes nothing off"
+          },
+          "couponDecisionRequired": {
+            "type": "boolean",
+            "description": "Send couponDecision: below the coupon minimum now"
+          },
+          "balance": {
+            "$ref": "#/components/schemas/EditBalanceDto"
+          },
+          "balanceChoiceRequired": {
+            "type": "boolean",
+            "description": "Send balanceChoice: a paid order now costs more"
+          },
+          "courierRequired": {
+            "type": "boolean",
+            "description": "Send courierId: the chosen courier does not serve the new city"
+          },
+          "courierOptions": {
+            "description": "For the new city, when it changed",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CourierOptionDto"
+            }
+          }
+        },
+        "required": [
+          "parts",
+          "restart",
+          "courierAction",
+          "lines",
+          "before",
+          "after",
+          "couponCode",
+          "couponRemoved",
+          "couponProblem",
+          "couponDecisionRequired",
+          "balance",
+          "balanceChoiceRequired",
+          "courierRequired",
+          "courierOptions"
+        ]
+      },
+      "EditContactDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "phone": {
+            "type": "string",
+            "example": "0300 1234567"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "nullable": true,
+            "maxLength": 254,
+            "description": "Null removes it"
+          }
+        }
+      },
+      "EditRecipientDto": {
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "phone": {
+            "type": "string",
+            "example": "0300 1234567"
+          }
+        }
+      },
+      "EditAddressDto": {
+        "type": "object",
+        "properties": {
+          "cityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "area": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 120
+          },
+          "addressLine1": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "addressLine2": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200
+          },
+          "landmark": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 120
+          },
+          "postalCode": {
+            "type": "string",
+            "nullable": true,
+            "example": "54000"
+          }
+        }
+      },
+      "EditLineDto": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "A line of the order"
+          },
+          "variantId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "A variant to add"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 99,
+            "nullable": false
+          }
+        },
+        "required": [
+          "quantity"
+        ]
+      },
+      "CouponDecision": {
+        "type": "string",
+        "enum": [
+          "KEEP",
+          "REMOVE"
+        ],
+        "description": "KEEP: the discount stays although the order is below the coupon minimum. REMOVE: the coupon goes (orders.edit_discount, unless the minimum is not met any more)."
+      },
+      "BalanceChoice": {
+        "type": "string",
+        "enum": [
+          "COLLECT_DIFFERENCE"
+        ],
+        "description": "Required when a paid order now costs more"
+      },
+      "OrderEditRequestDto": {
+        "type": "object",
+        "properties": {
+          "contact": {
+            "$ref": "#/components/schemas/EditContactDto"
+          },
+          "recipient": {
+            "description": "Whoever is at the door",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EditRecipientDto"
+              }
+            ]
+          },
+          "address": {
+            "$ref": "#/components/schemas/EditAddressDto"
+          },
+          "lines": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EditLineDto"
+            }
+          },
+          "shippingFee": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000000,
+            "nullable": true,
+            "description": "Paisa, before a free-shipping coupon; null = the rate of the city again"
+          },
+          "manualDiscount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000000,
+            "nullable": false,
+            "description": "Paisa off, after the coupon (orders.edit_discount); 0 = none"
+          },
+          "couponDecision": {
+            "description": "KEEP: the discount stays although the order is below the coupon minimum. REMOVE: the coupon goes (orders.edit_discount, unless the minimum is not met any more).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CouponDecision"
+              }
+            ]
+          },
+          "balanceChoice": {
+            "description": "Required when a paid order now costs more",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BalanceChoice"
+              }
+            ]
+          },
+          "courierId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "When the new city is not served by the courier chosen at confirmation"
+          }
+        }
+      },
+      "EditOrderDto": {
+        "type": "object",
+        "properties": {
+          "contact": {
+            "$ref": "#/components/schemas/EditContactDto"
+          },
+          "recipient": {
+            "description": "Whoever is at the door",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EditRecipientDto"
+              }
+            ]
+          },
+          "address": {
+            "$ref": "#/components/schemas/EditAddressDto"
+          },
+          "lines": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EditLineDto"
+            }
+          },
+          "shippingFee": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000000,
+            "nullable": true,
+            "description": "Paisa, before a free-shipping coupon; null = the rate of the city again"
+          },
+          "manualDiscount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000000,
+            "nullable": false,
+            "description": "Paisa off, after the coupon (orders.edit_discount); 0 = none"
+          },
+          "couponDecision": {
+            "description": "KEEP: the discount stays although the order is below the coupon minimum. REMOVE: the coupon goes (orders.edit_discount, unless the minimum is not met any more).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CouponDecision"
+              }
+            ]
+          },
+          "balanceChoice": {
+            "description": "Required when a paid order now costs more",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BalanceChoice"
+              }
+            ]
+          },
+          "courierId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "When the new city is not served by the courier chosen at confirmation"
+          },
+          "version": {
+            "type": "number",
+            "description": "The version you loaded"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "version",
+          "reason"
+        ]
+      },
+      "AdminCancelReason": {
+        "type": "string",
+        "enum": [
+          "CUSTOMER_REQUEST",
+          "CUSTOMER_UNREACHABLE",
+          "SUSPECTED_FRAUD",
+          "OUT_OF_STOCK",
+          "DUPLICATE_ORDER",
+          "NOT_DELIVERABLE",
+          "OTHER"
+        ]
+      },
+      "AdminCancelOrderDto": {
+        "type": "object",
+        "properties": {
+          "reasonCode": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdminCancelReason"
+              }
+            ]
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 1000,
+            "description": "Required with OTHER"
+          },
+          "version": {
+            "type": "number",
+            "description": "The version you loaded"
+          }
+        },
+        "required": [
+          "reasonCode",
+          "version"
+        ]
+      },
+      "HoldOrderDto": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "version": {
+            "type": "number",
+            "description": "The version you loaded"
+          }
+        },
+        "required": [
+          "note",
+          "version"
+        ]
+      },
+      "ReleaseHoldDto": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 1000
+          },
+          "version": {
+            "type": "number",
+            "description": "The version you loaded"
+          }
+        },
+        "required": [
+          "version"
+        ]
+      },
+      "AddOrderNoteDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OrderNoteKind"
+              }
+            ]
+          },
+          "body": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 1000,
+            "description": "Required for NOTE"
+          }
+        },
+        "required": [
+          "kind"
         ]
       },
       "SearchPhoneRiskDto": {
@@ -22694,6 +26393,180 @@
         "required": [
           "phone",
           "status"
+        ]
+      },
+      "CourierDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CourierCode"
+              }
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "Switched on by SUPER_ADMIN"
+          },
+          "configured": {
+            "type": "boolean",
+            "description": "Its provider has credentials"
+          },
+          "available": {
+            "type": "boolean",
+            "description": "Active and configured: offered when confirming orders"
+          },
+          "capabilities": {
+            "$ref": "#/components/schemas/CourierCapabilitiesDto"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "isActive",
+          "configured",
+          "available",
+          "capabilities"
+        ]
+      },
+      "CoverageCityDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "nameUr": {
+            "type": "string"
+          },
+          "province": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Province"
+              }
+            ]
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "nameEn",
+          "nameUr",
+          "province",
+          "isActive"
+        ]
+      },
+      "CoverageRowDto": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "$ref": "#/components/schemas/CoverageCityDto"
+          },
+          "courierCityName": {
+            "type": "string",
+            "nullable": true,
+            "description": "As the courier calls it"
+          },
+          "apiServiceable": {
+            "type": "boolean",
+            "description": "On the courier's list at the last sync"
+          },
+          "apiCodAvailable": {
+            "type": "boolean"
+          },
+          "override": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CoverageOverride"
+              }
+            ]
+          },
+          "overrideReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "overrideBy": {
+            "type": "string",
+            "nullable": true,
+            "description": "Staff member who set it"
+          },
+          "overrideAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "lastSyncedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "prepaid": {
+            "description": "Paid online",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Serviceability"
+              }
+            ]
+          },
+          "cod": {
+            "description": "Cash on delivery",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Serviceability"
+              }
+            ]
+          }
+        },
+        "required": [
+          "city",
+          "courierCityName",
+          "apiServiceable",
+          "apiCodAvailable",
+          "override",
+          "overrideReason",
+          "overrideBy",
+          "overrideAt",
+          "lastSyncedAt",
+          "prepaid",
+          "cod"
+        ]
+      },
+      "SetCoverageOverrideDto": {
+        "type": "object",
+        "properties": {
+          "override": {
+            "nullable": true,
+            "description": "Null clears it: the courier list decides again",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CoverageOverride"
+              }
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 300,
+            "description": "Required with an override"
+          }
+        },
+        "required": [
+          "override"
         ]
       }
     }

@@ -72,12 +72,15 @@ export class PhoneRiskProfileDto {
   @ApiProperty({ type: 'integer' })
   cancelled!: number;
 
+  @ApiProperty({ type: 'integer', description: 'Confirmation calls nobody answered' })
+  unreachable!: number;
+
   @ApiProperty({ type: 'integer', description: 'Of the finished COD orders' })
   refusalPercent!: number;
 }
 
 export function toPhoneRiskProfileDto(profile: PhoneRiskProfile): PhoneRiskProfileDto {
-  const { codOrders, delivered, refused, returnedRto, cancelled } = profile;
+  const { codOrders, delivered, refused, returnedRto, cancelled, unreachable } = profile;
   return {
     phone: profile.phoneE164,
     status: profile.status,
@@ -89,6 +92,7 @@ export function toPhoneRiskProfileDto(profile: PhoneRiskProfile): PhoneRiskProfi
     refused,
     returnedRto,
     cancelled,
+    unreachable,
     refusalPercent: refusalPercent(profile),
   };
 }

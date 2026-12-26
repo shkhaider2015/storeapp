@@ -1,4 +1,5 @@
 import {
+  amountToCollect,
   customerOrderStatus,
   maskPhone,
   maskText,
@@ -107,8 +108,12 @@ export function toTrackedOrderDto({
   images,
   timeline,
 }: TrackedOrder): TrackedOrderDto {
+  // Cash on delivery, or the rest of a paid order that staff made dearer.
   const due =
-    order.paymentMethod === PaymentMethod.COD && order.paymentStatus === PaymentStatus.COD_PENDING;
+    order.paymentStatus === PaymentStatus.COD_PENDING ||
+    (order.paymentMethod === PaymentMethod.ONLINE &&
+      order.paymentStatus === PaymentStatus.PAID &&
+      amountToCollect(order) > 0);
   return {
     orderNumber: order.orderNumber,
     status: customerOrderStatus(order.status),
@@ -117,7 +122,7 @@ export function toTrackedOrderDto({
     phone: maskPhone(order.contactPhoneE164),
     cityEn: order.shipCityNameEn,
     cityUr: order.shipCityNameUr,
-    codAmountDue: due ? order.total - order.paidTotal : null,
+    codAmountDue: due ? amountToCollect(order) : null,
     lines: items.map((item) => toOrderProduct(item, images)),
     timeline: toTimelineDto(timeline),
   };

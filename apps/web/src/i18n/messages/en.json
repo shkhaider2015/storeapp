@@ -99,7 +99,14 @@
     "COD_NOT_AVAILABLE": "Cash on delivery isn't available for this order.",
     "PAYMENT_WINDOW_CLOSED": "The time to pay for this order is over.",
     "ORDER_ALREADY_PAID": "This order is already paid.",
-    "PAYMENT_PROVIDER_FAILED": "The payment page isn't available right now. Try again in a moment."
+    "PAYMENT_PROVIDER_FAILED": "The payment page isn't available right now. Try again in a moment.",
+    "ORDER_NOT_EDITABLE": "This cannot be changed in the order’s status.",
+    "ORDER_EDIT_REATTEMPT_ONLY": "The courier has the parcel: correct the address or phone with a delivery re-attempt.",
+    "NO_CHANGES": "Nothing has changed.",
+    "DISCOUNT_DECISION_REQUIRED": "The order is below the coupon minimum now: keep the discount or remove it.",
+    "BALANCE_DECISION_REQUIRED": "The paid order costs more now: say how the rest is paid.",
+    "COURIER_UNAVAILABLE": "This courier is switched off or not set up.",
+    "COURIER_NOT_SERVICEABLE": "This courier does not deliver the order to its city."
   },
   "validation": {
     "required": "Required",
@@ -152,7 +159,8 @@
     "couponCode": "3 to 30 letters, digits, hyphens or underscores",
     "percent": "Enter a percentage above 0 and up to 100, e.g. 10 or 12.5",
     "endAfterStart": "Must be after the start",
-    "orderNumber": "Looks like ORD-2026-000123"
+    "orderNumber": "Looks like ORD-2026-000123",
+    "orderNeedsItem": "An order needs at least one item; cancel it instead."
   },
   "store": {
     "layout": {
@@ -680,7 +688,9 @@
       "messageTemplates": "Message templates",
       "coupons": "Coupons",
       "shipping": "Shipping",
-      "phoneRisk": "Phone risk"
+      "phoneRisk": "Phone risk",
+      "orders": "Orders",
+      "couriers": "Couriers"
     },
     "shell": {
       "loadFailed": "Couldn't load your account",
@@ -709,7 +719,9 @@
         "messageTemplates": "Edit the texts and emails customers get.",
         "coupons": "Discount codes, their rules and who used them.",
         "shipping": "Delivery fees by zone, and the cities you deliver to.",
-        "phoneRisk": "Block or flag numbers that refuse deliveries."
+        "phoneRisk": "Block or flag numbers that refuse deliveries.",
+        "orders": "Confirm, change, hold or cancel orders, and call customers.",
+        "couriers": "Which cities each courier delivers to, with your overrides."
       }
     },
     "login": {
@@ -1552,7 +1564,9 @@
         "PASSWORD_RESET": "Reset password",
         "ACCOUNT_EXISTS": "Account already exists",
         "ORDER_CONFIRMATION": "Order received",
-        "ORDER_CANCELLED": "Order cancelled"
+        "ORDER_CANCELLED": "Order cancelled",
+        "ORDER_UPDATED": "Order changed",
+        "ORDER_TRACKING_LINK": "Tracking link"
       },
       "channel": {
         "SMS": "SMS",
@@ -1830,7 +1844,8 @@
         "failed": "Refused or returned",
         "cancelled": "Cancelled",
         "reason": "Reason",
-        "actions": "Actions"
+        "actions": "Actions",
+        "unreachable": "Calls not answered"
       },
       "filters": {
         "phone": "Find a mobile number",
@@ -1854,6 +1869,399 @@
         },
         "reason": "Reason",
         "reasonHint": "Only staff see this.",
+        "save": "Save",
+        "cancel": "Cancel"
+      }
+    },
+    "orders": {
+      "title": "Orders",
+      "description": "Confirm, change, hold or cancel orders. Customers see the changes on their tracking page.",
+      "empty": "No orders here",
+      "needsReview": "Needs a review",
+      "queue": {
+        "toConfirm": "To confirm",
+        "review": "Needs a review",
+        "onHold": "On hold",
+        "confirmed": "Waiting for picking",
+        "awaitingPayment": "Awaiting payment",
+        "all": "All"
+      },
+      "columns": {
+        "number": "Order",
+        "customer": "Customer",
+        "city": "City",
+        "items": "Items",
+        "total": "Total",
+        "payment": "Payment",
+        "status": "Status",
+        "courier": "Courier"
+      },
+      "method": {
+        "ONLINE": "Online",
+        "COD": "Cash on delivery"
+      },
+      "filters": {
+        "search": "Order number, mobile, name or email",
+        "method": "Payment method",
+        "paymentStatus": "Payment status",
+        "placed": "Placed between",
+        "tooShort": "Type at least {min} characters"
+      },
+      "status": {
+        "PENDING_PAYMENT": "Awaiting payment",
+        "PENDING_CONFIRMATION": "To confirm",
+        "CONFIRMED": "Confirmed",
+        "PICKING": "Picking",
+        "PICKED": "Picked",
+        "VERIFYING": "Verifying",
+        "VERIFIED": "Verified",
+        "PACKING": "Packing",
+        "READY_FOR_COURIER": "Ready for courier",
+        "HANDED_TO_COURIER": "With the courier",
+        "IN_TRANSIT": "In transit",
+        "OUT_FOR_DELIVERY": "Out for delivery",
+        "DELIVERED": "Delivered",
+        "DELIVERY_FAILED": "Delivery failed",
+        "RETURNING": "Returning",
+        "RETURNED": "Returned",
+        "ON_HOLD": "On hold",
+        "CANCELLED": "Cancelled",
+        "LOST": "Lost"
+      },
+      "paymentStatus": {
+        "UNPAID": "Unpaid",
+        "FAILED": "Payment failed",
+        "EXPIRED": "Expired",
+        "PAID": "Paid",
+        "COD_PENDING": "Cash on delivery",
+        "COLLECTED_BY_COURIER": "Collected by courier",
+        "SETTLED": "Settled",
+        "VOIDED": "Voided",
+        "PARTIALLY_REFUNDED": "Partly refunded",
+        "REFUNDED": "Refunded"
+      },
+      "risk": {
+        "none": "No risk signals",
+        "score": "Risk {score}",
+        "signal": {
+          "PHONE_FLAGGED": "Phone flagged",
+          "PHONE_BLOCKED": "Phone blocked",
+          "HIGH_REFUSAL_RATE": "Refuses parcels",
+          "HIGH_VALUE_FIRST_ORDER": "Large first order",
+          "MANY_ORDERS_PHONE": "Many orders from the phone",
+          "MANY_ORDERS_IP": "Many orders from the network",
+          "CHANGING_DETAILS": "Changing names or addresses",
+          "WEAK_ADDRESS": "Vague address",
+          "HIGH_REFUSAL_CITY": "City with many refusals",
+          "DISPOSABLE_EMAIL": "Throwaway email",
+          "UNREACHABLE": "Not reached by phone"
+        },
+        "hint": {
+          "PHONE_FLAGGED": "Staff flagged this number.",
+          "PHONE_BLOCKED": "Staff blocked cash on delivery for this number.",
+          "HIGH_REFUSAL_RATE": "Many earlier COD orders of this number were refused or came back.",
+          "HIGH_VALUE_FIRST_ORDER": "A first order above the review amount in the settings.",
+          "MANY_ORDERS_PHONE": "Several orders from this number within a day.",
+          "MANY_ORDERS_IP": "Several orders from this internet address within a day (mobile networks share them).",
+          "CHANGING_DETAILS": "This number used several names or addresses in 30 days.",
+          "WEAK_ADDRESS": "The address is very short or has no house or street number.",
+          "HIGH_REFUSAL_CITY": "Many COD orders to this city were refused lately.",
+          "DISPOSABLE_EMAIL": "The email address is from a throwaway email service.",
+          "UNREACHABLE": "Nobody answered the confirmation call."
+        }
+      },
+      "detail": {
+        "title": "Order",
+        "notFound": "This order does not exist",
+        "back": "All orders",
+        "placed": "Placed {time} · {method}",
+        "method": {
+          "ONLINE": "paid online",
+          "COD": "cash on delivery"
+        },
+        "needsReview": "This order needs a review before it is confirmed: look at the risk signals and call the customer.",
+        "onHold": "On hold. Release it to send it back to picking.",
+        "cancelled": "Cancelled {time}: {reason}",
+        "confirmedWith": "Confirmed with {courier} by {by}, {time}",
+        "resent": "Tracking link sent",
+        "cancelReason": {
+          "CHANGED_MIND": "Changed their mind",
+          "ORDERED_BY_MISTAKE": "Ordered by mistake",
+          "FOUND_ELSEWHERE": "Found it elsewhere",
+          "DELIVERY_TOO_SLOW": "Delivery too slow",
+          "OTHER": "Other",
+          "CUSTOMER_REQUEST": "The customer asked",
+          "CUSTOMER_UNREACHABLE": "Could not reach the customer",
+          "SUSPECTED_FRAUD": "Suspected fraud",
+          "OUT_OF_STOCK": "Out of stock",
+          "DUPLICATE_ORDER": "Duplicate order",
+          "NOT_DELIVERABLE": "No courier delivers there",
+          "PAYMENT_WINDOW_EXPIRED": "Not paid in time",
+          "COD_NOT_CONFIRMED": "Not confirmed in time"
+        },
+        "actions": {
+          "confirm": "Confirm",
+          "edit": "Edit",
+          "hold": "Put on hold",
+          "release": "Release hold",
+          "resend": "Send tracking link",
+          "cancel": "Cancel order"
+        },
+        "items": {
+          "title": "Items",
+          "product": "Product",
+          "price": "Price",
+          "quantity": "Quantity",
+          "total": "Total",
+          "removed": "Removed"
+        },
+        "totals": {
+          "subtotal": "Items",
+          "coupon": "Coupon {code}",
+          "manualDiscount": "Discount by staff",
+          "shipping": "Delivery",
+          "shippingSet": "Delivery (set by staff)",
+          "codFee": "Cash on delivery fee",
+          "total": "Total",
+          "paid": "Paid",
+          "toCollect": "Courier collects",
+          "refundDue": "Refund due"
+        },
+        "customer": {
+          "title": "Customer and delivery",
+          "contact": "Ordered by",
+          "recipient": "Receives it",
+          "address": "Address",
+          "note": "Customer note",
+          "account": "Account",
+          "hasAccount": "Customer account",
+          "guest": "Guest",
+          "tracking": "Tracking",
+          "trackingLink": "Open the tracking page"
+        },
+        "risk": {
+          "title": "Risk",
+          "phoneStatus": "Phone number",
+          "phone": {
+            "NORMAL": "Normal",
+            "FLAGGED": "Flagged",
+            "BLOCKED": "Blocked for COD"
+          },
+          "history": "Cash on delivery so far",
+          "counts": "{orders} orders, {delivered} delivered, {failed} refused or returned, {cancelled} cancelled, {unreachable} calls not answered",
+          "noHistory": "No earlier orders",
+          "manage": "Flag or block the number"
+        },
+        "payments": {
+          "title": "Online payments",
+          "attempt": "Attempt {number}",
+          "status": {
+            "CREATED": "Started",
+            "PENDING": "On the payment page",
+            "SUCCEEDED": "Paid",
+            "FAILED": "Failed",
+            "CANCELLED": "Cancelled",
+            "EXPIRED": "Expired"
+          }
+        }
+      },
+      "notes": {
+        "title": "Notes and calls",
+        "kind": "What happened",
+        "kinds": {
+          "NOTE": "Note",
+          "CALL_REACHED": "Called, reached",
+          "CALL_UNREACHABLE": "Called, no answer"
+        },
+        "body": "Note",
+        "add": "Add",
+        "saved": "Saved",
+        "empty": "No notes yet",
+        "by": "{name}, {time}"
+      },
+      "timeline": {
+        "title": "History",
+        "actor": {
+          "STAFF": "Staff",
+          "CUSTOMER": "Customer",
+          "SYSTEM": "System",
+          "WEBHOOK": "Payment gateway or courier",
+          "JOB": "Automatic"
+        },
+        "edited": "Changed: {parts}",
+        "total": "Total {before} → {after}",
+        "restarted": "Back to picking"
+      },
+      "confirm": {
+        "title": "Confirm {number}",
+        "submit": "Confirm",
+        "cancel": "Cancel",
+        "done": "Order confirmed",
+        "flagged": "This order needs a review. Say in the note why it may go out.",
+        "flaggedNoPermission": "This order needs a review, which your role may not confirm.",
+        "courier": "Courier",
+        "noCourier": "No courier delivers this order to its city. Change the address, allow a courier for the city, or cancel the order.",
+        "note": "Note",
+        "noteFlagged": "Required: why it may go out after all.",
+        "noteHint": "Optional, for the history."
+      },
+      "cancel": {
+        "title": "Cancel {number}",
+        "submit": "Cancel order",
+        "keep": "Keep it",
+        "done": "Order cancelled",
+        "paid": "This order is paid. The money stays due until it is refunded.",
+        "reason": "Reason",
+        "choose": "Choose a reason",
+        "reasons": {
+          "CUSTOMER_REQUEST": "The customer asked",
+          "CUSTOMER_UNREACHABLE": "Could not reach the customer",
+          "SUSPECTED_FRAUD": "Suspected fraud",
+          "OUT_OF_STOCK": "Out of stock",
+          "DUPLICATE_ORDER": "Duplicate order",
+          "NOT_DELIVERABLE": "No courier delivers there",
+          "OTHER": "Other"
+        },
+        "note": "Note"
+      },
+      "hold": {
+        "title": "Put {number} on hold",
+        "submit": "Put on hold",
+        "cancel": "Cancel",
+        "done": "Order on hold",
+        "note": "Why"
+      },
+      "release": {
+        "title": "Release {number}",
+        "submit": "Release",
+        "cancel": "Cancel",
+        "done": "Hold released",
+        "note": "Note"
+      },
+      "edit": {
+        "title": "Change {number}",
+        "check": "Check changes",
+        "save": "Save changes",
+        "cancel": "Cancel",
+        "saved": "Order changed",
+        "charges": "Delivery and discounts",
+        "shippingFee": "Delivery fee (Rs)",
+        "shippingFeeHint": "Empty: the rate of the city.",
+        "manualDiscount": "Discount by staff (Rs)",
+        "manualDiscountHint": "Off the items, after the coupon.",
+        "noDiscountPermission": "Your role may not give discounts.",
+        "coupon": "Coupon {code}",
+        "couponKeepAsIs": "Keep it",
+        "couponRemove": "Remove the coupon",
+        "couponKeep": "Keep the discount anyway",
+        "reason": "Reason",
+        "reasonHint": "For the history, e.g. what the customer asked for on the phone.",
+        "contact": "Contact",
+        "locked": "These details cannot be changed in this status.",
+        "contactName": "Name",
+        "contactPhone": "Mobile number",
+        "contactEmail": "Email",
+        "recipientName": "Receives it",
+        "recipientPhone": "Their mobile number",
+        "address": "Address",
+        "city": "City",
+        "cityHint": "A new city may change the delivery fee and the courier.",
+        "addressLine1": "House, street",
+        "addressLine2": "More of the address",
+        "area": "Area",
+        "landmark": "Landmark",
+        "postalCode": "Postal code",
+        "items": "Items",
+        "quantityOf": "Quantity of {sku}",
+        "removeLine": "Remove {sku}",
+        "product": "Product",
+        "variant": "Variant",
+        "inStock": "{count} in stock",
+        "addLine": "Add",
+        "preview": "What changes",
+        "subtotal": "Items",
+        "discount": "Discounts",
+        "shipping": "Delivery",
+        "total": "Total",
+        "balance": "Money",
+        "balanceAction": {
+          "REFUND_DUE": "{amount} to refund to the customer",
+          "COLLECT_DIFFERENCE": "{amount} more to pay",
+          "COD_AMOUNT_UPDATED": "The courier collects {amount}"
+        },
+        "restart": "The order goes back to picking: its items are picked and checked again.",
+        "courierAction": {
+          "UPDATE": "The courier booking is changed, or made again if the courier cannot change it.",
+          "REBOOK": "The courier booking is cancelled and made again.",
+          "CANCEL": "The courier booking is cancelled; it is booked again when the order is packed."
+        },
+        "notEnoughStock": "There is not enough stock for the new quantities.",
+        "belowMinimum": "The order is now below the minimum of coupon {code}",
+        "balanceChoice": "The paid order now costs more",
+        "collectDifference": "The courier collects the {amount} at the door",
+        "newCourier": "The chosen courier does not deliver to the new city: choose another",
+        "parts": {
+          "CONTACT": "contact",
+          "ADDRESS": "address",
+          "ITEMS": "items",
+          "CHARGES": "delivery and discounts"
+        }
+      }
+    },
+    "couriers": {
+      "title": "Couriers",
+      "description": "Which cities each courier delivers to. The courier's own list is fetched every night; staff can allow or block a city whatever it says.",
+      "courier": "Courier",
+      "sync": "Fetch city list now",
+      "syncQueued": "The list is being fetched; reload in a minute.",
+      "asCalled": "The courier calls it",
+      "listed": "On its list",
+      "notListed": "Not on its list",
+      "neverSynced": "Not fetched yet",
+      "by": "{name}, {time}",
+      "change": "Change",
+      "changeNamed": "Change {city}",
+      "empty": "No cities",
+      "off": "switched off",
+      "notConfigured": "not set up",
+      "unavailableHint": "Orders cannot be confirmed with this courier until it is switched on and set up.",
+      "saved": "Saved",
+      "columns": {
+        "city": "City",
+        "prepaid": "Paid online",
+        "cod": "Cash on delivery",
+        "list": "Courier's list",
+        "override": "Set by staff",
+        "actions": "Actions"
+      },
+      "filters": {
+        "search": "Find a city",
+        "served": "Delivers there",
+        "servedYes": "Delivers",
+        "servedNo": "Does not deliver",
+        "override": "Set by staff"
+      },
+      "override": {
+        "ALLOW": "Allowed",
+        "BLOCK": "Blocked",
+        "NONE": "As on the courier's list"
+      },
+      "serviceability": {
+        "SERVED": "Delivers",
+        "BLOCKED": "Blocked by staff",
+        "NOT_SERVED": "Does not deliver",
+        "COD_NOT_AVAILABLE": "No cash on delivery",
+        "UNAVAILABLE": "Not available"
+      },
+      "form": {
+        "title": "Courier in {city}",
+        "override": "Delivers there",
+        "hint": {
+          "NONE": "The courier's own list decides.",
+          "ALLOW": "Offered for this city, cash on delivery included, whatever its list says.",
+          "BLOCK": "Never offered for this city."
+        },
+        "reason": "Reason",
         "save": "Save",
         "cancel": "Cancel"
       }

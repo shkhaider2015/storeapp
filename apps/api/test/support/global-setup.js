@@ -13,7 +13,7 @@ module.exports = async function globalSetup() {
   const dataSource = require('../../dist/database/data-source.js').default;
   await dataSource.initialize();
   await dataSource.runMigrations();
-  // Orders, catalog, carts, coupons, customers, messages, staff, roles and link tokens start fresh each run; the seed recreates the defaults.
+  // Orders, catalog, carts, coupons, couriers, customers, messages, staff, roles and link tokens start fresh each run; the seed recreates the defaults.
   // The stock ledger refuses DELETE; only the schema owner can lift that, and only here.
   await dataSource.query(`
     ALTER TABLE inventory_movements DISABLE TRIGGER trg_inventory_movements_append_only;
@@ -23,6 +23,12 @@ module.exports = async function globalSetup() {
     DELETE FROM payment_transactions;
     ALTER TABLE payment_transactions ENABLE TRIGGER trg_payment_transactions_append_only;
     DELETE FROM payments;
+    ALTER TABLE order_edits DISABLE TRIGGER trg_order_edits_append_only;
+    DELETE FROM order_edits;
+    ALTER TABLE order_edits ENABLE TRIGGER trg_order_edits_append_only;
+    ALTER TABLE order_notes DISABLE TRIGGER trg_order_notes_append_only;
+    DELETE FROM order_notes;
+    ALTER TABLE order_notes ENABLE TRIGGER trg_order_notes_append_only;
     DELETE FROM message_logs;
     DELETE FROM carts;
     DELETE FROM coupon_redemptions;
@@ -52,6 +58,8 @@ module.exports = async function globalSetup() {
     DELETE FROM webhook_events;
     DELETE FROM customer_addresses;
     DELETE FROM customers;
+    DELETE FROM courier_city_coverage;
+    DELETE FROM couriers;
     DELETE FROM cities;
     DELETE FROM shipping_zones;
     DELETE FROM staff_user_roles;

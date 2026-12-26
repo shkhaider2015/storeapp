@@ -3,6 +3,7 @@ import { OnEvent } from '@nestjs/event-emitter';
 import { InjectDataSource } from '@nestjs/typeorm';
 import {
   formatMoney,
+  MESSAGE_EVENTS,
   MessageChannel,
   MessageEvent,
   orderMachine,
@@ -15,7 +16,8 @@ import { TransactionService } from '../../../core/state-machine/transaction.serv
 import { CustomerIdentifierVerifiedEvent } from '../../customers/events/customer-identifier-verified.event';
 import { MessagingService } from '../../messaging/services/messaging.service';
 import { Order } from '../entities/order.entity';
-import { OrderPlacedEvent } from '../events/order.events';
+import { OrderEditedEvent, OrderPlacedEvent } from '../events/order.events';
+import { trackingLink } from './admin-order-actions.service';
 import { ReservationsService } from './reservations.service';
 
 /** What follows from a committed change of an order. */
@@ -48,6 +50,13 @@ export class OrderListener {
     if (from === OrderStatus.PENDING_PAYMENT) await this.reservations.end(entityId);
   }
 
+  /** A new total, or the link again for a new contact phone (docs/11-workflows.md §6). */
+  @OnEvent(OrderEditedEvent.NAME)
+  async onEdited({ orderId, totalChanged, contactPhoneChanged }: OrderEditedEvent): Promise<void> {
+    if (totalChanged) await this.tell(orderId, MessageEvent.ORDER_UPDATED);
+    else if (contactPhoneChanged) await this.tell(orderId, MessageEvent.ORDER_TRACKING_LINK);
+  }
+
   /** Orders placed as a guest with a phone or email that is now proved (docs/11 §10). */
   @OnEvent(CustomerIdentifierVerifiedEvent.NAME)
   async onIdentifierVerified(event: CustomerIdentifierVerifiedEvent): Promise<void> {
@@ -69,23 +78,26 @@ export class OrderListener {
     if (linked) this.logger.log({ customerId, linked }, 'Guest orders linked to an account');
   }
 
-  /** By SMS, and by email when the customer gave one. */
+  /** By SMS, and by email when the customer gave one and the message has an email. */
   private async tell(
     orderId: string,
-    event: typeof MessageEvent.ORDER_CONFIRMATION | typeof MessageEvent.ORDER_CANCELLED,
+    event:
+      | typeof MessageEvent.ORDER_CONFIRMATION
+      | typeof MessageEvent.ORDER_CANCELLED
+      | typeof MessageEvent.ORDER_UPDATED
+      | typeof MessageEvent.ORDER_TRACKING_LINK,
   ): Promise<void> {
     const order = await this.dataSource.manager.findOneByOrFail(Order, { id: orderId });
     const { locale, customerId, contactName, contactPhoneE164, contactEmail } = order;
-    const site = this.config.get('WEB_BASE_URL').replace(/\/+$/, '');
     const values = {
       name: contactName,
       orderNumber: order.orderNumber,
       total: formatMoney(order.total, locale),
-      link: `${site}/${locale}/track/${order.trackingToken}`,
+      link: trackingLink(this.config.get('WEB_BASE_URL'), order),
     };
     const message = { event, locale, values, customerId, orderId };
     await this.messaging.send({ ...message, channel: MessageChannel.SMS, to: contactPhoneE164 });
-    if (contactEmail) {
+    if (contactEmail && MESSAGE_EVENTS[event].channels.includes(MessageChannel.EMAIL)) {
       await this.messaging.send({ ...message, channel: MessageChannel.EMAIL, to: contactEmail });
     }
   }

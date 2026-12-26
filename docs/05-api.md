@@ -227,7 +227,8 @@ with `rules: ["unique"]` for a taken slug, SKU, barcode or combination.
 ### Orders
 | Method | Path | Auth |
 |---|---|---|
-| GET | `/admin/orders` (filters: status, payment status, method, courier, city, date range, flagged, q) | `orders.view` |
+| POST | `/admin/orders/search` (body: statuses, payment status, method, courier, city, `from`/`to` business days, flagged, q = order number, mobile, name or email; a POST so phone numbers stay out of addresses and logs) | `orders.view` |
+| GET | `/admin/orders/queue-counts` (to confirm, of those flagged, on hold, awaiting payment) | `orders.view` |
 | GET | `/admin/orders/:id` (full detail) and `/admin/orders/:id/timeline` | `orders.view` |
 | GET | `/admin/orders/:id/courier-options` (serviceability per courier for the ship city) | `orders.confirm` |
 | POST | `/admin/orders/:id/confirm` (`{courierId, note}`) | `orders.confirm` (+ `confirm_flagged` if flagged) |
@@ -239,6 +240,16 @@ with `rules: ["unique"]` for a taken slug, SKU, barcode or combination.
 | POST | `/admin/orders/:id/notes` (internal notes, call log) | `orders.view` |
 | POST | `/admin/orders/:id/resend-tracking` | `orders.edit` |
 | GET | `/admin/orders/:id/documents/invoice`, `/packing-slip` (PDF, `?lang=en|ur`) | `orders.view` / `fulfillment.pack` |
+
+**Built in Phase 12**: everything above except issues (Phase 13) and documents (Phase 13).
+Every change sends the `version` the screen loaded (409 `VERSION_CONFLICT`) and answers with the
+whole order. Errors: `ORDER_NOT_EDITABLE` and `ORDER_EDIT_REATTEMPT_ONLY` (the rule table of
+docs/11 §6), `NO_CHANGES` (400), `DISCOUNT_DECISION_REQUIRED`, `BALANCE_DECISION_REQUIRED`,
+`COURIER_NOT_SERVICEABLE`, `COURIER_UNAVAILABLE`, `COD_NOT_AVAILABLE` (a blocked phone),
+`INSUFFICIENT_STOCK`, `INVALID_STATUS_TRANSITION` (409); 403 for a flagged order without
+`orders.confirm_flagged`, a staff discount without `orders.edit_discount`. The preview takes the
+same body as the edit without `version` and `reason`, writes nothing, and names the decisions
+still needed. Resending the tracking link: at most once a minute per order (429 `RATE_LIMITED`).
 
 ### Fulfillment
 | Method | Path | Auth |
@@ -273,6 +284,12 @@ with `rules: ["unique"]` for a taken slug, SKU, barcode or combination.
 | PUT | `/admin/couriers/:id/coverage/:cityId` (`{override: ALLOW|BLOCK|null, reason}`) | `couriers.coverage` |
 | POST | `/admin/couriers/:id/coverage/sync` | `couriers.coverage` |
 | GET/PUT | `/admin/couriers/:id/status-mappings`, GET `/admin/couriers/unmapped-statuses` | SA |
+
+**Built in Phase 12**: `GET /admin/couriers` (with `available`, `configured` and the provider's
+`capabilities`; also for `orders.confirm`) and the three coverage routes (filters: `search`,
+`override` = `ALLOW`, `BLOCK` or `NONE`, `served`). An override needs a reason; the sync answers
+202 and runs in the worker, 409 `COURIER_UNAVAILABLE` for a courier without credentials.
+Activation and mappings (SA) come with the courier phases.
 
 ### Shipping, coupons, content, customers, risk
 | Method | Path | Auth |
@@ -328,7 +345,7 @@ with `rules: ["unique"]` for a taken slug, SKU, barcode or combination.
 | `images` | process upload, purge deleted images, sweep (lost jobs, unused uploads) | on demand; sweep every 30 min |
 | `courier-booking` | book shipment, fetch label, cancel | on demand, retries 2× then BOOKING_FAILED |
 | `courier-tracking` | poll active shipments (bulk where possible) | every 30 min **[ASSUMPTION]**, per-courier rate limiter |
-| `courier-city-sync` | sync serviceable cities | daily 03:00 PKT |
+| `courier-city-sync` | sync serviceable cities (all configured couriers, or one on request) | daily 03:00 PKT; once at the worker's start for couriers never synced; on demand |
 | `payments` | verify pending payments, process webhook events (later: gateway refunds) | attempts open for 10 min: every 5 min; events: on demand, 8 tries, exponential |
 | `reservations` | expire unpaid orders, COD auto-cancel | delayed job per order + sweeper every 5 min; COD hourly at :10 |
 | `revalidate` | call web revalidation | on demand |

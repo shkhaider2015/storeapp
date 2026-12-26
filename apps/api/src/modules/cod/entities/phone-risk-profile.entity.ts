@@ -25,7 +25,15 @@ const counter = { type: 'integer', default: 0 } as const;
 @Entity('phone_risk_profiles')
 @Audited({
   entityType: 'phone_risk_profile',
-  exclude: ['codOrders', 'delivered', 'refused', 'returnedRto', 'cancelled', 'lastRefusedAt'],
+  exclude: [
+    'codOrders',
+    'delivered',
+    'refused',
+    'returnedRto',
+    'cancelled',
+    'unreachable',
+    'lastRefusedAt',
+  ],
   mask: { phoneE164: maskPhone },
 })
 @Index('uq_phone_risk_profiles_phone', ['phoneE164'], { unique: true })
@@ -34,7 +42,7 @@ const counter = { type: 'integer', default: 0 } as const;
 @Check('ck_phone_risk_profiles_status', `"status" IN ('NORMAL', 'FLAGGED', 'BLOCKED')`)
 @Check(
   'ck_phone_risk_profiles_counters',
-  `"cod_orders" >= 0 AND "delivered" >= 0 AND "refused" >= 0 AND "returned_rto" >= 0 AND "cancelled" >= 0`,
+  `"cod_orders" >= 0 AND "delivered" >= 0 AND "refused" >= 0 AND "returned_rto" >= 0 AND "cancelled" >= 0 AND "unreachable" >= 0`,
 )
 export class PhoneRiskProfile {
   @PrimaryColumn({ type: 'uuid', primaryKeyConstraintName: 'pk_phone_risk_profiles' })
@@ -60,6 +68,10 @@ export class PhoneRiskProfile {
 
   @Column({ ...counter })
   cancelled!: number;
+
+  /** Confirmation calls nobody answered, on any order. */
+  @Column({ ...counter })
+  unreachable!: number;
 
   @Column({ name: 'last_refused_at', type: 'timestamptz', nullable: true })
   lastRefusedAt!: Date | null;

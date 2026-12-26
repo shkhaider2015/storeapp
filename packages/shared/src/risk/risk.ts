@@ -22,6 +22,8 @@ export const RiskSignal = {
   WEAK_ADDRESS: 'WEAK_ADDRESS',
   HIGH_REFUSAL_CITY: 'HIGH_REFUSAL_CITY',
   DISPOSABLE_EMAIL: 'DISPOSABLE_EMAIL',
+  /** The phone was proved by a code, but nobody answered the confirmation call. */
+  UNREACHABLE: 'UNREACHABLE',
 } as const;
 export type RiskSignal = (typeof RiskSignal)[keyof typeof RiskSignal];
 
@@ -58,6 +60,8 @@ export const RISK_WEIGHTS: Record<RiskSignal, number> = {
   WEAK_ADDRESS: 20,
   HIGH_REFUSAL_CITY: 20,
   DISPOSABLE_EMAIL: 20,
+  // Set by staff after a call; with one more signal the order needs a review.
+  UNREACHABLE: 30,
 };
 
 export function riskScore(signals: readonly RiskSignal[]): number {

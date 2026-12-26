@@ -4,6 +4,7 @@ import { BullBoardModule } from '@bull-board/nestjs';
 import { type DynamicModule, Module } from '@nestjs/common';
 import { SentryModule } from '@sentry/nestjs/setup';
 import { CoreModule } from './core/core.module';
+import { CouriersWorkerModule } from './modules/couriers/couriers.module';
 import { ALL_QUEUES } from './core/queues/queue-names';
 import { EmailWorkerModule } from './modules/email/email.module';
 import { HealthModule } from './modules/health/health.module';
@@ -39,6 +40,7 @@ function bullBoard(): DynamicModule[] {
     CatalogCacheModule,
     WebCacheWorkerModule,
     OrdersWorkerModule,
+    CouriersWorkerModule,
     ...bullBoard(),
   ],
 })

@@ -55,6 +55,8 @@ export interface PricingInput {
   paymentMethod: PaymentMethod | null;
   /** Charged when the method is COD. */
   codFee: number;
+  /** Off by staff after the coupon, spread over all items; never more than they cost. */
+  manualDiscount?: number;
   now: Date;
 }
 
@@ -74,6 +76,8 @@ export interface PricingResult {
   shippingFee: number | null;
   /** Taken off the fee by a FREE_SHIPPING coupon. */
   shippingDiscount: number;
+  /** The part of `discountTotal` staff gave; the rest is the coupon's. */
+  manualDiscount: number;
   codFee: number;
   /** Prices are final for now (no GST). */
   taxTotal: number;
@@ -92,8 +96,13 @@ export function priceOrder(input: PricingInput): PricingResult {
   const applied = couponProblem ? null : coupon;
 
   const coveredSubtotals = subtotals.map((amount, i) => (covered[i] ? amount : 0));
-  const discountTotal = applied ? discountOn(applied, sum(coveredSubtotals)) : 0;
-  const discounts = allocate(discountTotal, coveredSubtotals);
+  const couponDiscount = applied ? discountOn(applied, sum(coveredSubtotals)) : 0;
+  const couponShares = allocate(couponDiscount, coveredSubtotals);
+  const left = subtotals.map((amount, i) => amount - couponShares[i]!);
+  const manualDiscount = Math.min(input.manualDiscount ?? 0, sum(left));
+  const manualShares = allocate(manualDiscount, left);
+  const discounts = couponShares.map((share, i) => share + manualShares[i]!);
+  const discountTotal = couponDiscount + manualDiscount;
 
   const fullFee = shipping && shippingFeeFor(shipping, subtotal - discountTotal);
   const shippingDiscount = applied?.type === CouponType.FREE_SHIPPING ? (fullFee ?? 0) : 0;
@@ -112,6 +121,7 @@ export function priceOrder(input: PricingInput): PricingResult {
     discountTotal,
     shippingFee,
     shippingDiscount,
+    manualDiscount,
     codFee,
     taxTotal,
     total: subtotal - discountTotal + (shippingFee ?? 0) + codFee + taxTotal,

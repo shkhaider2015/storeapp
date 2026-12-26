@@ -79,6 +79,11 @@ All assumptions A1–A23 are ✅ **accepted**. A24 onwards were added while buil
 | A30 | A guest who proves the number of an existing account gets the order put into that account | 11 §1 |
 | A31 | A paid order a customer cancels keeps the payment status PAID until its refund is recorded | 03 §1 |
 | A32 | If the gateway is unreachable, an unpaid order's expiry waits at most 15 more minutes | 11 §2 |
+| A33 | A staff override `ALLOW` for a courier and city includes cash on delivery; a city the courier never listed is not served | 02 §7, 11 §4 |
+| A34 | "Not reached on the confirmation call" weighs 30: with one more signal a COD order needs a review | 11 §3 |
+| A35 | Edits keep the price a line was sold at and the COD fee charged; new lines take today's price; the delivery fee follows the city unless staff set it | 11 §6 |
+| A36 | A paid order that costs more after an edit has its rest collected on delivery; a payment link waits for a gateway with links (L1) | 11 §6 |
+| A37 | Staff send the tracking link again at most once a minute per order, outside the customer's code limits | 05 |
 
 ## 4. Decisions to make
 

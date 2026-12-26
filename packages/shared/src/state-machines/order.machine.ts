@@ -21,6 +21,16 @@ const STAFF_CANCELLABLE = [
   S.ON_HOLD,
 ] as const;
 
+/** Between the first pick and the handover: items changed there are picked again. */
+const FULFILLMENT_STARTED = [
+  S.PICKING,
+  S.PICKED,
+  S.VERIFYING,
+  S.VERIFIED,
+  S.PACKING,
+  S.READY_FOR_COURIER,
+] as const;
+
 const transitions: Transition<OrderStatus>[] = [
   // Payment and confirmation
   {
@@ -82,6 +92,13 @@ const transitions: Transition<OrderStatus>[] = [
     (from): Transition<OrderStatus> => ({ from, to: S.ON_HOLD, event: 'HOLD', actors: [STAFF] }),
   ),
   { from: S.ON_HOLD, to: S.CONFIRMED, event: 'RESUME', actors: [STAFF] },
+  // ADMIN changed the items after picking started: picked again (docs/11-workflows.md §6)
+  ...FULFILLMENT_STARTED.map((from): Transition<OrderStatus> => ({
+    from,
+    to: S.CONFIRMED,
+    event: 'EDIT_RESTART',
+    actors: [STAFF],
+  })),
 
   // Courier journey
   { from: S.HANDED_TO_COURIER, to: S.IN_TRANSIT, event: 'COURIER_IN_TRANSIT', actors: COURIER },

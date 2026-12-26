@@ -204,6 +204,25 @@ phases **L1–L3** at the end; everything before them runs on mock providers.
   coverage), courier city overrides + sync job, editing rules per stage with dry-run
   preview and balance handling, cancellation, holds, internal notes.
 - **Done when**: API e2e for every edit-rule row in doc 11 §6.
+- **Built**: API module `couriers` (`CourierProvider` with the mock and two stubs, coverage,
+  overrides, the `courier-city-sync` queue) and the admin side of `orders`: the search, queue
+  counts, detail and timeline, confirming, editing with its preview (`OrderEditService`, rules
+  in `packages/shared/orders/order-admin.ts`), cancelling, holds, notes and calls (the risk
+  signal `UNREACHABLE`), sending the tracking link again. Tables `couriers`,
+  `courier_city_coverage`, `order_edits`, `order_notes`; the messages `ORDER_UPDATED` and
+  `ORDER_TRACKING_LINK`. Web: `/admin/orders`, `/admin/orders/<id>` (confirm, edit, hold,
+  cancel, notes, history) and `/admin/couriers`; calls not answered on `/admin/phone-risk`.
+  Tests: unit tests for the edit rules, balances, serviceability, staff discounts in the pricing
+  engine and the forms; API e2e `order-edits` (every row of doc 11 §6, money, coupon, lines,
+  races), `admin-orders`, `couriers`, and the nightly sync in `worker`;
+  `e2e/tests/order-admin.spec.ts` (coverage override, then confirm, edit, hold, call, cancel).
+- **Later**: Phase 13 creates the PICK task on `order.confirmed`, ends open tasks on
+  `EDIT_RESTART`, and makes the courier column of an edit real (update, rebook or cancel the
+  booking before the edit is saved); it also resolves fulfillment issues and prints documents.
+  Phase 15 brings the re-attempt that `ORDER_EDIT_REATTEMPT_ONLY` points to. Phase 16 pays out
+  `refundDue`. Changing the courier without a new city, courier activation and status mappings
+  (SA) come with the courier phases (L2, L3). A payment link for a balance needs Rapid Gateway
+  (L1).
 
 ### Phase 13 · Fulfillment and booking
 - Fulfillment tasks, queues, claim/release/assign, separation of duties, pick/verify

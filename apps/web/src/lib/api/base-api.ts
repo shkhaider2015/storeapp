@@ -32,6 +32,10 @@ export const baseApi = createApi({
     'Coupon',
     'ShippingZone',
     'City',
+    'AdminOrder',
+    'AdminOrderList',
+    'Courier',
+    'Coverage',
   ],
   endpoints: () => ({}),
 });

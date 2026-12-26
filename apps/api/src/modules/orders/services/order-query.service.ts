@@ -10,7 +10,7 @@ import {
   PaymentStatus,
   StatusEntityType,
 } from '@storeapp/shared';
-import { DataSource, In } from 'typeorm';
+import { DataSource, In, MoreThan } from 'typeorm';
 import { DomainError } from '../../../core/http/domain-error';
 import { Paginated } from '../../../core/http/paginated';
 import { StatusHistory } from '../../../core/state-machine/status-history.entity';
@@ -110,7 +110,11 @@ export class OrderQueryService {
   async track(order: Order): Promise<TrackedOrder> {
     const { manager } = this.dataSource;
     const [items, history] = await Promise.all([
-      manager.find(OrderItem, { where: { orderId: order.id }, order: { position: 'ASC' } }),
+      // Lines staff removed keep quantity 0; customers do not see them.
+      manager.find(OrderItem, {
+        where: { orderId: order.id, quantity: MoreThan(0) },
+        order: { position: 'ASC' },
+      }),
       manager.find(StatusHistory, {
         where: { orderId: order.id, entityType: StatusEntityType.ORDER, field: 'status' },
         order: { id: 'ASC' },
@@ -143,7 +147,7 @@ export class OrderQueryService {
     });
     const items = orders.length
       ? await manager.find(OrderItem, {
-          where: { orderId: In(orders.map((order) => order.id)) },
+          where: { orderId: In(orders.map((order) => order.id)), quantity: MoreThan(0) },
           order: { position: 'ASC' },
         })
       : [];
