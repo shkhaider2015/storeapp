@@ -27,7 +27,7 @@ import { StaffUser } from '../../staff/entities/staff-user.entity';
 @Index('ix_message_templates_updated_by', ['updatedBy'])
 @Check(
   'ck_message_templates_event',
-  `"event" IN ('OTP', 'EMAIL_VERIFY', 'PASSWORD_RESET', 'ACCOUNT_EXISTS')`,
+  `"event" IN ('OTP', 'EMAIL_VERIFY', 'PASSWORD_RESET', 'ACCOUNT_EXISTS', 'ORDER_CONFIRMATION', 'ORDER_CANCELLED')`,
 )
 @Check('ck_message_templates_channel', `"channel" IN ('SMS', 'WHATSAPP', 'EMAIL')`)
 @Check('ck_message_templates_locale', `"locale" IN ('en', 'ur')`)

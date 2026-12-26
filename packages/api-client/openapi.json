@@ -12943,6 +12943,1700 @@
           "store: cart"
         ]
       }
+    },
+    "/api/v1/store/checkout/quote": {
+      "post": {
+        "description": "Changes nothing. Call it again after every choice. Whether a phone is blocked for cash on delivery is only told once the phone is proved.",
+        "operationId": "CheckoutController_quote",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckoutQuoteRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CheckoutQuoteDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer-cookie": [],
+            "csrf": []
+          },
+          {}
+        ],
+        "summary": "What the cart would cost with these choices",
+        "tags": [
+          "store: checkout"
+        ]
+      }
+    },
+    "/api/v1/store/checkout/otp": {
+      "post": {
+        "description": "For every order, paid online or on delivery, unless the quote says `phoneVerified`. One code a minute: then 429 OTP_RATE_LIMITED with `retryAfterSeconds` in `details`.",
+        "operationId": "CheckoutController_requestCode",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckoutCodeRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer-cookie": [],
+            "csrf": []
+          },
+          {}
+        ],
+        "summary": "Text a code to the phone of the order",
+        "tags": [
+          "store: checkout"
+        ]
+      }
+    },
+    "/api/v1/store/checkout/otp/verify": {
+      "post": {
+        "operationId": "CheckoutController_verifyCode",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckoutCodeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PhoneProofDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer-cookie": [],
+            "csrf": []
+          },
+          {}
+        ],
+        "summary": "Swap the code for a token that proves the phone",
+        "tags": [
+          "store: checkout"
+        ]
+      }
+    },
+    "/api/v1/store/checkout/orders": {
+      "post": {
+        "description": "Prices, stock, coupon and fees are checked again; the stock is taken at once. Then the cart is empty and this browser may open the order for 30 days. 403 PHONE_NOT_VERIFIED. 409 CART_EMPTY, CART_NOT_ORDERABLE (lines in `details`), TOTAL_CHANGED, COD_NOT_AVAILABLE (reason in `details`) or a COUPON_* code.",
+        "operationId": "CheckoutController_place",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "New for every order",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaceOrderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PlacedOrderDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Idempotency-Key reused with a different request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer-cookie": [],
+            "csrf": []
+          },
+          {}
+        ],
+        "summary": "Place the order",
+        "tags": [
+          "store: checkout"
+        ]
+      }
+    },
+    "/api/v1/store/orders/{orderNumber}": {
+      "get": {
+        "operationId": "StoreOrdersController_get",
+        "parameters": [
+          {
+            "name": "orderNumber",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CustomerOrderDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer-cookie": [],
+            "csrf": []
+          },
+          {}
+        ],
+        "summary": "The order, with what can be done now",
+        "tags": [
+          "store: orders"
+        ]
+      }
+    },
+    "/api/v1/store/orders/{orderNumber}/payments/verify": {
+      "post": {
+        "description": "For the page the gateway sends the customer back to: call it until `lastAttempt` is no longer PENDING. The gateway is asked at most once in a few seconds.",
+        "operationId": "StoreOrdersController_verify",
+        "parameters": [
+          {
+            "name": "orderNumber",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CustomerOrderDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer-cookie": [],
+            "csrf": []
+          },
+          {}
+        ],
+        "summary": "Ask the gateway whether the payment arrived",
+        "tags": [
+          "store: orders"
+        ]
+      }
+    },
+    "/api/v1/store/orders/{orderNumber}/payments": {
+      "post": {
+        "description": "A new payment page; the one before stops counting. The window does not get longer. 409 ORDER_ALREADY_PAID or PAYMENT_WINDOW_CLOSED, 503 PAYMENT_PROVIDER_FAILED.",
+        "operationId": "StoreOrdersController_retry",
+        "parameters": [
+          {
+            "name": "orderNumber",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PaymentPageDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer-cookie": [],
+            "csrf": []
+          },
+          {}
+        ],
+        "summary": "Try to pay online again",
+        "tags": [
+          "store: orders"
+        ]
+      }
+    },
+    "/api/v1/store/orders/{orderNumber}/switch-to-cod": {
+      "post": {
+        "description": "Adds the COD fee (`codTotal` told it before). 409 ORDER_ALREADY_PAID, PAYMENT_WINDOW_CLOSED, COUPON_PAYMENT_METHOD, or COD_NOT_AVAILABLE with the reason in `details`.",
+        "operationId": "StoreOrdersController_switchToCod",
+        "parameters": [
+          {
+            "name": "orderNumber",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CustomerOrderDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer-cookie": [],
+            "csrf": []
+          },
+          {}
+        ],
+        "summary": "Pay on delivery instead",
+        "tags": [
+          "store: orders"
+        ]
+      }
+    },
+    "/api/v1/store/orders/{orderNumber}/cancel": {
+      "post": {
+        "description": "Until we confirmed it; then 409 INVALID_STATUS_TRANSITION. Money already paid is refunded by the store.",
+        "operationId": "StoreOrdersController_cancel",
+        "parameters": [
+          {
+            "name": "orderNumber",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelOrderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CustomerOrderDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer-cookie": [],
+            "csrf": []
+          },
+          {}
+        ],
+        "summary": "Cancel the order",
+        "tags": [
+          "store: orders"
+        ]
+      }
+    },
+    "/api/v1/account/orders": {
+      "get": {
+        "operationId": "AccountOrdersController_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/OrderSummaryDto"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "required": [
+                        "page",
+                        "pageSize",
+                        "total"
+                      ],
+                      "properties": {
+                        "page": {
+                          "type": "integer",
+                          "example": 1
+                        },
+                        "pageSize": {
+                          "type": "integer",
+                          "example": 20
+                        },
+                        "total": {
+                          "type": "integer",
+                          "example": 134
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Your orders, the newest first",
+        "tags": [
+          "account"
+        ]
+      }
+    },
+    "/api/v1/account/orders/{orderNumber}": {
+      "get": {
+        "operationId": "AccountOrdersController_get",
+        "parameters": [
+          {
+            "name": "orderNumber",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CustomerOrderDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "One of your orders",
+        "tags": [
+          "account"
+        ]
+      }
+    },
+    "/api/v1/store/track/lookup": {
+      "post": {
+        "description": "A wrong phone looks like an unknown number: 404.",
+        "operationId": "StoreTrackingController_lookup",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrackLookupDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/TrackingTokenDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Find an order by its number and phone",
+        "tags": [
+          "store: tracking"
+        ]
+      }
+    },
+    "/api/v1/store/track/{token}": {
+      "get": {
+        "operationId": "StoreTrackingController_track",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/TrackedOrderDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The masked tracking view",
+        "tags": [
+          "store: tracking"
+        ]
+      }
+    },
+    "/api/v1/webhooks/payments/{provider}": {
+      "post": {
+        "description": "The signature over the raw body is checked first. Each event is handled once, in the background, and only after asking the gateway itself.",
+        "operationId": "PaymentWebhookController_receive",
+        "parameters": [
+          {
+            "name": "provider",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Event of the payment gateway",
+        "tags": [
+          "webhooks"
+        ]
+      }
+    },
+    "/api/v1/admin/risk/phones": {
+      "get": {
+        "operationId": "AdminPhoneRiskController_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/PhoneRiskStatus"
+            }
+          },
+          {
+            "name": "minRefusalPercent",
+            "required": false,
+            "in": "query",
+            "description": "At least this percentage of finished COD orders was refused or came back",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PhoneRiskProfileDto"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "required": [
+                        "page",
+                        "pageSize",
+                        "total"
+                      ],
+                      "properties": {
+                        "page": {
+                          "type": "integer",
+                          "example": 1
+                        },
+                        "pageSize": {
+                          "type": "integer",
+                          "example": 20
+                        },
+                        "total": {
+                          "type": "integer",
+                          "example": 134
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Phone numbers with their COD history, the latest change first",
+        "tags": [
+          "admin: risk"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "risk.manage"
+          ]
+        }
+      },
+      "put": {
+        "description": "BLOCKED: no cash on delivery, paying online still works. FLAGGED: orders need a manual review. Applies to orders from now on.",
+        "operationId": "AdminPhoneRiskController_set",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetPhoneRiskDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PhoneRiskProfileDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Flag, block or clear a number",
+        "tags": [
+          "admin: risk"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "risk.manage"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/risk/phones/search": {
+      "post": {
+        "description": "Empty when it never ordered cash on delivery and has no status.",
+        "operationId": "AdminPhoneRiskController_search",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchPhoneRiskDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PhoneRiskProfileDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Look up one number",
+        "tags": [
+          "admin: risk"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "risk.manage"
+          ]
+        }
+      }
     }
   },
   "info": {
@@ -13057,6 +14751,14 @@
               "COUPON_NOT_APPLICABLE",
               "COUPON_MIN_ORDER",
               "COUPON_PAYMENT_METHOD",
+              "CART_EMPTY",
+              "CART_NOT_ORDERABLE",
+              "TOTAL_CHANGED",
+              "PHONE_NOT_VERIFIED",
+              "COD_NOT_AVAILABLE",
+              "PAYMENT_WINDOW_CLOSED",
+              "ORDER_ALREADY_PAID",
+              "PAYMENT_PROVIDER_FAILED",
               "CITY_IN_USE",
               "IMAGE_TYPE_UNSUPPORTED",
               "IMAGE_DIMENSIONS_INVALID",
@@ -13617,6 +15319,7 @@
                 "codFee",
                 "codMaxOrderValue",
                 "codAutoCancelHours",
+                "codReviewOrderValue",
                 "returnWindowDays",
                 "lowStockDefault",
                 "stageSlaMinutes"
@@ -13649,6 +15352,10 @@
           },
           "codAutoCancelHours": {
             "type": "number"
+          },
+          "codReviewOrderValue": {
+            "type": "number",
+            "nullable": true
           },
           "returnWindowDays": {
             "type": "number"
@@ -13844,6 +15551,11 @@
           },
           "codAutoCancelHours": {
             "type": "number"
+          },
+          "codReviewOrderValue": {
+            "type": "number",
+            "nullable": true,
+            "description": "Paisa: the first COD order of a phone above this looks risky; null = off"
           },
           "returnWindowDays": {
             "type": "number"
@@ -14975,7 +16687,9 @@
           "OTP",
           "EMAIL_VERIFY",
           "PASSWORD_RESET",
-          "ACCOUNT_EXISTS"
+          "ACCOUNT_EXISTS",
+          "ORDER_CONFIRMATION",
+          "ORDER_CANCELLED"
         ]
       },
       "MessageChannel": {
@@ -15046,7 +16760,9 @@
                 "minutes",
                 "name",
                 "link",
-                "hours"
+                "hours",
+                "orderNumber",
+                "total"
               ]
             }
           },
@@ -17971,6 +19687,14 @@
             "type": "number",
             "description": "Quantity that can be sold"
           },
+          "committed": {
+            "type": "number",
+            "description": "Sold, but not with the courier yet"
+          },
+          "onHand": {
+            "type": "number",
+            "description": "On the shelf: `stock` + `committed`"
+          },
           "lowStockThreshold": {
             "type": "number",
             "description": "Its own low-stock level, or the store default"
@@ -17992,6 +19716,8 @@
           "product",
           "values",
           "stock",
+          "committed",
+          "onHand",
           "lowStockThreshold",
           "level"
         ]
@@ -19953,6 +21679,1021 @@
         },
         "required": [
           "code"
+        ]
+      },
+      "PaymentMethod": {
+        "type": "string",
+        "enum": [
+          "ONLINE",
+          "COD"
+        ]
+      },
+      "CodProblem": {
+        "type": "string",
+        "enum": [
+          "DISABLED",
+          "OVER_MAX_VALUE",
+          "NOT_AVAILABLE"
+        ],
+        "description": "Why cash on delivery is not available"
+      },
+      "PaymentMethodOfferDto": {
+        "type": "object",
+        "properties": {
+          "method": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaymentMethod"
+              }
+            ]
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "problem": {
+            "nullable": true,
+            "description": "Why cash on delivery is not available",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CodProblem"
+              }
+            ]
+          },
+          "fee": {
+            "type": "integer",
+            "description": "Paisa, on top of the order"
+          }
+        },
+        "required": [
+          "method",
+          "available",
+          "problem",
+          "fee"
+        ]
+      },
+      "CheckoutQuoteDto": {
+        "type": "object",
+        "properties": {
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CartLineDto"
+            }
+          },
+          "itemCount": {
+            "type": "integer",
+            "description": "Units, for the badge on the cart button"
+          },
+          "coupon": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CartCouponDto"
+              }
+            ]
+          },
+          "subtotal": {
+            "type": "integer",
+            "description": "Paisa"
+          },
+          "discountTotal": {
+            "type": "integer",
+            "description": "Paisa"
+          },
+          "shippingFee": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Paisa; null without a city"
+          },
+          "codFee": {
+            "type": "integer",
+            "description": "Paisa; 0 unless COD is chosen"
+          },
+          "total": {
+            "type": "integer",
+            "description": "Paisa: send it back as `expectedTotal`"
+          },
+          "paymentMethods": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaymentMethodOfferDto"
+            }
+          },
+          "phoneVerified": {
+            "type": "boolean",
+            "description": "No code is needed for this phone"
+          },
+          "canPlaceOrder": {
+            "type": "boolean",
+            "description": "Everything asked here is in order"
+          }
+        },
+        "required": [
+          "lines",
+          "itemCount",
+          "coupon",
+          "subtotal",
+          "discountTotal",
+          "shippingFee",
+          "codFee",
+          "total",
+          "paymentMethods",
+          "phoneVerified",
+          "canPlaceOrder"
+        ]
+      },
+      "CheckoutQuoteRequestDto": {
+        "type": "object",
+        "properties": {
+          "cityId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Without it: no delivery fee yet"
+          },
+          "paymentMethod": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaymentMethod"
+              }
+            ]
+          },
+          "phone": {
+            "type": "string",
+            "example": "0300 1234567"
+          },
+          "phoneVerificationToken": {
+            "type": "string",
+            "nullable": true,
+            "description": "From `otp/verify`. Not needed for the signed-in customer’s own number"
+          }
+        }
+      },
+      "CheckoutCodeRequestDto": {
+        "type": "object",
+        "properties": {
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ur"
+            ],
+            "description": "Language of the message, and of a new account"
+          },
+          "phone": {
+            "type": "string",
+            "example": "0300 1234567"
+          }
+        },
+        "required": [
+          "locale",
+          "phone"
+        ]
+      },
+      "PhoneProofDto": {
+        "type": "object",
+        "properties": {
+          "phoneVerificationToken": {
+            "type": "string",
+            "description": "Goes with the order, as `phoneVerificationToken`"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "phoneVerificationToken",
+          "expiresAt"
+        ]
+      },
+      "CheckoutCodeDto": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "example": "0300 1234567"
+          },
+          "code": {
+            "type": "string",
+            "example": "123456"
+          }
+        },
+        "required": [
+          "phone",
+          "code"
+        ]
+      },
+      "CustomerOrderStatus": {
+        "type": "string",
+        "enum": [
+          "AWAITING_PAYMENT",
+          "PLACED",
+          "CONFIRMED",
+          "PREPARING",
+          "SHIPPED",
+          "OUT_FOR_DELIVERY",
+          "DELIVERED",
+          "DELIVERY_PROBLEM",
+          "RETURNING",
+          "CANCELLED"
+        ]
+      },
+      "PaymentStatus": {
+        "type": "string",
+        "enum": [
+          "UNPAID",
+          "FAILED",
+          "EXPIRED",
+          "PAID",
+          "COD_PENDING",
+          "COLLECTED_BY_COURIER",
+          "SETTLED",
+          "VOIDED",
+          "PARTIALLY_REFUNDED",
+          "REFUNDED"
+        ]
+      },
+      "OrderAddressDto": {
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "type": "string"
+          },
+          "phoneE164": {
+            "type": "string",
+            "example": "+923001234567"
+          },
+          "cityEn": {
+            "type": "string"
+          },
+          "cityUr": {
+            "type": "string"
+          },
+          "area": {
+            "type": "string",
+            "nullable": true
+          },
+          "addressLine1": {
+            "type": "string"
+          },
+          "addressLine2": {
+            "type": "string",
+            "nullable": true
+          },
+          "landmark": {
+            "type": "string",
+            "nullable": true
+          },
+          "postalCode": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "fullName",
+          "phoneE164",
+          "cityEn",
+          "cityUr",
+          "area",
+          "addressLine1",
+          "addressLine2",
+          "landmark",
+          "postalCode"
+        ]
+      },
+      "OrderLineDto": {
+        "type": "object",
+        "properties": {
+          "nameEn": {
+            "type": "string"
+          },
+          "nameUr": {
+            "type": "string"
+          },
+          "options": {
+            "description": "What was chosen, e.g. size and colour",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CartOptionDto"
+            }
+          },
+          "image": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StoreImageDto"
+              }
+            ]
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slug": {
+            "type": "string",
+            "description": "Of the product then; it may be gone by now"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "unitPrice": {
+            "type": "integer",
+            "description": "Paisa"
+          },
+          "subtotal": {
+            "type": "integer",
+            "description": "Paisa, before the discount"
+          },
+          "discount": {
+            "type": "integer",
+            "description": "Paisa: its share of the discount"
+          },
+          "isReturnable": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "nameEn",
+          "nameUr",
+          "options",
+          "image",
+          "quantity",
+          "id",
+          "slug",
+          "sku",
+          "unitPrice",
+          "subtotal",
+          "discount",
+          "isReturnable"
+        ]
+      },
+      "PaymentAttemptStatus": {
+        "type": "string",
+        "enum": [
+          "CREATED",
+          "PENDING",
+          "SUCCEEDED",
+          "FAILED",
+          "CANCELLED",
+          "EXPIRED"
+        ],
+        "description": "PENDING: we do not know yet whether the payment went through"
+      },
+      "OrderTimelineEntryDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CustomerOrderStatus"
+              }
+            ]
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "status",
+          "at"
+        ]
+      },
+      "CustomerOrderDto": {
+        "type": "object",
+        "properties": {
+          "orderNumber": {
+            "type": "string",
+            "example": "ORD-2026-000123"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CustomerOrderStatus"
+              }
+            ]
+          },
+          "placedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "paymentMethod": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaymentMethod"
+              }
+            ]
+          },
+          "paymentStatus": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaymentStatus"
+              }
+            ]
+          },
+          "total": {
+            "type": "integer",
+            "description": "Paisa"
+          },
+          "contactEmail": {
+            "type": "string",
+            "nullable": true,
+            "format": "email"
+          },
+          "contactPhoneE164": {
+            "type": "string",
+            "example": "+923001234567"
+          },
+          "address": {
+            "$ref": "#/components/schemas/OrderAddressDto"
+          },
+          "customerNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderLineDto"
+            }
+          },
+          "subtotal": {
+            "type": "integer",
+            "description": "Paisa"
+          },
+          "discountTotal": {
+            "type": "integer",
+            "description": "Paisa"
+          },
+          "couponCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "shippingFee": {
+            "type": "integer",
+            "description": "Paisa"
+          },
+          "codFee": {
+            "type": "integer",
+            "description": "Paisa; 0 when paying online"
+          },
+          "payUntil": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time",
+            "description": "The order is cancelled when it is not paid by then. Null when it need not be"
+          },
+          "lastAttempt": {
+            "nullable": true,
+            "description": "PENDING: we do not know yet whether the payment went through",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaymentAttemptStatus"
+              }
+            ]
+          },
+          "canPay": {
+            "type": "boolean",
+            "description": "An online payment can be tried (again) now"
+          },
+          "canSwitchToCod": {
+            "type": "boolean",
+            "description": "It can be changed to cash on delivery now"
+          },
+          "codTotal": {
+            "type": "integer",
+            "description": "Paisa: the total with cash on delivery"
+          },
+          "canCancel": {
+            "type": "boolean"
+          },
+          "timeline": {
+            "description": "Oldest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderTimelineEntryDto"
+            }
+          },
+          "trackingToken": {
+            "type": "string",
+            "description": "Of the public tracking page, `/track/:token`"
+          }
+        },
+        "required": [
+          "orderNumber",
+          "status",
+          "placedAt",
+          "paymentMethod",
+          "paymentStatus",
+          "total",
+          "contactEmail",
+          "contactPhoneE164",
+          "address",
+          "customerNote",
+          "lines",
+          "subtotal",
+          "discountTotal",
+          "couponCode",
+          "shippingFee",
+          "codFee",
+          "payUntil",
+          "lastAttempt",
+          "canPay",
+          "canSwitchToCod",
+          "codTotal",
+          "canCancel",
+          "timeline",
+          "trackingToken"
+        ]
+      },
+      "CheckoutPaymentDto": {
+        "type": "object",
+        "properties": {
+          "redirectUrl": {
+            "type": "string",
+            "description": "Send the browser there"
+          }
+        },
+        "required": [
+          "redirectUrl"
+        ]
+      },
+      "PlacedOrderDto": {
+        "type": "object",
+        "properties": {
+          "order": {
+            "$ref": "#/components/schemas/CustomerOrderDto"
+          },
+          "payment": {
+            "nullable": true,
+            "description": "Null for cash on delivery. Null for ONLINE too when the gateway did not open a page: the order page offers another try",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CheckoutPaymentDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "order",
+          "payment"
+        ]
+      },
+      "CheckoutAddressDto": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "example": "0300 1234567"
+          },
+          "cityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "area": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 120
+          },
+          "addressLine1": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "addressLine2": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200
+          },
+          "landmark": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 120
+          },
+          "postalCode": {
+            "type": "string",
+            "nullable": true,
+            "example": "54000"
+          }
+        },
+        "required": [
+          "cityId",
+          "addressLine1"
+        ]
+      },
+      "PlaceOrderDto": {
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "phone": {
+            "type": "string",
+            "example": "0300 1234567"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "nullable": true,
+            "maxLength": 254,
+            "description": "For a confirmation by email too"
+          },
+          "address": {
+            "description": "`phone`: of whoever is at the door, when it is another one",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CheckoutAddressDto"
+              }
+            ]
+          },
+          "customerNote": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500
+          },
+          "paymentMethod": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaymentMethod"
+              }
+            ]
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ur"
+            ],
+            "description": "Language of our messages about the order"
+          },
+          "expectedTotal": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "nullable": false,
+            "description": "Paisa: the total the customer saw. Only compared, never used"
+          },
+          "phoneVerificationToken": {
+            "type": "string",
+            "nullable": true,
+            "description": "From `otp/verify`. Not needed for the signed-in customer’s own number"
+          }
+        },
+        "required": [
+          "fullName",
+          "phone",
+          "address",
+          "paymentMethod",
+          "locale",
+          "expectedTotal"
+        ]
+      },
+      "PaymentPageDto": {
+        "type": "object",
+        "properties": {
+          "redirectUrl": {
+            "type": "string",
+            "description": "The payment page of the gateway: send the browser there"
+          }
+        },
+        "required": [
+          "redirectUrl"
+        ]
+      },
+      "CustomerCancelReason": {
+        "type": "string",
+        "enum": [
+          "CHANGED_MIND",
+          "ORDERED_BY_MISTAKE",
+          "FOUND_ELSEWHERE",
+          "DELIVERY_TOO_SLOW",
+          "OTHER"
+        ]
+      },
+      "CancelOrderDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CustomerCancelReason"
+              }
+            ]
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "OrderProductDto": {
+        "type": "object",
+        "properties": {
+          "nameEn": {
+            "type": "string"
+          },
+          "nameUr": {
+            "type": "string"
+          },
+          "options": {
+            "description": "What was chosen, e.g. size and colour",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CartOptionDto"
+            }
+          },
+          "image": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StoreImageDto"
+              }
+            ]
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "nameEn",
+          "nameUr",
+          "options",
+          "image",
+          "quantity"
+        ]
+      },
+      "OrderSummaryDto": {
+        "type": "object",
+        "properties": {
+          "orderNumber": {
+            "type": "string",
+            "example": "ORD-2026-000123"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CustomerOrderStatus"
+              }
+            ]
+          },
+          "placedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "paymentMethod": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaymentMethod"
+              }
+            ]
+          },
+          "paymentStatus": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaymentStatus"
+              }
+            ]
+          },
+          "total": {
+            "type": "integer",
+            "description": "Paisa"
+          },
+          "itemCount": {
+            "type": "integer",
+            "description": "Units"
+          },
+          "firstItem": {
+            "description": "The first line, to recognise the order",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OrderProductDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "orderNumber",
+          "status",
+          "placedAt",
+          "paymentMethod",
+          "paymentStatus",
+          "total",
+          "itemCount",
+          "firstItem"
+        ]
+      },
+      "TrackingTokenDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "Open `/track/:token`"
+          }
+        },
+        "required": [
+          "token"
+        ]
+      },
+      "TrackLookupDto": {
+        "type": "object",
+        "properties": {
+          "orderNumber": {
+            "type": "string",
+            "example": "ORD-2026-000123"
+          },
+          "phone": {
+            "type": "string",
+            "example": "0300 1234567"
+          }
+        },
+        "required": [
+          "orderNumber",
+          "phone"
+        ]
+      },
+      "TrackedOrderDto": {
+        "type": "object",
+        "properties": {
+          "orderNumber": {
+            "type": "string",
+            "example": "ORD-2026-000123"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CustomerOrderStatus"
+              }
+            ]
+          },
+          "placedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "name": {
+            "type": "string",
+            "example": "A***"
+          },
+          "phone": {
+            "type": "string",
+            "example": "+92300***4567"
+          },
+          "cityEn": {
+            "type": "string"
+          },
+          "cityUr": {
+            "type": "string"
+          },
+          "codAmountDue": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Paisa to have ready for the courier; null when nothing is due"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderProductDto"
+            }
+          },
+          "timeline": {
+            "description": "Oldest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderTimelineEntryDto"
+            }
+          }
+        },
+        "required": [
+          "orderNumber",
+          "status",
+          "placedAt",
+          "name",
+          "phone",
+          "cityEn",
+          "cityUr",
+          "codAmountDue",
+          "lines",
+          "timeline"
+        ]
+      },
+      "PhoneRiskStatus": {
+        "type": "string",
+        "enum": [
+          "NORMAL",
+          "FLAGGED",
+          "BLOCKED"
+        ]
+      },
+      "PhoneRiskProfileDto": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "example": "+923001234567"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PhoneRiskStatus"
+              }
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "statusSetBy": {
+            "type": "string",
+            "nullable": true,
+            "description": "Staff member who set the status"
+          },
+          "statusSetAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "codOrders": {
+            "type": "integer"
+          },
+          "delivered": {
+            "type": "integer"
+          },
+          "refused": {
+            "type": "integer"
+          },
+          "returnedRto": {
+            "type": "integer"
+          },
+          "cancelled": {
+            "type": "integer"
+          },
+          "refusalPercent": {
+            "type": "integer",
+            "description": "Of the finished COD orders"
+          }
+        },
+        "required": [
+          "phone",
+          "status",
+          "reason",
+          "statusSetBy",
+          "statusSetAt",
+          "codOrders",
+          "delivered",
+          "refused",
+          "returnedRto",
+          "cancelled",
+          "refusalPercent"
+        ]
+      },
+      "SearchPhoneRiskDto": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "example": "0300 1234567"
+          }
+        },
+        "required": [
+          "phone"
+        ]
+      },
+      "SetPhoneRiskDto": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "example": "0300 1234567"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PhoneRiskStatus"
+              }
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 300,
+            "description": "For staff. Required for FLAGGED and BLOCKED"
+          }
+        },
+        "required": [
+          "phone",
+          "status"
         ]
       }
     }

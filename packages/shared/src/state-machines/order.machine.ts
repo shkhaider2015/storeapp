@@ -50,6 +50,13 @@ const transitions: Transition<OrderStatus>[] = [
     event: 'COD_CONFIRMATION_TIMEOUT',
     actors: [JOB],
   },
+  // Paid just after the payment window closed, and the items are still there (docs/03 §2)
+  {
+    from: S.CANCELLED,
+    to: S.PENDING_CONFIRMATION,
+    event: 'LATE_PAYMENT_RESTORED',
+    actors: [WEBHOOK, JOB, SYSTEM],
+  },
 
   // Fulfillment: -ED waits for the next stage, -ING is claimed
   { from: S.CONFIRMED, to: S.PICKING, event: 'CLAIM_PICK', actors: [STAFF] },
@@ -112,6 +119,7 @@ export const orderMachine = defineStateMachine<OrderStatus>({
   name: 'order',
   statuses: Object.values(OrderStatus),
   initial: [S.PENDING_PAYMENT, S.PENDING_CONFIRMATION],
-  terminal: [S.DELIVERED, S.CANCELLED, S.LOST],
+  // CANCELLED is final too, except for a payment that arrives late.
+  terminal: [S.DELIVERED, S.LOST],
   transitions,
 });

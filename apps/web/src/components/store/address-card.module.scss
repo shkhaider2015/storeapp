@@ -24,6 +24,7 @@
 .lines {
   display: grid;
   gap: $space-1;
+  justify-items: start; // English lines keep to the right side in Urdu
   font-style: normal;
   overflow-wrap: anywhere;
 }

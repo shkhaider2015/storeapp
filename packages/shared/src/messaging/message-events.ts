@@ -11,6 +11,9 @@ export const MessageEvent = {
   PASSWORD_RESET: 'PASSWORD_RESET',
   /** Sent instead of EMAIL_VERIFY when somebody registers an address that has an account. */
   ACCOUNT_EXISTS: 'ACCOUNT_EXISTS',
+  /** The order is placed: paid online, or cash on delivery. */
+  ORDER_CONFIRMATION: 'ORDER_CONFIRMATION',
+  ORDER_CANCELLED: 'ORDER_CANCELLED',
 } as const;
 export type MessageEvent = (typeof MessageEvent)[keyof typeof MessageEvent];
 
@@ -22,7 +25,8 @@ export const StaffMessageEvent = {
 export type StaffMessageEvent = (typeof StaffMessageEvent)[keyof typeof StaffMessageEvent];
 
 /** Every placeholder a template can use. */
-export type MessageVariable = 'brand' | 'name' | 'code' | 'link' | 'minutes' | 'hours';
+export type MessageVariable =
+  'brand' | 'name' | 'code' | 'link' | 'minutes' | 'hours' | 'orderNumber' | 'total';
 
 export interface MessageEventDefinition {
   channels: readonly MessageChannel[];
@@ -70,6 +74,20 @@ export const MESSAGE_EVENTS: Record<MessageEvent, MessageEventDefinition> = {
     variables: ['brand', 'name', 'link'],
     required: ['link'],
     essential: true,
+  },
+  ORDER_CONFIRMATION: {
+    channels: [MessageChannel.SMS, MessageChannel.WHATSAPP, MessageChannel.EMAIL],
+    variables: ['brand', 'name', 'orderNumber', 'total', 'link'],
+    required: ['orderNumber', 'link'],
+    whatsappVariables: ['name', 'orderNumber', 'total', 'link'],
+    essential: false,
+  },
+  ORDER_CANCELLED: {
+    channels: [MessageChannel.SMS, MessageChannel.WHATSAPP, MessageChannel.EMAIL],
+    variables: ['brand', 'name', 'orderNumber', 'link'],
+    required: ['orderNumber'],
+    whatsappVariables: ['name', 'orderNumber', 'link'],
+    essential: false,
   },
 };
 

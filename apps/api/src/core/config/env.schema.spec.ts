@@ -61,6 +61,19 @@ describe('parseEnv', () => {
     );
   });
 
+  it('has a mock payment gateway in development and tests, never in production', () => {
+    const provider = (NODE_ENV: string) => parseEnv({ ...valid, NODE_ENV }).PAYMENT_PROVIDER;
+    expect(['development', 'test', 'staging', 'production'].map(provider)).toEqual([
+      'mock',
+      'mock',
+      'rapid',
+      'rapid',
+    ]);
+    expect(() => parseEnv({ ...valid, NODE_ENV: 'production', PAYMENT_PROVIDER: 'mock' })).toThrow(
+      /PAYMENT_PROVIDER/,
+    );
+  });
+
   it('reads the web instances to refresh, one or several', () => {
     const urls = (extra: object) => parseEnv({ ...valid, ...extra }).WEB_REVALIDATE_URLS;
     expect(urls({ WEB_BASE_URL: 'https://shop.pk' })).toEqual(['https://shop.pk']);

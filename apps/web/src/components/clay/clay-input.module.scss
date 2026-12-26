@@ -30,3 +30,8 @@
   color: $color-error;
   font-size: 0.875rem;
 }
+
+.area {
+  padding-block: $space-2;
+  resize: vertical;
+}

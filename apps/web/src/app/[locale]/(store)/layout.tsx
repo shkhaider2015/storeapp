@@ -3,6 +3,8 @@ import { getTranslations } from 'next-intl/server';
 import { AntdProvider } from '@/components/common/antd-provider';
 import { StoreHeader } from '@/components/store/store-header';
 import { getCategories } from '@/features/storefront/server';
+import { TRACK_PATH } from '@/features/storefront/store-paths';
+import { Link } from '@/i18n/navigation';
 import { getSiteSettings } from '@/lib/settings/public-settings';
 import styles from './store-layout.module.scss';
 
@@ -29,6 +31,9 @@ export default async function StoreLayout({ children, params }: LayoutProps<'/[l
         {children}
       </main>
       <footer className={styles.footer}>
+        <Link href={TRACK_PATH} className={styles.footerLink}>
+          {t('track')}
+        </Link>
         {t('footer', { brand, year: new Date().getFullYear() })}
       </footer>
     </AntdProvider>

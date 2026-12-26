@@ -147,6 +147,15 @@ export class StoreSettings {
   @Column({ name: 'cod_auto_cancel_hours', type: 'int', default: 72 })
   codAutoCancelHours!: number;
 
+  /** Paisa: a first COD order above this looks risky (docs/11-workflows.md §3); null = off. */
+  @Column({
+    name: 'cod_review_order_value',
+    type: 'bigint',
+    nullable: true,
+    transformer: bigintNumber,
+  })
+  codReviewOrderValue!: number | null;
+
   @Column({ name: 'return_window_days', type: 'int', default: 7 })
   returnWindowDays!: number;
 

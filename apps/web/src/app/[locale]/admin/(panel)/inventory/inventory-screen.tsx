@@ -64,6 +64,18 @@ export function InventoryScreen() {
       render: (_, item) => formatNumber(item.stock, locale),
     },
     {
+      key: 'committed',
+      title: t('columns.committed'),
+      align: 'end',
+      render: (_, item) => formatNumber(item.committed, locale),
+    },
+    {
+      key: 'onHand',
+      title: t('columns.onHand'),
+      align: 'end',
+      render: (_, item) => formatNumber(item.onHand, locale),
+    },
+    {
       key: 'lowStock',
       title: t('columns.lowStock'),
       align: 'end',

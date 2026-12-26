@@ -8,6 +8,8 @@ import {
   type ClayInputProps,
   ClaySelect,
   type ClaySelectProps,
+  ClayTextarea,
+  type ClayTextareaProps,
 } from '@/components/clay';
 import { fieldError } from '@/forms/field-error';
 
@@ -28,6 +30,17 @@ export function SelectField<V>({
   ...props
 }: Bound<V> & Omit<ClaySelectProps, 'name'>) {
   return <ClaySelect {...formik.getFieldProps(name)} {...props} error={fieldError(formik, name)} />;
+}
+
+/** A clay field for a few lines of a Formik form. */
+export function TextareaField<V>({
+  formik,
+  name,
+  ...props
+}: Bound<V> & Omit<ClayTextareaProps, 'name'>) {
+  return (
+    <ClayTextarea {...formik.getFieldProps(name)} {...props} error={fieldError(formik, name)} />
+  );
 }
 
 /** A clay checkbox of a Formik form. */

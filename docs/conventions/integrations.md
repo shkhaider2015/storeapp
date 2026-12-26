@@ -36,9 +36,16 @@ Design background: [07-integrations.md](../07-integrations.md),
   fields redacted.
 - The authoritative result comes from a verified webhook or the verify API, never from the
   browser redirect alone.
-- Webhooks verify the signature, then dedupe by provider event ID before doing anything.
+- Webhooks verify the signature over the **raw** body (`req.rawBody`), then dedupe by provider
+  event ID before doing anything. The job then calls `verifyPayment()`; the event's own status
+  is never applied.
 - A scheduled job re-checks orders stuck in `PENDING_PAYMENT`; the expiry job calls verify
   once before cancelling.
+- Every result goes through `OrderPaymentsService`, whoever brought it (webhook, job, the
+  customer's page), so late and double payments are handled in one place
+  ([docs/03](../03-state-machines.md#late-payments)).
+- `MockPaymentProvider.unreachable = true` lets a test see what happens while the gateway is
+  down.
 - Refunds through the gateway where supported; otherwise manual refunds recorded by ADMIN
   with method, reference and actor.
 

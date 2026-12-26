@@ -3,8 +3,9 @@
 import { CouponType, formatMoney, type Locale } from '@storeapp/shared';
 import { useLocale, useTranslations } from 'next-intl';
 import { type ReactNode } from 'react';
-import { ClayButton, ClayCard } from '@/components/clay';
+import { ClayButton, ClayButtonLink, ClayCard } from '@/components/clay';
 import { type Cart } from '@/features/cart/cart-api';
+import { CHECKOUT_PATH } from '@/features/storefront/store-paths';
 import styles from './cart-summary.module.scss';
 import formStyles from './store-form.module.scss';
 
@@ -57,13 +58,20 @@ export function CartSummary({
           {t.rich('untilFree', { amount: () => money(freeShippingRemaining) })}
         </p>
       ) : null}
-      {/* Checkout is phase 11 of docs/08. */}
-      <ClayButton variant="accent" block disabled aria-describedby="checkout-note">
-        {t('checkout')}
-      </ClayButton>
-      <p id="checkout-note" className={formStyles.lead}>
-        {t(cart.canCheckout ? 'checkoutSoon' : 'solveFirst')}
-      </p>
+      {cart.canCheckout ? (
+        <ClayButtonLink href={CHECKOUT_PATH} variant="accent" block>
+          {t('checkout')}
+        </ClayButtonLink>
+      ) : (
+        <>
+          <ClayButton variant="accent" block disabled aria-describedby="checkout-note">
+            {t('checkout')}
+          </ClayButton>
+          <p id="checkout-note" className={formStyles.lead}>
+            {t('solveFirst')}
+          </p>
+        </>
+      )}
     </ClayCard>
   );
 }

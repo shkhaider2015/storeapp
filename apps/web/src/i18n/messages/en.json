@@ -91,7 +91,15 @@
     "COUPON_NOT_APPLICABLE": "This coupon doesn't cover anything in your cart.",
     "COUPON_MIN_ORDER": "Your cart is below the minimum for this coupon.",
     "COUPON_PAYMENT_METHOD": "This coupon doesn't work with the chosen payment method.",
-    "CITY_IN_USE": "Customers have saved addresses in this city. Deactivate it instead."
+    "CITY_IN_USE": "Customers have saved addresses in this city. Deactivate it instead.",
+    "CART_EMPTY": "Your cart is empty.",
+    "CART_NOT_ORDERABLE": "Something in your cart can't be ordered any more. Check the marked items.",
+    "TOTAL_CHANGED": "The total has changed. Check it and place the order again.",
+    "PHONE_NOT_VERIFIED": "Your mobile number needs to be confirmed again.",
+    "COD_NOT_AVAILABLE": "Cash on delivery isn't available for this order.",
+    "PAYMENT_WINDOW_CLOSED": "The time to pay for this order is over.",
+    "ORDER_ALREADY_PAID": "This order is already paid.",
+    "PAYMENT_PROVIDER_FAILED": "The payment page isn't available right now. Try again in a moment."
   },
   "validation": {
     "required": "Required",
@@ -143,7 +151,8 @@
     "placeholders": "Use only the placeholders listed below, and keep the code or link the message is about",
     "couponCode": "3 to 30 letters, digits, hyphens or underscores",
     "percent": "Enter a percentage above 0 and up to 100, e.g. 10 or 12.5",
-    "endAfterStart": "Must be after the start"
+    "endAfterStart": "Must be after the start",
+    "orderNumber": "Looks like ORD-2026-000123"
   },
   "store": {
     "layout": {
@@ -151,7 +160,8 @@
       "footer": "© {year} {brand}",
       "categories": "Categories",
       "account": "My account",
-      "cart": "{count, plural, =0 {Empty cart} one {Cart: # item} other {Cart: # items}}"
+      "cart": "{count, plural, =0 {Empty cart} one {Cart: # item} other {Cart: # items}}",
+      "track": "Track an order"
     },
     "home": {
       "hero": {
@@ -345,7 +355,8 @@
         "addresses": "Addresses",
         "signOut": "Sign out",
         "loading": "Loading your account…",
-        "retry": "Try again"
+        "retry": "Try again",
+        "orders": "Orders"
       },
       "profile": {
         "title": "Profile",
@@ -421,6 +432,13 @@
           "save": "Save address",
           "cancel": "Cancel"
         }
+      },
+      "orders": {
+        "title": "Orders",
+        "loading": "Loading your orders…",
+        "empty": "You haven't ordered anything yet.",
+        "browse": "Start shopping",
+        "andMore": "and {count, plural, one {# more item} other {# more items}}"
       }
     },
     "cart": {
@@ -477,8 +495,170 @@
         "total": "Total",
         "untilFree": "Add <amount></amount> more for free delivery.",
         "checkout": "Checkout",
-        "checkoutSoon": "Ordering isn't open yet. Your cart is kept for you.",
         "solveFirst": "Change or remove the marked items first."
+      }
+    },
+    "checkout": {
+      "title": "Checkout",
+      "loading": "Loading your order…",
+      "retry": "Try again",
+      "empty": "Your cart is empty, so there is nothing to order.",
+      "browse": "Continue shopping",
+      "leaving": "Your order is placed. One moment…",
+      "backToCart": "Change the marked items in the cart",
+      "submitOnline": "Place order and pay",
+      "submitCod": "Place order",
+      "nextOnline": "Next, you pay on our payment partner's secure page.",
+      "nextCod": "You pay the courier when your order arrives.",
+      "nextCode": "First, we'll text you a code to confirm your number.",
+      "contact": {
+        "title": "Your details",
+        "fullName": "Full name",
+        "phone": "Mobile number",
+        "phoneHint": "We'll text a code to this number, e.g. 0300 1234567",
+        "phoneVerified": "This number is confirmed.",
+        "email": "Email (optional)",
+        "emailHint": "For a confirmation by email too.",
+        "note": "Note about your order (optional)",
+        "noteHint": "E.g. when somebody is at home."
+      },
+      "delivery": {
+        "title": "Delivery address",
+        "saved": "Saved address",
+        "another": "Another address",
+        "courierPhone": "Another number for the courier (optional)",
+        "courierPhoneHint": "If somebody else receives the parcel."
+      },
+      "payment": {
+        "title": "Payment",
+        "method": {
+          "ONLINE": "Pay online",
+          "COD": "Cash on delivery"
+        },
+        "hint": {
+          "ONLINE": "By card or wallet, on our payment partner's secure page.",
+          "COD": "Pay the courier when your order arrives."
+        },
+        "withFee": "Pay the courier when your order arrives. Adds <amount></amount>.",
+        "problem": {
+          "ONLINE": "Not possible for this order right now.",
+          "DISABLED": "Not offered at the moment.",
+          "OVER_MAX_VALUE": "Not possible for an order of this size. Please pay online.",
+          "NOT_AVAILABLE": "Not available for this mobile number. Please pay online."
+        }
+      },
+      "code": {
+        "title": "Confirm your mobile number",
+        "lead": "Your order is placed once you enter the code.",
+        "submitOnline": "Confirm and pay",
+        "submitCod": "Confirm and place order"
+      },
+      "return": {
+        "title": "Checking your payment",
+        "lead": "This takes a few seconds. Please keep this page open."
+      }
+    },
+    "order": {
+      "pageTitle": "Your order",
+      "title": "Order <number></number>",
+      "thanks": "Thank you! We have your order <number></number>",
+      "thanksLead": "We're texting a confirmation to <phone></phone>.",
+      "placedAt": "Placed on {time}",
+      "loading": "Loading your order…",
+      "retry": "Try again",
+      "items": "Items",
+      "quantity": "Quantity: {count}",
+      "timeline": "Progress",
+      "trackingLink": "Tracking page to share",
+      "delivery": "Delivery",
+      "note": "Your note: <note></note>",
+      "payment": "Payment",
+      "payOnDelivery": "Cash on delivery: have <amount></amount> ready for the courier.",
+      "refundDue": "You've paid for this order. We'll contact you about returning the money.",
+      "method": {
+        "ONLINE": "Online",
+        "COD": "Cash on delivery"
+      },
+      "notFound": {
+        "title": "We can't show this order here",
+        "lead": "Sign in with the mobile number you ordered with, or open the order in the browser you used.",
+        "signIn": "Sign in",
+        "track": "Track an order"
+      },
+      "status": {
+        "AWAITING_PAYMENT": "Waiting for payment",
+        "PLACED": "Order received",
+        "CONFIRMED": "Confirmed",
+        "PREPARING": "Being prepared",
+        "SHIPPED": "On its way",
+        "OUT_FOR_DELIVERY": "Out for delivery",
+        "DELIVERED": "Delivered",
+        "DELIVERY_PROBLEM": "Problem with the delivery",
+        "RETURNING": "On its way back to us",
+        "CANCELLED": "Cancelled"
+      },
+      "paymentStatus": {
+        "UNPAID": "Not paid yet",
+        "FAILED": "Payment failed",
+        "EXPIRED": "Not paid in time",
+        "PAID": "Paid",
+        "COD_PENDING": "To be paid on delivery",
+        "COLLECTED_BY_COURIER": "Paid to the courier",
+        "SETTLED": "Paid",
+        "VOIDED": "Nothing to pay",
+        "PARTIALLY_REFUNDED": "Partly refunded",
+        "REFUNDED": "Refunded"
+      },
+      "amounts": {
+        "discountWith": "Discount (<code></code>)",
+        "chooseCity": "Choose a city",
+        "codFee": "Cash on delivery fee"
+      },
+      "pay": {
+        "title": "Finish your payment",
+        "failedTitle": "The payment didn't go through",
+        "failed": "Your items are still kept for you. Try again, or choose another way to pay.",
+        "cancelled": "You left the payment page before paying. Your items are still kept for you.",
+        "pending": "We don't know yet whether you've paid. If you have, don't pay again: it can take a few minutes.",
+        "check": "Check again",
+        "until": "Pay by <time></time> to keep your items. <left></left>",
+        "over": "The time to pay is over. If you haven't paid, this order will be cancelled.",
+        "now": "Pay <amount></amount> now",
+        "again": "Try again: pay <amount></amount>",
+        "switch": "Pay <amount></amount> on delivery instead",
+        "codFee": "Cash on delivery adds <amount></amount>."
+      },
+      "cancel": {
+        "open": "Cancel this order",
+        "title": "Cancel this order?",
+        "lead": "This can't be undone.",
+        "leadPaid": "This can't be undone. We'll contact you about returning the money.",
+        "reason": "Reason",
+        "choose": "Choose a reason",
+        "reasons": {
+          "CHANGED_MIND": "I changed my mind",
+          "ORDERED_BY_MISTAKE": "I ordered by mistake",
+          "FOUND_ELSEWHERE": "I found it somewhere else",
+          "DELIVERY_TOO_SLOW": "Delivery takes too long",
+          "OTHER": "Another reason"
+        },
+        "note": "Anything else? (optional)",
+        "submit": "Cancel the order",
+        "keep": "Keep it"
+      }
+    },
+    "track": {
+      "title": "Order tracking",
+      "codDue": "Please have <amount></amount> ready for the courier.",
+      "lookup": {
+        "title": "Track an order",
+        "lead": "Enter the order number from our message and the mobile number you ordered with.",
+        "orderNumber": "Order number",
+        "orderNumberHint": "E.g. ORD-2026-000123",
+        "phone": "Mobile number",
+        "submit": "Show my order",
+        "notFound": "We don't know an order with this number and mobile number. Check both.",
+        "tooMany": "Too many tries. Wait a while, or use the link in our message."
       }
     }
   },
@@ -499,7 +679,8 @@
       "auditLogs": "Audit log",
       "messageTemplates": "Message templates",
       "coupons": "Coupons",
-      "shipping": "Shipping"
+      "shipping": "Shipping",
+      "phoneRisk": "Phone risk"
     },
     "shell": {
       "loadFailed": "Couldn't load your account",
@@ -527,7 +708,8 @@
         "inventory": "Stock levels, corrections and history.",
         "messageTemplates": "Edit the texts and emails customers get.",
         "coupons": "Discount codes, their rules and who used them.",
-        "shipping": "Delivery fees by zone, and the cities you deliver to."
+        "shipping": "Delivery fees by zone, and the cities you deliver to.",
+        "phoneRisk": "Block or flag numbers that refuse deliveries."
       }
     },
     "login": {
@@ -938,7 +1120,9 @@
           "ON_HOLD": "On hold"
         },
         "save": "Save",
-        "saved": "Settings saved"
+        "saved": "Settings saved",
+        "codReviewOrderValue": "Review a first COD order from (Rs)",
+        "codReviewHint": "A new customer's order of this size counts as riskier. Leave empty to turn this off."
       },
       "store": {
         "brand": "Brand",
@@ -1295,7 +1479,9 @@
         "stock": "Stock",
         "lowStock": "Low-stock level",
         "level": "Status",
-        "actions": "Actions"
+        "actions": "Actions",
+        "committed": "Sold, not sent",
+        "onHand": "On the shelf"
       },
       "disabled": "Disabled",
       "filters": {
@@ -1364,7 +1550,9 @@
         "OTP": "Sign-in code",
         "EMAIL_VERIFY": "Confirm email address",
         "PASSWORD_RESET": "Reset password",
-        "ACCOUNT_EXISTS": "Account already exists"
+        "ACCOUNT_EXISTS": "Account already exists",
+        "ORDER_CONFIRMATION": "Order received",
+        "ORDER_CANCELLED": "Order cancelled"
       },
       "channel": {
         "SMS": "SMS",
@@ -1377,7 +1565,9 @@
         "code": "The code",
         "link": "The link",
         "minutes": "Minutes it works for",
-        "hours": "Hours it works for"
+        "hours": "Hours it works for",
+        "orderNumber": "Order number",
+        "total": "Order total"
       },
       "form": {
         "title": "{event}: {channel}, {language}",
@@ -1617,6 +1807,55 @@
           "created": "City added",
           "saved": "Changes saved"
         }
+      }
+    },
+    "phoneRisk": {
+      "title": "Phone risk",
+      "description": "How cash on delivery went for each number. Block a number to allow online payment only, or flag it to review its orders first.",
+      "empty": "No numbers yet",
+      "notKnown": "This number has never ordered cash on delivery and has no status.",
+      "invalidPhone": "Enter a Pakistani mobile number, e.g. 0300 1234567",
+      "by": "{name}, {time}",
+      "saved": "Status saved",
+      "status": {
+        "NORMAL": "Normal",
+        "FLAGGED": "Flagged",
+        "BLOCKED": "Blocked"
+      },
+      "columns": {
+        "phone": "Phone",
+        "status": "Status",
+        "orders": "COD orders",
+        "delivered": "Delivered",
+        "failed": "Refused or returned",
+        "cancelled": "Cancelled",
+        "reason": "Reason",
+        "actions": "Actions"
+      },
+      "filters": {
+        "phone": "Find a mobile number",
+        "status": "Status",
+        "refusals": "Refusals",
+        "atLeast": "At least {percent}% refused"
+      },
+      "actions": {
+        "set": "Set a number's status",
+        "change": "Change",
+        "changeNamed": "Change the status of {phone}"
+      },
+      "form": {
+        "title": "Status of a number",
+        "phone": "Mobile number",
+        "status": "Status",
+        "hint": {
+          "NORMAL": "Cash on delivery as usual.",
+          "FLAGGED": "Orders are accepted, but need a review before they are confirmed.",
+          "BLOCKED": "No cash on delivery. Paying online still works."
+        },
+        "reason": "Reason",
+        "reasonHint": "Only staff see this.",
+        "save": "Save",
+        "cancel": "Cancel"
       }
     }
   },

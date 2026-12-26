@@ -8,6 +8,7 @@ export const IMAGE_REFERENCES = [
   { table: 'categories', column: 'image_id' },
   { table: 'product_images', column: 'image_id' },
   { table: 'variant_images', column: 'image_id' },
+  { table: 'order_items', column: 'image_id' },
   { table: 'store_settings', column: 'logo_image_id' },
   { table: 'store_settings', column: 'logo_dark_image_id' },
   { table: 'store_settings', column: 'favicon_image_id' },

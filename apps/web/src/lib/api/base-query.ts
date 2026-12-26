@@ -33,11 +33,13 @@ const CUSTOMER: Audience = {
 
 function audienceOf(args: string | FetchArgs): Audience {
   const url = typeof args === 'string' ? args : args.url;
-  return /^\/?(account|auth\/customer|store\/cart)(\/|\?|$)/.test(url) ? CUSTOMER : STAFF;
+  return /^\/?(account|auth\/customer)(\/|\?|$)/.test(url) || GUEST_ALLOWED.test(url)
+    ? CUSTOMER
+    : STAFF;
 }
 
-/** Guests have a cart too, so an ended session is no reason to stop. */
-const GUEST_ALLOWED = /^\/?store\/cart(\/|\?|$)/;
+/** Guests have a cart and orders too, so an ended session is no reason to stop. */
+const GUEST_ALLOWED = /^\/?store\/(cart|checkout|orders)(\/|\?|$)/;
 
 const rawBaseQuery = fetchBaseQuery({
   baseUrl: API_BASE,

@@ -1,0 +1,61 @@
+@use 'tokens' as *;
+
+.timeline {
+  display: grid;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+
+  li {
+    position: relative;
+    display: grid;
+    padding-block-end: $space-4;
+    padding-inline-start: $space-5;
+
+    // The dot, and the line to the next one.
+    &::before {
+      position: absolute;
+      inset-block-start: 0.45em;
+      inset-inline-start: 0;
+      inline-size: 12px;
+      block-size: 12px;
+      content: '';
+      border: 2px solid $color-success;
+      border-radius: $radius-pill;
+    }
+
+    &:not(:last-child)::after {
+      position: absolute;
+      inset-block: calc(0.45em + 12px) -0.45em;
+      inset-inline-start: 5px;
+      inline-size: 2px;
+      content: '';
+      background: $color-border;
+    }
+
+    &:last-child {
+      padding-block-end: 0;
+    }
+  }
+}
+
+.done::before {
+  background: $color-success;
+}
+
+.timeline .next {
+  color: $color-text-muted;
+
+  &::before {
+    border-color: $color-input-border;
+  }
+}
+
+.done[aria-current] .status {
+  font-weight: 700;
+}
+
+.time {
+  font-size: 0.875rem;
+  color: $color-text-muted;
+}

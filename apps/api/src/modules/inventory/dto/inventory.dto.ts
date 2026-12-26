@@ -87,6 +87,12 @@ export class InventoryItemDto {
   @ApiProperty({ description: 'Quantity that can be sold' })
   stock!: number;
 
+  @ApiProperty({ description: 'Sold, but not with the courier yet' })
+  committed!: number;
+
+  @ApiProperty({ description: 'On the shelf: `stock` + `committed`' })
+  onHand!: number;
+
   @ApiProperty({ description: 'Its own low-stock level, or the store default' })
   lowStockThreshold!: number;
 

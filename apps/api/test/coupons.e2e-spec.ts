@@ -8,6 +8,7 @@ import { type CouponDto } from '../src/modules/coupons/dto/coupon.dto';
 import { createPublishedCategory, createPublishedProduct, unique } from './support/catalog';
 import { createTestApp } from './support/create-test-app';
 import { signInByPhone, uniquePhone } from './support/customers';
+import { insertOrder } from './support/orders';
 import {
   API,
   auditEntries,
@@ -55,14 +56,17 @@ describe('Coupons (e2e)', () => {
   });
   const create = async (overrides: object = {}): Promise<CouponDto> =>
     (await admin.post('/admin/coupons', body(overrides)).expect(201)).body.data as CouponDto;
-  const redeem = (couponId: string, by: { customerId?: string; phone?: string; status?: string }) =>
+  const redeem = async (
+    couponId: string,
+    by: { customerId?: string; phone?: string; status?: string },
+  ) =>
     db.query(
       `INSERT INTO coupon_redemptions (id, coupon_id, order_id, customer_id, phone_e164, discount_amount, status, reversed_at)
        VALUES ($1, $2, $3, $4, $5, 100, $6::text, CASE WHEN $6::text = 'REVERSED' THEN now() END)`,
       [
         uuidv7(),
         couponId,
-        uuidv7(),
+        await insertOrder(db),
         by.customerId ?? null,
         by.phone ?? uniquePhone(),
         by.status ?? 'ACTIVE',

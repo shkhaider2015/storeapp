@@ -23,7 +23,7 @@ const TTL_SECONDS = 24 * 60 * 60;
 
 type Entry =
   | { state: 'processing'; hash: string }
-  | { state: 'done'; hash: string; status: number; body: unknown };
+  | { state: 'done'; hash: string; status: number; body: unknown; cookies?: string[] };
 
 @Injectable()
 export class IdempotencyInterceptor implements NestInterceptor {
@@ -58,9 +58,9 @@ export class IdempotencyInterceptor implements NestInterceptor {
       );
     }
 
-    // Scoped by route and signed-in staff member, so nobody replays someone else's response.
+    // Scoped by route and signed-in person, so nobody replays someone else's response.
     const route = `${req.method}:${(req.route as { path?: string } | undefined)?.path ?? req.path}`;
-    const redisKey = `idem:${route}:${req.staff?.id ?? 'anonymous'}:${key}`;
+    const redisKey = `idem:${route}:${req.staff?.id ?? req.customer?.id ?? 'anonymous'}:${key}`;
     const hash = createHash('sha256')
       .update(JSON.stringify(req.body ?? null))
       .digest('hex');
@@ -74,9 +74,9 @@ export class IdempotencyInterceptor implements NestInterceptor {
           (req.method === 'POST' ? HttpStatus.CREATED : HttpStatus.OK);
         return next.handle().pipe(
           mergeMap((body) =>
-            from(this.store(redisKey, { state: 'done', hash, status, body })).pipe(
-              mergeMap(() => of(body)),
-            ),
+            from(
+              this.store(redisKey, { state: 'done', hash, status, body, cookies: cookiesOf(res) }),
+            ).pipe(mergeMap(() => of(body))),
           ),
           // A failed request releases the key so the client can retry it.
           catchError((err: unknown) =>
@@ -117,6 +117,8 @@ export class IdempotencyInterceptor implements NestInterceptor {
       );
     }
     res.status(entry.status);
+    // The first answer may never have arrived, and with it what gives access to the result.
+    if (entry.cookies?.length) res.setHeader('Set-Cookie', entry.cookies);
     res.setHeader('Idempotent-Replayed', 'true');
     return of(entry.body);
   }
@@ -124,4 +126,10 @@ export class IdempotencyInterceptor implements NestInterceptor {
   private async store(redisKey: string, entry: Entry): Promise<void> {
     await this.redis.set(redisKey, JSON.stringify(entry), 'EX', TTL_SECONDS);
   }
+}
+
+/** Cookies the handler set. */
+function cookiesOf(res: Response): string[] {
+  const header = res.getHeader('Set-Cookie');
+  return header === undefined ? [] : [header].flat().map(String);
 }

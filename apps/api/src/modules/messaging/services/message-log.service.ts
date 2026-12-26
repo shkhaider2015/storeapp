@@ -16,7 +16,7 @@ import { MessageLog } from '../entities/message-log.entity';
 import { type DeliveryReport } from '../providers/messaging-provider.interface';
 
 export type NewMessageLog = Pick<MessageLog, 'channel' | 'recipient' | 'templateEvent' | 'locale'> &
-  Partial<Pick<MessageLog, 'id' | 'customerId' | 'fallbackOfId'>>;
+  Partial<Pick<MessageLog, 'id' | 'customerId' | 'orderId' | 'fallbackOfId'>>;
 
 const EVENT: Record<Exclude<MessageStatus, 'QUEUED'>, string> = {
   SENT: 'SEND',

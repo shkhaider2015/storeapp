@@ -97,6 +97,9 @@ export const envSchema = z
     /** Where Twilio reports deliveries. Defaults to the webhook route under WEB_BASE_URL. */
     TWILIO_STATUS_CALLBACK_URL: z.url({ protocol: /^https$/ }).optional(),
 
+    // Online payment (docs/07-integrations.md §1). Rapid has no credentials yet: "not configured".
+    PAYMENT_PROVIDER: z.enum(['rapid', 'mock']).optional(),
+
     // Object storage (docs/07-integrations.md §8). Without credentials uploads are "not configured".
     STORAGE_PROVIDER: z.enum(['s3', 'mock']).optional(),
     /** S3-compatible endpoint; leave empty for AWS S3. */
@@ -133,10 +136,18 @@ export const envSchema = z
         env.NODE_ENV
       ] ??
       'twilio',
+    PAYMENT_PROVIDER:
+      env.PAYMENT_PROVIDER ??
+      (['development', 'test'].includes(env.NODE_ENV) ? ('mock' as const) : ('rapid' as const)),
     STORAGE_PROVIDER: env.STORAGE_PROVIDER ?? (env.NODE_ENV === 'test' ? 'mock' : 's3'),
   }))
   .superRefine((env, ctx) => {
-    for (const name of ['EMAIL_PROVIDER', 'MESSAGING_PROVIDER', 'STORAGE_PROVIDER'] as const) {
+    for (const name of [
+      'EMAIL_PROVIDER',
+      'MESSAGING_PROVIDER',
+      'PAYMENT_PROVIDER',
+      'STORAGE_PROVIDER',
+    ] as const) {
       const provider = env[name];
       if (['mock', 'mailbox'].includes(provider) && env.NODE_ENV === 'production') {
         ctx.addIssue({

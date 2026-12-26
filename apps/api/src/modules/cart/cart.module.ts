@@ -23,5 +23,6 @@ import { GuestCartsStore } from './services/guest-carts.store';
   ],
   controllers: [StoreCartController],
   providers: [CartService, CartCookie, GuestCartsStore, CustomerCartsStore],
+  exports: [CartService, CartCookie],
 })
 export class CartModule {}

@@ -34,6 +34,13 @@ export class CustomerCartsStore implements CartStore<string> {
     });
   }
 
+  clear(customerId: string): Promise<void> {
+    return this.edit(customerId, async (manager, cart) => {
+      await manager.delete(CartItem, { cartId: cart.id });
+      await manager.save(Object.assign(cart, { couponCode: null }));
+    });
+  }
+
   /** Runs `work` with the cart locked (and created when missing). */
   edit(
     customerId: string,

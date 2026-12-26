@@ -10,6 +10,8 @@ export const Patterns = {
   ROLE_CODE: /^[A-Z][A-Z0-9_]{1,39}$/,
   /** Tokens from email links: base64url. */
   LINK_TOKEN: /^[A-Za-z0-9_-]{20,128}$/,
+  /** `ORD-2026-000123` (`formatOrderNumber()`). */
+  ORDER_NUMBER: /^[A-Z0-9]{1,10}-\d{4}-\d{6,9}$/,
   /** Prefix of order numbers, e.g. `ORD`. */
   ORDER_NUMBER_PREFIX: /^[A-Z0-9]{1,10}$/,
   GA4_MEASUREMENT_ID: /^G-[A-Z0-9]{4,20}$/,

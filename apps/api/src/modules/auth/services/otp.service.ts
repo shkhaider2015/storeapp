@@ -13,6 +13,7 @@ export const OtpPurpose = {
   LOGIN: 'login',
   PASSWORD_RESET: 'password-reset',
   PHONE_CHANGE: 'phone-change',
+  CHECKOUT: 'checkout',
 } as const;
 export type OtpPurpose = (typeof OtpPurpose)[keyof typeof OtpPurpose];
 

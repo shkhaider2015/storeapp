@@ -17,6 +17,7 @@ describe('toAdminSettings', () => {
       'codFee',
       'codMaxOrderValue',
       'codAutoCancelHours',
+      'codReviewOrderValue',
       'returnWindowDays',
       'lowStockDefault',
       'stageSlaMinutes',

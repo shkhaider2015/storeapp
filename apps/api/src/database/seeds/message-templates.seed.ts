@@ -20,6 +20,16 @@ const OTP_TEXTS: Record<Locale, Text> = {
   ur: { body: '{{brand}} کوڈ: {{code}}\nیہ {{minutes}} منٹ تک کارآمد ہے۔ کسی کو نہ بتائیں۔' },
 };
 
+// Short: an Urdu SMS part holds 67 characters, and the link needs most of one.
+const ORDER_CONFIRMATION_TEXTS: Record<Locale, Text> = {
+  en: { body: '{{brand}}: we got your order {{orderNumber}}, total {{total}}. Track it: {{link}}' },
+  ur: { body: '{{brand}}: آپ کا آرڈر {{orderNumber}} موصول ہو گیا۔ کل رقم {{total}}\n{{link}}' },
+};
+const ORDER_CANCELLED_TEXTS: Record<Locale, Text> = {
+  en: { body: '{{brand}}: your order {{orderNumber}} is cancelled. Details: {{link}}' },
+  ur: { body: '{{brand}}: آپ کا آرڈر {{orderNumber}} منسوخ ہو گیا۔\n{{link}}' },
+};
+
 /**
  * First texts of every customer message (docs/02-data-model.md §2). SUPER_ADMIN edits them
  * in the admin panel; WhatsApp also needs the id of its approved template there.
@@ -114,6 +124,74 @@ If it was not you, there is nothing to do. Your account has not changed.`,
 اگر آپ پاس ورڈ بھول گئے ہیں تو اسی صفحے پر "پاس ورڈ بھول گئے" منتخب کریں۔
 
 اگر یہ آپ نہیں تھے تو آپ کو کچھ کرنے کی ضرورت نہیں۔ آپ کا اکاؤنٹ تبدیل نہیں ہوا۔`,
+      },
+    },
+  },
+  {
+    event: MessageEvent.ORDER_CONFIRMATION,
+    channel: MessageChannel.SMS,
+    texts: ORDER_CONFIRMATION_TEXTS,
+  },
+  {
+    event: MessageEvent.ORDER_CONFIRMATION,
+    channel: MessageChannel.WHATSAPP,
+    texts: ORDER_CONFIRMATION_TEXTS,
+  },
+  {
+    event: MessageEvent.ORDER_CONFIRMATION,
+    channel: MessageChannel.EMAIL,
+    texts: {
+      en: {
+        subject: 'Your {{brand}} order {{orderNumber}}',
+        body: `Hello {{name}},
+
+Thank you for your order {{orderNumber}}. The total is {{total}}.
+
+We will confirm it shortly and send it to you. Follow it here at any time:
+
+{{link}}`,
+      },
+      ur: {
+        subject: 'آپ کا {{brand}} آرڈر {{orderNumber}}',
+        body: `السلام علیکم {{name}}،
+
+آپ کے آرڈر {{orderNumber}} کا شکریہ۔ کل رقم {{total}} ہے۔
+
+ہم جلد اس کی تصدیق کر کے اسے آپ کو بھیج دیں گے۔ آپ اسے کسی بھی وقت یہاں دیکھ سکتے ہیں:
+
+{{link}}`,
+      },
+    },
+  },
+  {
+    event: MessageEvent.ORDER_CANCELLED,
+    channel: MessageChannel.SMS,
+    texts: ORDER_CANCELLED_TEXTS,
+  },
+  {
+    event: MessageEvent.ORDER_CANCELLED,
+    channel: MessageChannel.WHATSAPP,
+    texts: ORDER_CANCELLED_TEXTS,
+  },
+  {
+    event: MessageEvent.ORDER_CANCELLED,
+    channel: MessageChannel.EMAIL,
+    texts: {
+      en: {
+        subject: 'Your {{brand}} order {{orderNumber}} is cancelled',
+        body: `Hello {{name}},
+
+Your order {{orderNumber}} is cancelled. If you already paid for it, we will contact you about the refund.
+
+{{link}}`,
+      },
+      ur: {
+        subject: 'آپ کا {{brand}} آرڈر {{orderNumber}} منسوخ ہو گیا',
+        body: `السلام علیکم {{name}}،
+
+آپ کا آرڈر {{orderNumber}} منسوخ ہو گیا ہے۔ اگر آپ اس کی ادائیگی کر چکے ہیں تو ہم رقم کی واپسی کے لیے آپ سے رابطہ کریں گے۔
+
+{{link}}`,
       },
     },
   },

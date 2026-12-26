@@ -58,7 +58,7 @@ in rupees. Anything invalid there is ignored, never an error. Filters are drawn 
 - Every endpoint goes through `baseApi` (`lib/api/base-api.ts`), whose base query
   (`lib/api/base-query.ts`) calls `/api/v1` same-origin, adds the CSRF header, refreshes
   once on 401 and retries, dispatches `sessionEnded` (staff) or `customerSessionEnded` when
-  the session is gone (cart requests go on as a guest's instead), and turns
+  the session is gone (cart, checkout and order requests go on as a guest's instead), and turns
   every failure into an `ApiError` `{ status, code, details, requestId }`. Responses keep
   the envelope; endpoints unwrap `data` in `transformResponse`.
 - Show API error messages by translating the error `code` (`errors.<CODE>`, via
@@ -71,6 +71,9 @@ in rupees. Anything invalid there is ignored, never an error. Filters are drawn 
   computes totals, discounts or fees itself.
 - The cart lives in the RTK Query cache (`features/cart/cart-api.ts`): every change answers
   with the whole cart, which replaces it. No optimistic totals.
+- Checkout sends the total it shows as `expectedTotal`; on `TOTAL_CHANGED` it loads the new
+  quote and lets the customer decide again. Change anything in the cart or the checkout form
+  that affects the price, and the `Quote` tag must be invalidated or its arguments change.
 - Format money and numbers only through `formatMoney()` / `formatNumber()` from
   `packages/shared`.
 
@@ -82,7 +85,8 @@ in rupees. Anything invalid there is ignored, never an error. Filters are drawn 
 - Admin forms use `FormikForm` + `FormField` (`components/admin/formik-form.tsx`): Formik
   owns values and validation, Ant Design only lays out labels and errors. `FormField`
   passes `{ id, status, aria-invalid }` to the control.
-- Store forms use `TextField`, `SelectField` and `CheckboxField`
+- Store forms use `TextField`, `TextareaField`, `SelectField`, `CheckboxField` and, for an
+  address, `PlaceFields` (`components/store/place-fields.tsx`)
   (`components/store/form-fields.tsx`) with `ErrorNotice` above them.
 - After a customer signs in, call `useCustomerSignedIn()`. It empties the RTK Query cache,
   mutation results included: keep what the page still shows in component state.

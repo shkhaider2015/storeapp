@@ -8,7 +8,11 @@ import { configureApp } from './configure-app';
 import { AppConfig } from './core/config/app-config.service';
 
 async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create<NestExpressApplication>(AppModule, { bufferLogs: true });
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
+    bufferLogs: true,
+    // Payment webhooks are signed over the raw body.
+    rawBody: true,
+  });
   configureApp(app);
   const port = app.get(AppConfig).get('API_PORT');
   await app.listen(port);

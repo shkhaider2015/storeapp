@@ -13,11 +13,12 @@ import {
 import { bigintNumber } from '../../../core/database/transformers';
 import { uuidv7 } from '../../../core/database/uuid';
 import { Customer } from '../../customers/entities/customer.entity';
+import { Order } from '../../orders/entities/order.entity';
 import { Coupon } from './coupon.entity';
 
 /**
- * One use of a coupon. Placing an order writes it (Phase 11, which also adds the foreign
- * key to `orders`). Never deleted: a use that no longer counts is REVERSED.
+ * One use of a coupon, written when an order is placed. Never deleted: a use that no longer
+ * counts is REVERSED.
  */
 @Entity('coupon_redemptions')
 @Index('uq_coupon_redemptions_order', ['orderId'], { unique: true })
@@ -40,6 +41,10 @@ export class CouponRedemption {
 
   @Column({ name: 'order_id', type: 'uuid' })
   orderId!: string;
+
+  @ManyToOne(() => Order, { onDelete: 'NO ACTION' })
+  @JoinColumn({ name: 'order_id', foreignKeyConstraintName: 'fk_coupon_redemptions_order' })
+  order?: Order;
 
   /** Null for a guest. */
   @Column({ name: 'customer_id', type: 'uuid', nullable: true })

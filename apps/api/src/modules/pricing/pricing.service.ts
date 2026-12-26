@@ -5,6 +5,7 @@ import {
   ErrorCode,
   type PaymentMethod,
 } from '@storeapp/shared';
+import type { EntityManager } from 'typeorm';
 import {
   type VariantOffer,
   VariantOffersService,
@@ -55,14 +56,19 @@ export class PricingService {
     private readonly settings: SettingsService,
   ) {}
 
-  async quote(request: QuoteRequest): Promise<Quote> {
+  /** `manager`: read inside this transaction, after locking what must not change. */
+  async quote(request: QuoteRequest, manager?: EntityManager): Promise<Quote> {
     const { lines, couponCode, customerId, phoneE164 = null, cityId, paymentMethod } = request;
-    const [offers, coupon, rate, settings] = await Promise.all([
-      this.offers.find(lines.map((l) => l.variantId)),
-      couponCode ? this.findCoupon(couponCode, { customerId, phoneE164 }) : null,
-      cityId ? this.shipping.rateFor(cityId) : null,
-      this.settings.get(),
-    ]);
+    const settings = await this.settings.get();
+    // One after the other: a transaction has one connection.
+    const offers = await this.offers.find(
+      lines.map((l) => l.variantId),
+      manager,
+    );
+    const coupon = couponCode
+      ? await this.findCoupon(couponCode, { customerId, phoneE164 }, manager)
+      : null;
+    const rate = cityId ? await this.shipping.rateFor(cityId, manager) : null;
     const checked = lines.map(({ variantId, quantity }) => {
       const offer = offers.get(variantId) ?? null;
       return { variantId, quantity, offer, problem: lineProblem(offer, quantity) };
@@ -106,12 +112,15 @@ export class PricingService {
   private async findCoupon(
     code: string,
     customer: { customerId: string | null; phoneE164: string | null },
+    manager?: EntityManager,
   ): Promise<{ entity: Coupon; rules: PricingCoupon } | null> {
-    const found = await this.coupons.findByCode(code);
+    const found = await this.coupons.findByCode(code, manager);
     if (!found) return null;
     const { coupon, categoryIds, productIds } = found;
     const usesByCustomer =
-      coupon.usageLimitPerCustomer === null ? 0 : await this.coupons.usesBy(coupon.id, customer);
+      coupon.usageLimitPerCustomer === null
+        ? 0
+        : await this.coupons.usesBy(coupon.id, customer, manager);
     return { entity: coupon, rules: { ...coupon, categoryIds, productIds, usesByCustomer } };
   }
 }

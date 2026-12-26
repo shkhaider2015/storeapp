@@ -60,24 +60,30 @@ Auth column: **public**, **guest/cust** (guest cookie or customer token), **cust
 | GET | `/store/sitemap` | public | Slugs and change dates of every public page |
 | GET | `/store/banners` | public | By placement, active window |
 | GET | `/store/pages/:slug` | public | Content page |
-| GET | `/store/cities` | public | Active cities for address forms (COD availability hint with Phase 11) |
+| GET | `/store/cities` | public | Active cities for address forms |
 | GET | `/store/cart` | guest/cust | Cart with live prices, stock warnings, coupon and totals. Every cart route answers with the whole cart |
 | POST | `/store/cart/items` | guest/cust | Add `{variantId, quantity}`. 409 `INSUFFICIENT_STOCK`, `QUANTITY_LIMIT_REACHED`, `CART_FULL` |
 | PATCH | `/store/cart/items/:variantId` | guest/cust | Change qty |
 | DELETE | `/store/cart/items/:variantId` | guest/cust | |
 | PUT | `/store/cart/coupon` / DELETE | guest/cust | Apply (`{code}`) or remove the coupon (validated, not final; stricter rate limit). 404 or 409 with a `COUPON_*` code |
-| POST | `/store/checkout/quote` | guest/cust | Server totals, warnings, available payment methods |
-| POST | `/store/checkout/otp` | guest/cust | Send checkout OTP, ONLINE and COD (rate-limited per phone+IP) |
-| POST | `/store/checkout/otp/verify` | guest/cust | Returns `phoneVerificationToken` |
-| POST | `/store/checkout/orders` | guest/cust | Place order. `Idempotency-Key` + `phoneVerificationToken` required. Returns order + `payment.redirectUrl` for ONLINE |
-| GET | `/store/orders/:orderNumber` | owner / order-access cookie | Post-checkout order page |
-| POST | `/store/orders/:orderNumber/payments` | owner | Retry online payment (within window) |
+| POST | `/store/checkout/quote` | guest/cust | `{cityId?, paymentMethod?, phone?, phoneVerificationToken?}` → lines with problems, coupon, totals, `paymentMethods[{method, available, problem, fee}]`, `phoneVerified`, `canPlaceOrder` |
+| POST | `/store/checkout/otp` | guest/cust | `{phone, locale}` → 202. ONLINE and COD (rate-limited per phone+IP) |
+| POST | `/store/checkout/otp/verify` | guest/cust | `{phone, code}` → `{phoneVerificationToken, expiresAt}` |
+| POST | `/store/checkout/orders` | guest/cust | Place order. `Idempotency-Key` required, `phoneVerificationToken` unless it is the signed-in customer's verified number. 201 `{order, payment}`; `payment.redirectUrl` for ONLINE, else null. Errors below |
+| GET | `/store/orders/:orderNumber` | owner | Post-checkout order page. Owner = the signed-in customer or the `sa_orders` cookie; others get 404 |
+| POST | `/store/orders/:orderNumber/payments` | owner | Retry online payment (within the window) → `{redirectUrl}`. 503 `PAYMENT_PROVIDER_FAILED` |
+| POST | `/store/orders/:orderNumber/payments/verify` | owner | Asks the gateway (at most once per 3 s) and answers with the order. The return page polls it; query params are never trusted |
 | POST | `/store/orders/:orderNumber/switch-to-cod` | owner | No new OTP (phone verified at checkout); COD rules re-checked |
-| POST | `/store/orders/:orderNumber/cancel` | owner | Only PENDING_PAYMENT / PENDING_CONFIRMATION |
-| GET | `/store/payments/return` | public | Browser return from gateway: shows "verifying…", never trusts query params; polls order status |
-| GET | `/store/track/:token` | public | Masked tracking view |
-| POST | `/store/track/lookup` | public | `{orderNumber, phone}` → token redirect; rate-limited |
+| POST | `/store/orders/:orderNumber/cancel` | owner | `{reason, note}`. Only PENDING_PAYMENT / PENDING_CONFIRMATION |
+| GET | `/store/track/:token` | public | Tracking view: masked name and phone, city, products, timeline; no address or prices beyond the cash due |
+| POST | `/store/track/lookup` | public | `{orderNumber, phone}` → `{token}`. 5 per minute and IP; 20 wrong tries per order number and day (429 `RATE_LIMITED`) |
 | POST | `/store/guest-returns/otp` + `/verify` | public | Order number + phone OTP → short-lived return session |
+
+**Built in Phase 11**: everything above from `/store/checkout` to `/store/track`. Errors when
+placing an order: 403 `PHONE_NOT_VERIFIED`; 409 `CART_EMPTY`, `CART_NOT_ORDERABLE`,
+`TOTAL_CHANGED` (`expectedTotal` is what the customer saw), `COD_NOT_AVAILABLE` (the reason, a
+`CodProblem`, in `details`), `COUPON_*`; 503 `PAYMENT_PROVIDER_FAILED`. The quote says that a
+number is blocked or has used up a coupon only after the number was proved.
 
 ## Customer auth and account (`/auth`, `/account`)
 
@@ -98,7 +104,7 @@ Auth column: **public**, **guest/cust** (guest cookie or customer token), **cust
 | POST | `/account/phone`, `/account/phone/verify` | cust | Code to the new number, then the change. 409 `IDENTIFIER_IN_USE` |
 | POST | `/account/password` | cust | Set or change (current password when there is one); ends other sessions |
 | GET/POST | `/account/addresses`; PUT/DELETE `/account/addresses/:id` | cust | At most 20 (409 `ADDRESS_LIMIT_REACHED`); someone else's address is a 404 |
-| GET | `/account/orders`, `/account/orders/:orderNumber` | cust | History, detail, timeline |
+| GET | `/account/orders`, `/account/orders/:orderNumber` | cust | History (paged), detail, timeline |
 | GET | `/account/orders/:orderNumber/invoice` | cust | PDF (en/ur) |
 | POST | `/account/returns` | cust | Create return request (items, reasons, resolution, method) |
 | POST | `/account/returns/:id/attachments` | cust | Photo upload (private) |
@@ -211,7 +217,7 @@ with `rules: ["unique"]` for a taken slug, SKU, barcode or combination.
 ### Inventory
 | Method | Path | Auth |
 |---|---|---|
-| GET | `/admin/inventory` (variants with stock and level; filters `search`, `level`; committed and on-hand from Phase 11) | `inventory.view` |
+| GET | `/admin/inventory` (variants with stock, level, `committed` and `onHand`; filters `search`, `level`) | `inventory.view` |
 | GET | `/admin/inventory/:variantId/movements` (newest first, `cursor`) | `inventory.view` |
 | POST | `/admin/inventory/adjustments` (`{variantId, delta, type, reason}`, `Idempotency-Key` required) | `inventory.adjust` |
 
@@ -276,8 +282,9 @@ with `rules: ["unique"]` for a taken slug, SKU, barcode or combination.
 | CRUD | `/admin/pages`, `/admin/banners` (+ publish) | `content.manage` |
 | GET | `/admin/customers`, `/admin/customers/:id` | `customers.view` |
 | POST | `/admin/customers/:id/suspend` / `reactivate` | `customers.manage` |
-| GET | `/admin/risk/phones` (filters: status, refusal ratio) | `risk.manage` |
-| PUT | `/admin/risk/phones/:phone` (`{status: NORMAL|FLAGGED|BLOCKED, reason}`) | `risk.manage` |
+| GET | `/admin/risk/phones` (filters: `status`, `minRefusalPercent`) | `risk.manage` |
+| POST | `/admin/risk/phones/search` (`{phone}`) | `risk.manage` |
+| PUT | `/admin/risk/phones` (`{phone, status: NORMAL|FLAGGED|BLOCKED, reason}`; numbers stay out of URLs and their logs) | `risk.manage` |
 
 ### Payments, COD, returns, refunds
 | Method | Path | Auth |
@@ -301,7 +308,7 @@ with `rules: ["unique"]` for a taken slug, SKU, barcode or combination.
 
 | Method | Path | Notes |
 |---|---|---|
-| POST | `/webhooks/payments/:provider` | Verify signature (per gateway docs), insert `webhook_events` (dedupe), enqueue processing, respond 200 fast |
+| POST | `/webhooks/payments/:provider` | Verify signature (403 `WEBHOOK_SIGNATURE_INVALID`), insert `webhook_events` (dedupe), enqueue, respond 200 at once, also to a repeated event. The job asks the gateway before anything changes |
 | POST | `/webhooks/couriers/:courier` | If the courier supports webhooks; same pattern |
 | POST | `/webhooks/twilio/status` | Delivery reports of SMS and WhatsApp; 403 `WEBHOOK_SIGNATURE_INVALID`; each report applied once |
 | POST | `/webhooks/email/:provider` | Bounces/deliveries if provider supports |
@@ -322,8 +329,8 @@ with `rules: ["unique"]` for a taken slug, SKU, barcode or combination.
 | `courier-booking` | book shipment, fetch label, cancel | on demand, retries 2× then BOOKING_FAILED |
 | `courier-tracking` | poll active shipments (bulk where possible) | every 30 min **[ASSUMPTION]**, per-courier rate limiter |
 | `courier-city-sync` | sync serviceable cities | daily 03:00 PKT |
-| `payments` | verify pending payments, process webhook events, gateway refunds | every 5 min for PENDING_PAYMENT older than 10 min |
-| `reservations` | expire reservations, COD auto-cancel | delayed jobs + 5-min sweeper |
+| `payments` | verify pending payments, process webhook events (later: gateway refunds) | attempts open for 10 min: every 5 min; events: on demand, 8 tries, exponential |
+| `reservations` | expire unpaid orders, COD auto-cancel | delayed job per order + sweeper every 5 min; COD hourly at :10 |
 | `revalidate` | call web revalidation | on demand |
 | `maintenance` | ledger check, best-sellers, audit partitions, SLA alerts | nightly / hourly |
 | `imports` | validate/apply CSV | on demand |

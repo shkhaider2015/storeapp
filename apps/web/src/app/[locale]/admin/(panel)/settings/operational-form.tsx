@@ -37,6 +37,7 @@ function initialValues(s: AdminSettings): OperationalFormValues {
     codEnabled: s.codEnabled ?? false,
     codFee: rupeesOrEmpty(s.codFee),
     codMaxOrderValue: rupeesOrEmpty(s.codMaxOrderValue),
+    codReviewOrderValue: rupeesOrEmpty(s.codReviewOrderValue),
     codAutoCancelHours: s.codAutoCancelHours ?? 1,
     returnWindowDays: s.returnWindowDays ?? 0,
     lowStockDefault: s.lowStockDefault ?? 0,
@@ -61,6 +62,7 @@ function toBody(
     codEnabled: values.codEnabled,
     codFee: money(values.codFee),
     codMaxOrderValue: optionalMoney(values.codMaxOrderValue),
+    codReviewOrderValue: optionalMoney(values.codReviewOrderValue),
     codAutoCancelHours: values.codAutoCancelHours,
     returnWindowDays: values.returnWindowDays,
     lowStockDefault: values.lowStockDefault,
@@ -172,6 +174,15 @@ export function OperationalForm({ settings }: { settings: AdminSettings }) {
                 name="codMaxOrderValue"
                 label={t('codMaxOrderValue')}
                 extra={t('emptyMeansNoLimit')}
+              />,
+            )}
+            {show(
+              'codReviewOrderValue',
+              <MoneyField
+                formik={formik}
+                name="codReviewOrderValue"
+                label={t('codReviewOrderValue')}
+                extra={t('codReviewHint')}
               />,
             )}
             {show(

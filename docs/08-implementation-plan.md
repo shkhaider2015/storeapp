@@ -183,6 +183,19 @@ phases **L1–L3** at the end; everything before them runs on mock providers.
 - Order confirmation messages + public tracking page (masked) + lookup by order no. + phone.
 - **Done when**: Playwright: ONLINE success (with OTP), ONLINE failure → retry → success,
   ONLINE failure → switch to COD, COD with OTP; expiry job cancels and restocks.
+- **Built**: API modules `checkout`, `orders`, `payments` and `cod`, with the queues `payments`
+  and `reservations` (rules: doc 11 §1–3); the mock gateway with its page; the messages
+  `ORDER_CONFIRMATION` and `ORDER_CANCELLED`. Web: `/checkout`, `/checkout/return`,
+  `/order/<number>`, `/track`, `/account/orders`, `/admin/phone-risk`; committed and on-shelf
+  stock in the inventory list; the setting "review first orders above". Guest orders move to
+  the account that proves their phone or email. Tests: unit tests for the COD rules, order
+  views, cookie and forms; API e2e for checkout, payments, webhooks, expiry, tracking and phone
+  risk; `e2e/tests/checkout.spec.ts` (the four journeys above, cancelling, tracking, account).
+- **Later**: Phase 12 brings the admin order screens, confirming, and the risk signal "not
+  reached on the call". Until then an ADMIN has no screen for orders, and COD orders cancel
+  themselves after 72 hours. Refunds (Phase 16) work through payments marked `NEEDS_REFUND`
+  and paid orders that customers cancel. Refusals and deliveries are counted once there are
+  shipments. Rapid Gateway: L1.
 
 ## Milestone D — Operations
 

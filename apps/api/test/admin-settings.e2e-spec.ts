@@ -4,7 +4,13 @@ import { DataSource } from 'typeorm';
 import { createTestApp } from './support/create-test-app';
 import { auditEntries, createRole, createStaff, signIn, type StaffSession } from './support/staff';
 
-const COD_FIELDS = ['codEnabled', 'codFee', 'codMaxOrderValue', 'codAutoCancelHours'];
+const COD_FIELDS = [
+  'codEnabled',
+  'codFee',
+  'codMaxOrderValue',
+  'codAutoCancelHours',
+  'codReviewOrderValue',
+];
 const SHIPPING_FIELDS = ['defaultShippingFee', 'freeShippingThreshold', 'maxDeliveryAttempts'];
 const SHARED_FIELDS = ['returnWindowDays', 'lowStockDefault', 'stageSlaMinutes'];
 

@@ -39,6 +39,7 @@ export const cartApi = baseApi.injectEndpoints({
       query: (body) => ({ url: '/store/cart/items', method: 'POST', body }),
       transformResponse: unwrap<Cart>,
       onQueryStarted: keepCart,
+      invalidatesTags: (_result, error) => (error ? [] : ['Quote']),
     }),
     changeQuantity: build.mutation<Cart, { variantId: string; quantity: number }>({
       query: ({ variantId, quantity }) => ({
@@ -49,22 +50,25 @@ export const cartApi = baseApi.injectEndpoints({
       transformResponse: unwrap<Cart>,
       onQueryStarted: keepCart,
       // Stock or price changed since: show the cart as it is now.
-      invalidatesTags: (_result, error) => (error ? ['Cart'] : []),
+      invalidatesTags: (_result, error) => (error ? ['Cart', 'Quote'] : ['Quote']),
     }),
     removeFromCart: build.mutation<Cart, string>({
       query: (variantId) => ({ url: `/store/cart/items/${variantId}`, method: 'DELETE' }),
       transformResponse: unwrap<Cart>,
       onQueryStarted: keepCart,
+      invalidatesTags: (_result, error) => (error ? [] : ['Quote']),
     }),
     applyCoupon: build.mutation<Cart, string>({
       query: (code) => ({ url: '/store/cart/coupon', method: 'PUT', body: { code } }),
       transformResponse: unwrap<Cart>,
       onQueryStarted: keepCart,
+      invalidatesTags: (_result, error) => (error ? [] : ['Quote']),
     }),
     removeCoupon: build.mutation<Cart, void>({
       query: () => ({ url: '/store/cart/coupon', method: 'DELETE' }),
       transformResponse: unwrap<Cart>,
       onQueryStarted: keepCart,
+      invalidatesTags: (_result, error) => (error ? [] : ['Quote']),
     }),
   }),
 });

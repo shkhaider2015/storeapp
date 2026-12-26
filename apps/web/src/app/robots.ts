@@ -10,7 +10,11 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
       userAgent: '*',
       allow: '/',
       disallow: [
-        ...['admin', 'account', 'cart'].flatMap((path) => [`/en/${path}`, `/ur/${path}`]),
+        // `track/`: the lookup page may be found, the orders may not.
+        ...['admin', 'account', 'cart', 'checkout', 'order', 'track/'].flatMap((path) => [
+          `/en/${path}`,
+          `/ur/${path}`,
+        ]),
         '/api/',
       ],
     },

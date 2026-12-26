@@ -1,0 +1,28 @@
+@use 'tokens' as *;
+@use 'breakpoints' as *;
+
+.page {
+  display: grid;
+  gap: $space-5;
+}
+
+.head {
+  display: grid;
+  gap: $space-2;
+}
+
+.layout {
+  display: grid;
+  gap: $space-5;
+  align-items: start;
+
+  @include from(lg) {
+    grid-template-columns: minmax(0, 1fr) 24rem;
+  }
+}
+
+.column {
+  display: grid;
+  gap: $space-5;
+  min-inline-size: 0;
+}

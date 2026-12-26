@@ -5,6 +5,7 @@ import {
   couponTermsProblems,
   type CouponTermsField,
   type CouponScope,
+  CouponRedemptionStatus,
   CouponState,
   type CouponType,
   ErrorCode,
@@ -221,6 +222,64 @@ export class CouponsService {
       [couponId, customerId, phoneE164],
     )) as [{ uses: number }];
     return uses;
+  }
+
+  /**
+   * Keeps the coupon as it is until the transaction ends, so that its limits hold when two
+   * orders use it at once. Always before locking variants (docs/conventions/backend.md).
+   */
+  async lockByCode(manager: EntityManager, code: string): Promise<void> {
+    await manager.query(
+      `SELECT 1 FROM coupons WHERE code = $1::citext AND deleted_at IS NULL FOR UPDATE`,
+      [normalizeCouponCode(code)],
+    );
+  }
+
+  /** Counts one use, for a coupon the caller has locked and priced. */
+  async redeem(
+    manager: EntityManager,
+    use: Pick<
+      CouponRedemption,
+      'couponId' | 'orderId' | 'customerId' | 'phoneE164' | 'discountAmount'
+    >,
+  ): Promise<void> {
+    const [, counted] = (await manager.query(
+      `UPDATE coupons SET times_used = times_used + 1
+        WHERE id = $1 AND (usage_limit_total IS NULL OR times_used < usage_limit_total)`,
+      [use.couponId],
+    )) as [unknown, number];
+    if (!counted) {
+      throw DomainError.conflict(ErrorCode.COUPON_USED_UP, 'This coupon has been used up');
+    }
+    await manager.save(
+      manager.create(CouponRedemption, { ...use, status: CouponRedemptionStatus.ACTIVE }),
+    );
+  }
+
+  /** The order was cancelled: its use of a coupon no longer counts. */
+  async giveBack(manager: EntityManager, orderId: string): Promise<void> {
+    await this.recount(manager, orderId, CouponRedemptionStatus.REVERSED, -1);
+  }
+
+  /** The order is back after all. Counts even when the coupon was used up meanwhile. */
+  async takeAgain(manager: EntityManager, orderId: string): Promise<void> {
+    await this.recount(manager, orderId, CouponRedemptionStatus.ACTIVE, 1);
+  }
+
+  private async recount(
+    manager: EntityManager,
+    orderId: string,
+    status: CouponRedemptionStatus,
+    delta: 1 | -1,
+  ): Promise<void> {
+    const redemption = await manager.findOneBy(CouponRedemption, { orderId });
+    if (!redemption || redemption.status === status) return;
+    await manager.query(
+      `UPDATE coupons SET times_used = GREATEST(times_used + $2::int, 0) WHERE id = $1`,
+      [redemption.couponId, delta],
+    );
+    const reversedAt = status === CouponRedemptionStatus.REVERSED ? new Date() : null;
+    await manager.update(CouponRedemption, { id: redemption.id }, { status, reversedAt });
   }
 
   private async lock(manager: EntityManager, id: string, version: number): Promise<Coupon> {

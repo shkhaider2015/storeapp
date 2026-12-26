@@ -1,20 +1,18 @@
 'use client';
 
-import { type Locale } from '@storeapp/shared';
 import { useFormik } from 'formik';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 import { ClayButton } from '@/components/clay';
 import { ErrorNotice } from '@/components/store/error-notice';
-import { CheckboxField, SelectField, TextField } from '@/components/store/form-fields';
+import { CheckboxField, TextField } from '@/components/store/form-fields';
+import { PlaceFields } from '@/components/store/place-fields';
 import styles from '@/components/store/store-form.module.scss';
 import {
   type Address,
   useAddAddressMutation,
-  useCitiesQuery,
   useUpdateAddressMutation,
 } from '@/features/account/account-api';
-import { localName } from '@/features/catalog/localized';
 import { addressSchema, type AddressValues } from '@/forms/customer';
 import { serverFieldErrors } from '@/forms/server-errors';
 import { isApiError } from '@/lib/api/api-error';
@@ -47,16 +45,9 @@ export function AddressForm({
 }) {
   const t = useTranslations('store.account.addresses.form');
   const tv = useTranslations('validation');
-  const locale = useLocale() as Locale;
-  const { data: cities = [], error: citiesError } = useCitiesQuery();
   const [add, adding] = useAddAddressMutation();
   const [update, updating] = useUpdateAddressMutation();
   const schema = useMemo(() => addressSchema(tv), [tv]);
-  const sorted = useMemo(
-    () =>
-      [...cities].sort((a, b) => localName(a, locale).localeCompare(localName(b, locale), locale)),
-    [cities, locale],
-  );
 
   const formik = useFormik<AddressValues>({
     initialValues: {
@@ -94,7 +85,7 @@ export function AddressForm({
 
   return (
     <form onSubmit={formik.handleSubmit} noValidate className={styles.form}>
-      <ErrorNotice error={adding.error ?? updating.error ?? citiesError} />
+      <ErrorNotice error={adding.error ?? updating.error} />
       <div className={styles.columns}>
         <TextField
           formik={formik}
@@ -112,54 +103,9 @@ export function AddressForm({
           dir="ltr"
           required
         />
-        <SelectField formik={formik} name="cityId" label={t('city')} required>
-          <option value="">{t('chooseCity')}</option>
-          {sorted.map((city) => (
-            <option key={city.id} value={city.id}>
-              {localName(city, locale)}
-            </option>
-          ))}
-        </SelectField>
-        <TextField
-          formik={formik}
-          name="area"
-          label={t('area')}
-          autoComplete="address-level3"
-          dir="auto"
-        />
       </div>
-      <TextField
-        formik={formik}
-        name="addressLine1"
-        label={t('addressLine1')}
-        hint={t('addressLine1Hint')}
-        autoComplete="address-line1"
-        dir="auto"
-        required
-      />
-      <TextField
-        formik={formik}
-        name="addressLine2"
-        label={t('addressLine2')}
-        autoComplete="address-line2"
-        dir="auto"
-      />
+      <PlaceFields formik={formik} />
       <div className={styles.columns}>
-        <TextField
-          formik={formik}
-          name="landmark"
-          label={t('landmark')}
-          hint={t('landmarkHint')}
-          dir="auto"
-        />
-        <TextField
-          formik={formik}
-          name="postalCode"
-          label={t('postalCode')}
-          inputMode="numeric"
-          autoComplete="postal-code"
-          dir="ltr"
-        />
         <TextField
           formik={formik}
           name="label"

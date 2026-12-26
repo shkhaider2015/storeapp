@@ -15,6 +15,7 @@ function applyTestEnv(env = process.env) {
   env.EMAIL_PROVIDER = 'mock';
   env.MESSAGING_PROVIDER = 'mock';
   env.STORAGE_PROVIDER = 'mock';
+  env.PAYMENT_PROVIDER = 'mock';
   // Off unless asked for (the browser tests do), so no test run calls a web app by accident.
   env.INTERNAL_API_SECRET = env.TEST_INTERNAL_API_SECRET || '';
   // Suites sign in many times from one address, so .env's limit (10) would fail them;

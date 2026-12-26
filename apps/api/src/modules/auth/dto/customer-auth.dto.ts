@@ -17,7 +17,7 @@ class LocaleDto {
   locale!: Locale;
 }
 
-class CodeDto {
+export class CodeDto {
   @PkMobileField()
   phone!: string;
 

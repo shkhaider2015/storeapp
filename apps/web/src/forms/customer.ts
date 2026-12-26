@@ -4,7 +4,7 @@ import * as yup from 'yup';
 import { confirmation, currentPassword, email, newPassword } from './auth';
 import { optionalText, requiredText, type ValidationT } from './validation';
 
-function mobile(t: ValidationT) {
+export function mobile(t: ValidationT) {
   return yup
     .string()
     .trim()
@@ -82,11 +82,9 @@ export function customerPasswordSchema(t: ValidationT, { hasPassword }: { hasPas
   });
 }
 
-export function addressSchema(t: ValidationT) {
-  return yup.object({
-    label: optionalText(t, AddressLimits.LABEL_MAX),
-    fullName: requiredText(t, Limits.PERSON_NAME_MAX),
-    phoneE164: mobile(t),
+/** Where to deliver: the same for a saved address and at the checkout. */
+export function placeFields(t: ValidationT) {
+  return {
     cityId: yup.string().required(t('required')),
     area: optionalText(t, AddressLimits.AREA_MAX),
     addressLine1: requiredText(t, AddressLimits.LINE_MAX),
@@ -96,19 +94,31 @@ export function addressSchema(t: ValidationT) {
       .string()
       .trim()
       .test('postalCode', t('postalCode'), (value) => !value || Patterns.POSTAL_CODE.test(value)),
-    isDefault: yup.boolean().required(),
-  });
+  };
 }
 
-export interface AddressValues {
-  label: string;
-  fullName: string;
-  phoneE164: string;
+export interface PlaceValues {
   cityId: string;
   area: string;
   addressLine1: string;
   addressLine2: string;
   landmark: string;
   postalCode: string;
+}
+
+export function addressSchema(t: ValidationT) {
+  return yup.object({
+    label: optionalText(t, AddressLimits.LABEL_MAX),
+    fullName: requiredText(t, Limits.PERSON_NAME_MAX),
+    phoneE164: mobile(t),
+    ...placeFields(t),
+    isDefault: yup.boolean().required(),
+  });
+}
+
+export interface AddressValues extends PlaceValues {
+  label: string;
+  fullName: string;
+  phoneE164: string;
   isDefault: boolean;
 }

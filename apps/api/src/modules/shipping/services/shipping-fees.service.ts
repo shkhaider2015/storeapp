@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
-import { DataSource } from 'typeorm';
+import { DataSource, type EntityManager } from 'typeorm';
 import { DomainError } from '../../../core/http/domain-error';
 import { City } from '../../geography/entities/city.entity';
 import { SettingsService } from '../../settings/settings.service';
@@ -21,14 +21,15 @@ export class ShippingFeesService {
     private readonly settings: SettingsService,
   ) {}
 
-  async rateFor(cityId: string): Promise<ShippingRate> {
-    const [settings, city] = await Promise.all([
-      this.settings.get(),
-      this.dataSource.manager.findOne(City, {
-        where: { id: cityId, isActive: true },
-        relations: { shippingZone: true },
-      }),
-    ]);
+  async rateFor(
+    cityId: string,
+    manager: EntityManager = this.dataSource.manager,
+  ): Promise<ShippingRate> {
+    const settings = await this.settings.get();
+    const city = await manager.findOne(City, {
+      where: { id: cityId, isActive: true },
+      relations: { shippingZone: true },
+    });
     if (!city) {
       throw DomainError.invalidField('cityId', 'isIn', 'We do not deliver to this city');
     }

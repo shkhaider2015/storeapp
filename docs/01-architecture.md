@@ -106,8 +106,9 @@ email), and optionally Bull Board for queue inspection.
   column; admin edits send `If-Match`/`version` and get `409 VERSION_CONFLICT` if stale.
 - **Idempotency**: checkout `POST /store/checkout/orders` requires an `Idempotency-Key`
   header (stored in Redis 24 h) so a double-click never creates two orders. So does
-  `POST /admin/inventory/adjustments`. Keys are kept apart per staff user. Webhooks are
-  idempotent by provider event ID.
+  `POST /admin/inventory/adjustments`. Keys are kept apart per staff user. A repeated request
+  gets the first answer again, cookies included, so a browser that lost the answer can still
+  open its order. Webhooks are idempotent by provider event ID.
 - Swagger: every controller has `@ApiTags`, every DTO is documented, auth schemes
   (`staff-jwt`, `customer-jwt`), and standard error responses are declared via a shared
   decorator. Swagger UI is served at `/api/docs` in non-production, and behind
@@ -160,7 +161,15 @@ endpoints and vice versa.
 - **Guest cart cookie** (Phase 10): `sa_cart`, httpOnly, `SameSite=Lax`, Path `/api`. It is no
   session, so requests with only this cookie need no CSRF token. Cart routes are open to
   guests, but refuse an expired customer token with 401 (`@CustomerOrGuest({ expired:
-  'refuse' })`), so that the web refreshes instead of showing a guest's cart.
+  'refuse' })`), so that the web refreshes instead of showing a guest's cart. Checkout and
+  order routes work the same way.
+- **Order access cookie** (Phase 11): `sa_orders`, httpOnly, `SameSite=Lax` (it must be there
+  when the payment page sends the customer back), Path `/api`. A signed list of at most 10
+  order ids, 30 days each. It opens the orders this browser placed without an account; for
+  anyone else an order is a 404.
+- **Phone proof** (Phase 11): entering the checkout code returns a `phoneVerificationToken`, an
+  HMAC over the number and its end (30 minutes), kept in the page's memory and sent with the
+  quote and the order. Nothing is stored on the server.
 
 Built in Phase 3 for staff (`core/auth`, `modules/auth`) and in Phase 9 for customers.
 
@@ -234,7 +243,8 @@ Rendering:
   route `POST /api/revalidate/settings` (staff session with `settings.store`, CSRF
   header), which expires the tag on that instance before the page reloads; the
   `revalidate` job reaches the others.
-- Public tracking page `/[locale]/track/[token]`: **dynamic SSR**, `no-store`, `noindex`.
+- Public tracking page `/[locale]/track/[token]`: **dynamic SSR**, `no-store`, `noindex`,
+  `no-referrer` (the address is the key).
 - Cart, checkout, account: SSR shell + client components.
 - Admin: client-heavy, rendered dynamically, never cached, no analytics scripts.
 

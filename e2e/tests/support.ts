@@ -136,3 +136,55 @@ export async function choose(page: Page, select: Locator, ...options: string[]):
   );
   for (const option of options) await list.getByText(option, { exact: true }).click();
 }
+
+export interface Created {
+  id: string;
+  version: number;
+}
+
+/** A product with one variant and no options. */
+export async function createProduct(
+  page: Page,
+  names: { nameEn: string; nameUr: string; slug: string; primaryCategoryId: string },
+  offer: { price: number; stock: number },
+  isReturnable?: boolean,
+) {
+  const { id } = await callApi<Created>(page, 'POST', '/admin/products', names);
+  let current = await callApi<Created & { variants: Created[] }>(
+    page,
+    'POST',
+    `/admin/products/${id}/variants/generate`,
+    {
+      combinations: [{ valueIds: [], ...offer }],
+    },
+  );
+  if (isReturnable !== undefined) {
+    current = await callApi<Created & { variants: Created[] }>(
+      page,
+      'PATCH',
+      `/admin/products/${id}`,
+      {
+        version: current.version,
+        isReturnable,
+      },
+    );
+  }
+  await callApi(page, 'POST', `/admin/products/${id}/publish`, { version: current.version });
+  return { id, variantId: current.variants[0]!.id };
+}
+
+export async function addToCart(page: Page, slug: string) {
+  await page.goto(`/en/p/${slug}`);
+  await page.getByRole('button', { name: 'Add to cart' }).click();
+  await expect(page.getByText('Added to your cart.')).toBeVisible();
+}
+
+/** Fails when something is wider than its place, e.g. on a small phone. */
+export async function expectNoOverflow(page: Page): Promise<void> {
+  const overflowing = await page.evaluate(() =>
+    [document.documentElement, ...document.querySelectorAll('header, header > div, main')]
+      .filter((element) => element.scrollWidth > element.clientWidth)
+      .map((element) => element.tagName),
+  );
+  expect(overflowing).toEqual([]);
+}

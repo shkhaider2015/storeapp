@@ -1,0 +1,57 @@
+@use 'tokens' as *;
+@use 'clay' as *;
+
+.option {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: $space-1 $space-3;
+  align-items: center;
+  min-block-size: 44px;
+  padding: $space-3 $space-4;
+  background: $color-surface;
+  border: 2px solid $color-border;
+  border-radius: $radius-md;
+
+  &:has(:checked) {
+    background: var(--sa-clay-tint-primary);
+    border-color: $color-primary-strong;
+  }
+
+  &:has(:disabled) {
+    background: var(--sa-clay-disabled);
+  }
+}
+
+.dot {
+  position: relative;
+  z-index: 1; // above the label's overlay
+  inline-size: 22px;
+  block-size: 22px;
+  margin: 0;
+  accent-color: $color-primary-strong;
+
+  @include clay-focus;
+}
+
+.label {
+  font-weight: 600;
+  cursor: pointer;
+
+  // The whole panel chooses it.
+  &::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
+
+  :disabled ~ & {
+    font-weight: 400;
+    cursor: not-allowed;
+  }
+}
+
+.hint {
+  grid-column: 2;
+  font-size: 0.875rem;
+}
