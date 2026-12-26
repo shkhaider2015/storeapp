@@ -2,7 +2,7 @@ import type { INestApplication } from '@nestjs/common';
 import { ErrorCode, SystemRole } from '@storeapp/shared';
 import type { NextFunction, Request, Response } from 'express';
 import { StaffCookie } from '../auth/auth.constants';
-import { StaffAuthGuard } from '../auth/staff-auth.guard';
+import { AuthGuard } from '../auth/auth.guard';
 import { resolveRequestId } from '../context/request-id';
 import { DomainError } from '../http/domain-error';
 
@@ -12,10 +12,10 @@ import { DomainError } from '../http/domain-error';
  */
 export function swaggerGate(app: INestApplication) {
   return (req: Request, res: Response, next: NextFunction): void => {
-    const guard = app.get(StaffAuthGuard);
+    const guard = app.get(AuthGuard);
     const cookies = (req.cookies ?? {}) as Record<string, string | undefined>;
     guard
-      .authenticate(cookies[StaffCookie.ACCESS])
+      .authenticateStaff(cookies[StaffCookie.ACCESS])
       .then((staff) => {
         if (staff.roles.includes(SystemRole.SUPER_ADMIN) && !staff.passwordChangeRequired) {
           next();

@@ -11,7 +11,7 @@ import { App, Button, Drawer, Popconfirm, Space, Table, type TableProps, Tag } f
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { ApiErrorAlert } from '@/components/admin/api-error-alert';
-import { useErrorText } from '@/components/admin/use-error-text';
+import { useErrorText } from '@/components/common/use-error-text';
 import {
   type Attribute,
   type AttributeValue,

@@ -1,4 +1,10 @@
-import { type APIRequestContext, type BrowserContext, expect, type Page } from '@playwright/test';
+import {
+  type APIRequestContext,
+  type BrowserContext,
+  expect,
+  type Locator,
+  type Page,
+} from '@playwright/test';
 import axe from 'axe-core';
 
 /** The seeded SUPER_ADMIN of the test database (apps/api/test/support/test-env.js). */
@@ -102,4 +108,31 @@ export async function expectAccessible(page: Page): Promise<void> {
     }));
   });
   expect(violations).toEqual([]);
+}
+
+export interface QueuedMessage {
+  event: string;
+  values: Partial<Record<'code' | 'link' | 'name', string>>;
+}
+
+/**
+ * The newest message queued for a phone (+92…) or email address. No worker runs in the
+ * browser tests; the API offers this only with NODE_ENV=test.
+ */
+export async function lastMessage(request: APIRequestContext, to: string): Promise<QueuedMessage> {
+  const response = await request.get('/api/v1/test/messages/last', { params: { to } });
+  expect(response.status(), `a message queued for ${to}`).toBe(200);
+  return ((await response.json()) as { data: QueuedMessage }).data;
+}
+
+/**
+ * Picks options of an Ant Design select. Waits until the list has opened: a click during its
+ * animation can be lost.
+ */
+export async function choose(page: Page, select: Locator, ...options: string[]): Promise<void> {
+  await select.click();
+  const list = page.locator(
+    '.ant-select-dropdown:not(.ant-select-dropdown-hidden):not([class*="ant-slide-up-"])',
+  );
+  for (const option of options) await list.getByText(option, { exact: true }).click();
 }

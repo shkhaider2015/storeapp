@@ -3,7 +3,7 @@ export interface EmailMessage {
   to: string;
   subject: string;
   text: string;
-  html: string;
+  html?: string;
   /** `ur` sets dir="rtl" in the HTML. */
   locale: 'en' | 'ur';
 }
@@ -14,8 +14,8 @@ export interface EmailSendResult {
 
 /**
  * Email delivery behind an interface (CLAUDE.md rule 18): business code never imports a
- * concrete provider. The module picks SMTP (Mailpit in development) or the mock by
- * EMAIL_PROVIDER; a production provider (Amazon SES) is added the same way.
+ * concrete provider. EMAIL_PROVIDER picks Amazon SES (production), SMTP (Mailpit in
+ * development) or the mock (tests).
  */
 export interface EmailProvider {
   readonly name: string;

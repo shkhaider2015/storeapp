@@ -2,6 +2,10 @@
 export const Patterns = {
   /** Any E.164 number: `+` then 8–15 digits. */
   E164: /^\+[1-9]\d{7,14}$/,
+  /** One-time codes (`OtpRules.LENGTH` digits). */
+  OTP_CODE: /^\d{6}$/,
+  /** Pakistani postal codes. */
+  POSTAL_CODE: /^\d{5}$/,
   /** Role codes: upper snake case, e.g. `WAREHOUSE_LEAD`. */
   ROLE_CODE: /^[A-Z][A-Z0-9_]{1,39}$/,
   /** Tokens from email links: base64url. */

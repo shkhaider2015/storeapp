@@ -1,5 +1,7 @@
 import type { DataSource } from 'typeorm';
 import { parseEnv } from '../../core/config/env.schema';
+import { seedCities } from './cities.seed';
+import { seedMessageTemplates } from './message-templates.seed';
 import { seedPermissions, seedSuperAdmin, seedSystemRoles } from './staff.seed';
 import { seedStoreSettings } from './store-settings.seed';
 
@@ -15,6 +17,8 @@ export async function runSeeds(dataSource: DataSource): Promise<Record<string, b
     storeSettings: await seedStoreSettings(dataSource),
     permissions: newPermissions.length > 0,
     systemRoles: await seedSystemRoles(dataSource, newPermissions),
+    messageTemplates: (await seedMessageTemplates(dataSource)) > 0,
+    cities: (await seedCities(dataSource)) > 0,
     superAdmin: await seedSuperAdmin(dataSource, {
       email: env.SEED_SUPERADMIN_EMAIL,
       fullName: env.SEED_SUPERADMIN_NAME,

@@ -1,8 +1,9 @@
 'use client';
 
 import { Form } from 'antd';
-import { type FormikProps, getIn } from 'formik';
+import { type FormikProps } from 'formik';
 import { createContext, type ReactNode, useContext, useId } from 'react';
+import { fieldError } from '@/forms/field-error';
 
 const FormIdContext = createContext('form');
 
@@ -44,13 +45,6 @@ export interface FieldControlProps {
   id: string;
   status?: 'error';
   'aria-invalid'?: boolean;
-}
-
-/** The field's error once it was touched or the form was submitted. */
-export function fieldError<V>(formik: FormikProps<V>, name: string): string | undefined {
-  const error: unknown = getIn(formik.errors, name);
-  const touched = Boolean(getIn(formik.touched, name)) || formik.submitCount > 0;
-  return touched && typeof error === 'string' ? error : undefined;
 }
 
 /** Label, help text and error for one Formik field. */

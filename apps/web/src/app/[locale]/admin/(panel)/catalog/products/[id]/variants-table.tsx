@@ -15,7 +15,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { type ReactNode, useState } from 'react';
 import { ImageThumb } from '@/components/admin/image-thumb';
 import { StockTag } from '@/components/admin/stock-tag';
-import { useErrorText } from '@/components/admin/use-error-text';
+import { useErrorText } from '@/components/common/use-error-text';
 import { combinationLabel } from '@/features/catalog/product-form';
 import {
   type Product,

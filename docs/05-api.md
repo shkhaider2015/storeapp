@@ -59,7 +59,7 @@ Auth column: **public**, **guest/cust** (guest cookie or customer token), **cust
 | GET | `/store/sitemap` | public | Slugs and change dates of every public page |
 | GET | `/store/banners` | public | By placement, active window |
 | GET | `/store/pages/:slug` | public | Content page |
-| GET | `/store/cities` | public | For address forms (with COD availability hint) |
+| GET | `/store/cities` | public | Active cities for address forms (COD availability hint with Phase 11) |
 | GET | `/store/cart` | guest/cust | Cart with live prices and stock warnings |
 | POST | `/store/cart/items` | guest/cust | Add `{variantId, quantity}` |
 | PATCH | `/store/cart/items/:variantId` | guest/cust | Change qty |
@@ -82,18 +82,21 @@ Auth column: **public**, **guest/cust** (guest cookie or customer token), **cust
 
 | Method | Path | Auth | Notes |
 |---|---|---|---|
-| POST | `/auth/customer/register/email` | public | Email + password → verification email |
-| POST | `/auth/customer/verify-email` | public | Token from link |
-| POST | `/auth/customer/otp/request` | public | Phone login/register OTP |
-| POST | `/auth/customer/otp/verify` | public | Creates account if new; sets cookies |
-| POST | `/auth/customer/login` | public | Email/phone + password; lockout after N failures |
-| POST | `/auth/customer/password/forgot` | public | Email link or phone OTP |
-| POST | `/auth/customer/password/reset` | public | |
-| POST | `/auth/refresh` | refresh cookie | Rotation; reuse detection |
-| POST | `/auth/logout` | any | Revokes refresh family |
+| POST | `/auth/customer/register/email` | public | Name, email, password, language → 202 always; emails a 24-hour link (or "you already have an account") |
+| POST | `/auth/customer/verify-email` | public or cust | Token from the link, with the account's session or its password (400 `PASSWORD_REQUIRED`). Signs in when the password was given |
+| POST | `/auth/customer/login` | public | Email or phone + password. 423 `ACCOUNT_LOCKED` after 5 failures; 403 `EMAIL_NOT_VERIFIED` after the right password, with a new link sent |
+| POST | `/auth/customer/otp/request` | public | 202; texts a code for signing in or up. 429 `OTP_RATE_LIMITED`, 503 without an SMS provider |
+| POST | `/auth/customer/otp/verify` | public | Phone + code → cookies + profile; creates the account if new (`isNew`) |
+| POST | `/auth/customer/refresh` | refresh cookie | Rotation; reuse detection |
+| POST | `/auth/customer/logout` | refresh or access cookie | Ends this session only, clears cookies |
+| POST | `/auth/customer/password/forgot` | public | `{email}` → link, or `{phone}` → code; 202 always |
+| POST | `/auth/customer/password/reset` | public | 204; link token + new password; ends every session |
+| POST | `/auth/customer/password/reset-with-code` | public | 204; phone + code + new password; ends every session |
 | GET/PATCH | `/account/profile` | cust | Name, preferred language |
-| POST | `/account/email` / `/account/phone` | cust | Add/change identifier (verification required) |
-| CRUD | `/account/addresses` | cust | |
+| POST | `/account/email` | cust | 202; emails a link to the new address, which changes when the link is opened |
+| POST | `/account/phone`, `/account/phone/verify` | cust | Code to the new number, then the change. 409 `IDENTIFIER_IN_USE` |
+| POST | `/account/password` | cust | Set or change (current password when there is one); ends other sessions |
+| GET/POST | `/account/addresses`; PUT/DELETE `/account/addresses/:id` | cust | At most 20 (409 `ADDRESS_LIMIT_REACHED`); someone else's address is a 404 |
 | GET | `/account/orders`, `/account/orders/:orderNumber` | cust | History, detail, timeline |
 | GET | `/account/orders/:orderNumber/invoice` | cust | PDF (en/ur) |
 | POST | `/account/returns` | cust | Create return request (items, reasons, resolution, method) |
@@ -142,7 +145,9 @@ Sign-in, forgot, reset and accept-invite share the `auth` rate limit
 | GET | `/admin/settings` (only the fields the caller may edit, plus `operationalFields` and `canEditStore`) | staff:`shipping.manage` / `cod.rules` / `settings.store` |
 | PATCH | `/admin/settings/operational` (per-field permission, see [04](04-permissions.md#built-in-phase-3)) | staff:`cod.rules` / `shipping.manage` |
 | PATCH | `/admin/settings/store` (brand, theme, analytics, order number, timers) | SA (`settings.store`) |
-| GET/PUT | `/admin/message-templates`, `/admin/message-templates/:id` + POST `/preview` | SA |
+| GET | `/admin/message-templates`, `/admin/message-templates/:id` | SA (`templates.manage`) |
+| PUT | `/admin/message-templates/:id` (409 `TEMPLATE_REQUIRED` when switching off a sign-in message) | SA (`templates.manage`) |
+| POST | `/admin/message-templates/:id/preview` (unsaved text with example values, SMS size, email HTML) | SA (`templates.manage`) |
 | GET | `/admin/integrations/status` | SA |
 
 **Built in Phase 3.** Staff and role errors: `SELF_ACTION_FORBIDDEN` (403),
@@ -297,7 +302,7 @@ with `rules: ["unique"]` for a taken slug, SKU, barcode or combination.
 |---|---|---|
 | POST | `/webhooks/payments/:provider` | Verify signature (per gateway docs), insert `webhook_events` (dedupe), enqueue processing, respond 200 fast |
 | POST | `/webhooks/couriers/:courier` | If the courier supports webhooks; same pattern |
-| POST | `/webhooks/twilio/status` | Message delivery status (Twilio signature validation) |
+| POST | `/webhooks/twilio/status` | Delivery reports of SMS and WhatsApp; 403 `WEBHOOK_SIGNATURE_INVALID`; each report applied once |
 | POST | `/webhooks/email/:provider` | Bounces/deliveries if provider supports |
 
 ## Health
@@ -310,8 +315,8 @@ with `rules: ["unique"]` for a taken slug, SKU, barcode or combination.
 
 | Queue | Jobs | Schedule |
 |---|---|---|
-| `messaging` | send SMS → WhatsApp fallback | on demand, retries 3× exponential |
-| `email` | send email | on demand |
+| `messaging` | send SMS or WhatsApp; check delivery (→ WhatsApp fallback) | on demand, 3 tries, exponential; check after 2 min (codes) or 10 min |
+| `email` | send email | on demand, 5 tries, exponential |
 | `images` | process upload, purge deleted images, sweep (lost jobs, unused uploads) | on demand; sweep every 30 min |
 | `courier-booking` | book shipment, fetch label, cancel | on demand, retries 2× then BOOKING_FAILED |
 | `courier-tracking` | poll active shipments (bulk where possible) | every 30 min **[ASSUMPTION]**, per-courier rate limiter |

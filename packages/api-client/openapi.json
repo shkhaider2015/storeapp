@@ -995,6 +995,2083 @@
         ]
       }
     },
+    "/api/v1/auth/customer/register/email": {
+      "post": {
+        "description": "Always answers 202 and emails the address: a confirmation link, or a note if it already has an account. Nobody can sign in before the link is opened. One email a minute, five an hour per address.",
+        "operationId": "CustomerAuthController_registerByEmail",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterByEmailDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Sign up with an email address and a password",
+        "tags": [
+          "auth: customer"
+        ]
+      }
+    },
+    "/api/v1/auth/customer/verify-email": {
+      "post": {
+        "description": "Needs the session of the account or its password (`PASSWORD_REQUIRED` when missing), because the link alone does not prove who made the account. With the password it also signs in.",
+        "operationId": "CustomerAuthController_verifyEmail",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyEmailDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/VerifyEmailResultDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "423": {
+            "description": "Account locked after repeated wrong passwords",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Confirm an email address with the emailed link",
+        "tags": [
+          "auth: customer"
+        ]
+      }
+    },
+    "/api/v1/auth/customer/login": {
+      "post": {
+        "description": "Five wrong passwords lock password sign-in for 15 minutes (423). `EMAIL_NOT_VERIFIED` (403) means the password is right but the link was not opened yet; it is sent again.",
+        "operationId": "CustomerAuthController_login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomerLoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CustomerLoginResultDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "423": {
+            "description": "Account locked after repeated wrong passwords",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Sign in with an email address or phone number, and a password",
+        "tags": [
+          "auth: customer"
+        ]
+      }
+    },
+    "/api/v1/auth/customer/otp/request": {
+      "post": {
+        "description": "Six digits, good for 5 minutes. One code a minute and five an hour per phone, twenty an hour per IP: then 429 `OTP_RATE_LIMITED` with `retryAfterSeconds` in `details`.",
+        "operationId": "CustomerAuthController_requestCode",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestCodeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Text a sign-in code to a phone",
+        "tags": [
+          "auth: customer"
+        ]
+      }
+    },
+    "/api/v1/auth/customer/otp/verify": {
+      "post": {
+        "description": "Creates an account for a new number. Five wrong codes end the code.",
+        "operationId": "CustomerAuthController_verifyCode",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyCodeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CodeLoginResultDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Sign in with the code",
+        "tags": [
+          "auth: customer"
+        ]
+      }
+    },
+    "/api/v1/auth/customer/refresh": {
+      "post": {
+        "description": "Replaying an old refresh token ends the session (theft detection).",
+        "operationId": "CustomerAuthController_refresh",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CustomerSessionDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Swap the refresh cookie for new session cookies",
+        "tags": [
+          "auth: customer"
+        ]
+      }
+    },
+    "/api/v1/auth/customer/logout": {
+      "post": {
+        "operationId": "CustomerAuthController_logout",
+        "parameters": [],
+        "responses": {
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "End this session and clear the cookies",
+        "tags": [
+          "auth: customer"
+        ]
+      }
+    },
+    "/api/v1/auth/customer/password/forgot": {
+      "post": {
+        "description": "Always answers 202, whether or not there is an account.",
+        "operationId": "CustomerAuthController_forgotPassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForgotCustomerPasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ask for a password reset link (email) or code (phone)",
+        "tags": [
+          "auth: customer"
+        ]
+      }
+    },
+    "/api/v1/auth/customer/password/reset": {
+      "post": {
+        "description": "Ends every session of the account. Then sign in.",
+        "operationId": "CustomerAuthController_resetWithLink",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetWithLinkDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Set a new password with the emailed link",
+        "tags": [
+          "auth: customer"
+        ]
+      }
+    },
+    "/api/v1/auth/customer/password/reset-with-code": {
+      "post": {
+        "description": "Ends every session of the account. Then sign in.",
+        "operationId": "CustomerAuthController_resetWithCode",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetWithCodeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Set a new password with the code sent to the phone",
+        "tags": [
+          "auth: customer"
+        ]
+      }
+    },
+    "/api/v1/account/email": {
+      "post": {
+        "description": "Emails a link to the new address; it counts once POST /auth/customer/verify-email confirms it. An address of another account is refused there (`IDENTIFIER_IN_USE`).",
+        "operationId": "AccountSecurityController_changeEmail",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeEmailDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Add or change your email address",
+        "tags": [
+          "account"
+        ]
+      }
+    },
+    "/api/v1/account/phone": {
+      "post": {
+        "description": "Texts a code to the new number; same limits as a sign-in code.",
+        "operationId": "AccountSecurityController_changePhone",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePhoneDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Add or change your phone number",
+        "tags": [
+          "account"
+        ]
+      }
+    },
+    "/api/v1/account/phone/verify": {
+      "post": {
+        "operationId": "AccountSecurityController_confirmPhone",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmPhoneDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CustomerProfileDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Confirm the new phone number with the code",
+        "tags": [
+          "account"
+        ]
+      }
+    },
+    "/api/v1/account/password": {
+      "post": {
+        "description": "Needs the current password if there is one. Ends every other session and sets new cookies for this one.",
+        "operationId": "AccountSecurityController_changePassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetCustomerPasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CustomerSessionDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Set or change your password",
+        "tags": [
+          "account"
+        ]
+      }
+    },
+    "/api/v1/account/profile": {
+      "get": {
+        "operationId": "AccountController_profile",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CustomerProfileDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Your profile",
+        "tags": [
+          "account"
+        ]
+      },
+      "patch": {
+        "operationId": "AccountController_updateProfile",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProfileDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CustomerProfileDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Change your name or the language of our messages",
+        "tags": [
+          "account"
+        ]
+      }
+    },
+    "/api/v1/account/addresses": {
+      "get": {
+        "operationId": "AccountController_listAddresses",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AddressDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Your addresses, the default first",
+        "tags": [
+          "account"
+        ]
+      },
+      "post": {
+        "description": "The first one becomes the default.",
+        "operationId": "AccountController_addAddress",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddressInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AddressDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Add an address",
+        "tags": [
+          "account"
+        ]
+      }
+    },
+    "/api/v1/account/addresses/{id}": {
+      "put": {
+        "description": "The default stays the default; to change it, save another address with `isDefault`.",
+        "operationId": "AccountController_updateAddress",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddressInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AddressDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Replace an address",
+        "tags": [
+          "account"
+        ]
+      },
+      "delete": {
+        "operationId": "AccountController_removeAddress",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customer-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Delete an address",
+        "tags": [
+          "account"
+        ]
+      }
+    },
+    "/api/v1/store/cities": {
+      "get": {
+        "operationId": "StoreCitiesController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CityDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Cities we deliver to, for address forms",
+        "tags": [
+          "store"
+        ]
+      }
+    },
+    "/api/v1/admin/message-templates": {
+      "get": {
+        "operationId": "AdminMessageTemplatesController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/MessageTemplateDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Every template, in both languages",
+        "tags": [
+          "admin: message templates"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "templates.manage"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/message-templates/{id}": {
+      "get": {
+        "operationId": "AdminMessageTemplatesController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/MessageTemplateDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "One template",
+        "tags": [
+          "admin: message templates"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "templates.manage"
+          ]
+        }
+      },
+      "put": {
+        "description": "Only the placeholders in `variables` are accepted, and a code or link the message is about must stay in the text. Templates needed to sign in cannot be switched off (409).",
+        "operationId": "AdminMessageTemplatesController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMessageTemplateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/MessageTemplateDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (stale version, invalid status change, duplicate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "Change a template",
+        "tags": [
+          "admin: message templates"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "templates.manage"
+          ]
+        }
+      }
+    },
+    "/api/v1/admin/message-templates/{id}/preview": {
+      "post": {
+        "operationId": "AdminMessageTemplatesController_preview",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreviewMessageTemplateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/MessageTemplatePreviewDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed or bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff-cookie": []
+          },
+          {
+            "csrf": []
+          }
+        ],
+        "summary": "The given text with example values; nothing is saved or sent",
+        "tags": [
+          "admin: message templates"
+        ],
+        "x-permissions": {
+          "mode": "all",
+          "permissions": [
+            "templates.manage"
+          ]
+        }
+      }
+    },
+    "/api/v1/webhooks/twilio/status": {
+      "post": {
+        "description": "Called by Twilio only: the signature is checked first. Each report is applied once. A failed SMS starts the WhatsApp fallback at once.",
+        "operationId": "TwilioWebhookController_status",
+        "parameters": [
+          {
+            "name": "X-Twilio-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Status callback of a Twilio message",
+        "tags": [
+          "webhooks"
+        ]
+      }
+    },
     "/api/v1/admin/staff": {
       "get": {
         "operationId": "AdminStaffController_list",
@@ -8649,7 +10726,7 @@
   },
   "info": {
     "title": "Storeapp API",
-    "description": "Every response uses the envelope `{ data, meta? }` or `{ error: { code, message, details?, requestId } }`.\n\nStaff sign in with `POST /api/v1/auth/staff/login`, which sets httpOnly session cookies and a readable `sa_csrf` cookie.\nMutating requests that carry session cookies must send that value in the `X-CSRF-Token` header.\nAdmin endpoints list the permissions they need under `x-permissions`.",
+    "description": "Every response uses the envelope `{ data, meta? }` or `{ error: { code, message, details?, requestId } }`.\n\nStaff sign in with `POST /api/v1/auth/staff/login`, which sets httpOnly session cookies and a readable `sa_csrf` cookie.\nCustomers sign in under `/api/v1/auth/customer`, which sets their own cookies and a readable `sa_customer_csrf` cookie.\nMutating requests that carry session cookies must send that value in the `X-CSRF-Token` header.\nAdmin endpoints list the permissions they need under `x-permissions`.",
     "version": "v1",
     "contact": {}
   },
@@ -8661,6 +10738,11 @@
         "type": "apiKey",
         "in": "cookie",
         "name": "sa_staff_access"
+      },
+      "customer-cookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "sa_customer_access"
       },
       "csrf": {
         "type": "apiKey",
@@ -8717,6 +10799,16 @@
               "PASSWORD_CHANGE_REQUIRED",
               "PASSWORD_REUSED",
               "LINK_INVALID",
+              "OTP_INVALID",
+              "OTP_ATTEMPTS_EXCEEDED",
+              "OTP_RATE_LIMITED",
+              "IDENTIFIER_IN_USE",
+              "PASSWORD_REQUIRED",
+              "EMAIL_NOT_VERIFIED",
+              "ACCOUNT_SUSPENDED",
+              "ADDRESS_LIMIT_REACHED",
+              "TEMPLATE_REQUIRED",
+              "WEBHOOK_SIGNATURE_INVALID",
               "SELF_ACTION_FORBIDDEN",
               "LAST_SUPER_ADMIN",
               "ROLE_NOT_EDITABLE",
@@ -9914,6 +12006,790 @@
         "required": [
           "token",
           "password"
+        ]
+      },
+      "RegisterByEmailDto": {
+        "type": "object",
+        "properties": {
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ur"
+            ],
+            "description": "Language of the message, and of a new account"
+          },
+          "fullName": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254
+          },
+          "password": {
+            "type": "string",
+            "minLength": 12,
+            "maxLength": 128,
+            "format": "password"
+          }
+        },
+        "required": [
+          "locale",
+          "fullName",
+          "email",
+          "password"
+        ]
+      },
+      "CustomerProfileDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fullName": {
+            "type": "string",
+            "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "nullable": true,
+            "description": "Confirmed address"
+          },
+          "phoneE164": {
+            "type": "string",
+            "nullable": true,
+            "description": "Confirmed number, E.164"
+          },
+          "hasPassword": {
+            "type": "boolean",
+            "description": "Whether they can sign in with a password"
+          },
+          "preferredLocale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ur"
+            ],
+            "description": "Language of our messages to them"
+          }
+        },
+        "required": [
+          "id",
+          "fullName",
+          "email",
+          "phoneE164",
+          "hasPassword",
+          "preferredLocale"
+        ]
+      },
+      "CustomerSessionDto": {
+        "type": "object",
+        "properties": {
+          "accessExpiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Refresh (POST /auth/customer/refresh) shortly before this"
+          },
+          "sessionExpiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The session ends here; sign in again after it"
+          }
+        },
+        "required": [
+          "accessExpiresAt",
+          "sessionExpiresAt"
+        ]
+      },
+      "VerifyEmailResultDto": {
+        "type": "object",
+        "properties": {
+          "customer": {
+            "$ref": "#/components/schemas/CustomerProfileDto"
+          },
+          "session": {
+            "nullable": true,
+            "description": "Null when they were already signed in",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CustomerSessionDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "customer",
+          "session"
+        ]
+      },
+      "VerifyEmailDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "The token from the emailed link",
+            "maxLength": 128
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "token"
+        ]
+      },
+      "CustomerLoginResultDto": {
+        "type": "object",
+        "properties": {
+          "accessExpiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Refresh (POST /auth/customer/refresh) shortly before this"
+          },
+          "sessionExpiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The session ends here; sign in again after it"
+          },
+          "customer": {
+            "$ref": "#/components/schemas/CustomerProfileDto"
+          }
+        },
+        "required": [
+          "accessExpiresAt",
+          "sessionExpiresAt",
+          "customer"
+        ]
+      },
+      "CustomerLoginDto": {
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "description": "Email address or mobile number",
+            "maxLength": 254
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "identifier",
+          "password"
+        ]
+      },
+      "RequestCodeDto": {
+        "type": "object",
+        "properties": {
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ur"
+            ],
+            "description": "Language of the message, and of a new account"
+          },
+          "phone": {
+            "type": "string",
+            "example": "0300 1234567"
+          }
+        },
+        "required": [
+          "locale",
+          "phone"
+        ]
+      },
+      "CodeLoginResultDto": {
+        "type": "object",
+        "properties": {
+          "accessExpiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Refresh (POST /auth/customer/refresh) shortly before this"
+          },
+          "sessionExpiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The session ends here; sign in again after it"
+          },
+          "customer": {
+            "$ref": "#/components/schemas/CustomerProfileDto"
+          },
+          "isNew": {
+            "type": "boolean",
+            "description": "The account was created just now"
+          }
+        },
+        "required": [
+          "accessExpiresAt",
+          "sessionExpiresAt",
+          "customer",
+          "isNew"
+        ]
+      },
+      "VerifyCodeDto": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "example": "0300 1234567"
+          },
+          "code": {
+            "type": "string",
+            "example": "123456"
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ur"
+            ],
+            "description": "Language of a new account"
+          }
+        },
+        "required": [
+          "phone",
+          "code",
+          "locale"
+        ]
+      },
+      "ForgotCustomerPasswordDto": {
+        "type": "object",
+        "properties": {
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ur"
+            ],
+            "description": "Language of the message, and of a new account"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254,
+            "description": "Give either an email or a phone"
+          },
+          "phone": {
+            "type": "string",
+            "example": "0300 1234567"
+          }
+        },
+        "required": [
+          "locale"
+        ]
+      },
+      "ResetWithLinkDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "The token from the emailed link",
+            "maxLength": 128
+          },
+          "password": {
+            "type": "string",
+            "minLength": 12,
+            "maxLength": 128,
+            "format": "password"
+          }
+        },
+        "required": [
+          "token",
+          "password"
+        ]
+      },
+      "ResetWithCodeDto": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "example": "0300 1234567"
+          },
+          "code": {
+            "type": "string",
+            "example": "123456"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 12,
+            "maxLength": 128,
+            "format": "password"
+          }
+        },
+        "required": [
+          "phone",
+          "code",
+          "password"
+        ]
+      },
+      "ChangeEmailDto": {
+        "type": "object",
+        "properties": {
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ur"
+            ],
+            "description": "Language of the message, and of a new account"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254
+          }
+        },
+        "required": [
+          "locale",
+          "email"
+        ]
+      },
+      "ChangePhoneDto": {
+        "type": "object",
+        "properties": {
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ur"
+            ],
+            "description": "Language of the message, and of a new account"
+          },
+          "phone": {
+            "type": "string",
+            "example": "0300 1234567"
+          }
+        },
+        "required": [
+          "locale",
+          "phone"
+        ]
+      },
+      "ConfirmPhoneDto": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "example": "0300 1234567"
+          },
+          "code": {
+            "type": "string",
+            "example": "123456"
+          }
+        },
+        "required": [
+          "phone",
+          "code"
+        ]
+      },
+      "SetCustomerPasswordDto": {
+        "type": "object",
+        "properties": {
+          "currentPassword": {
+            "type": "string",
+            "format": "password",
+            "maxLength": 128
+          },
+          "newPassword": {
+            "type": "string",
+            "minLength": 12,
+            "maxLength": 128,
+            "format": "password"
+          }
+        },
+        "required": [
+          "newPassword"
+        ]
+      },
+      "UpdateProfileDto": {
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "preferredLocale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ur"
+            ]
+          }
+        }
+      },
+      "Province": {
+        "type": "string",
+        "enum": [
+          "PUNJAB",
+          "SINDH",
+          "KHYBER_PAKHTUNKHWA",
+          "BALOCHISTAN",
+          "ISLAMABAD",
+          "AZAD_KASHMIR",
+          "GILGIT_BALTISTAN"
+        ]
+      },
+      "CityDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "nameUr": {
+            "type": "string"
+          },
+          "province": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Province"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "nameEn",
+          "nameUr",
+          "province"
+        ]
+      },
+      "AddressDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "label": {
+            "type": "string",
+            "nullable": true
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "phoneE164": {
+            "type": "string",
+            "example": "+923001234567"
+          },
+          "city": {
+            "$ref": "#/components/schemas/CityDto"
+          },
+          "area": {
+            "type": "string",
+            "nullable": true
+          },
+          "addressLine1": {
+            "type": "string"
+          },
+          "addressLine2": {
+            "type": "string",
+            "nullable": true
+          },
+          "landmark": {
+            "type": "string",
+            "nullable": true
+          },
+          "postalCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "isDefault": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "fullName",
+          "phoneE164",
+          "city",
+          "area",
+          "addressLine1",
+          "addressLine2",
+          "landmark",
+          "postalCode",
+          "isDefault"
+        ]
+      },
+      "AddressInputDto": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 40,
+            "description": "The customer’s name for it, e.g. \"Home\""
+          },
+          "fullName": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "phoneE164": {
+            "type": "string",
+            "example": "0300 1234567"
+          },
+          "cityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "area": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 120
+          },
+          "addressLine1": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "addressLine2": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200
+          },
+          "landmark": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 120
+          },
+          "postalCode": {
+            "type": "string",
+            "nullable": true,
+            "example": "54000"
+          },
+          "isDefault": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "fullName",
+          "phoneE164",
+          "cityId",
+          "addressLine1"
+        ]
+      },
+      "MessageEvent": {
+        "type": "string",
+        "enum": [
+          "OTP",
+          "EMAIL_VERIFY",
+          "PASSWORD_RESET",
+          "ACCOUNT_EXISTS"
+        ]
+      },
+      "MessageChannel": {
+        "type": "string",
+        "enum": [
+          "SMS",
+          "WHATSAPP",
+          "EMAIL"
+        ]
+      },
+      "MessageTemplateDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "event": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MessageEvent"
+              }
+            ]
+          },
+          "channel": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MessageChannel"
+              }
+            ]
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ur"
+            ]
+          },
+          "subject": {
+            "type": "string",
+            "nullable": true,
+            "description": "Emails only"
+          },
+          "body": {
+            "type": "string",
+            "description": "Plain text with placeholders such as {{code}}"
+          },
+          "providerTemplateRef": {
+            "type": "string",
+            "nullable": true,
+            "description": "WhatsApp only: the id of the approved template at the provider"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "isRequired": {
+            "type": "boolean",
+            "description": "The message must stay on: customers cannot sign in without it"
+          },
+          "variables": {
+            "type": "array",
+            "description": "Placeholders the text may use",
+            "items": {
+              "type": "string",
+              "enum": [
+                "brand",
+                "code",
+                "minutes",
+                "name",
+                "link",
+                "hours"
+              ]
+            }
+          },
+          "version": {
+            "type": "number"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "event",
+          "channel",
+          "locale",
+          "subject",
+          "body",
+          "providerTemplateRef",
+          "isActive",
+          "isRequired",
+          "variables",
+          "version",
+          "updatedAt"
+        ]
+      },
+      "UpdateMessageTemplateDto": {
+        "type": "object",
+        "properties": {
+          "subject": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200,
+            "description": "Required for emails"
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 5000
+          },
+          "providerTemplateRef": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 100
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "number",
+            "description": "The version you loaded"
+          }
+        },
+        "required": [
+          "body",
+          "isActive",
+          "version"
+        ]
+      },
+      "SmsSizeDto": {
+        "type": "object",
+        "properties": {
+          "encoding": {
+            "type": "string",
+            "enum": [
+              "GSM-7",
+              "UCS-2"
+            ]
+          },
+          "length": {
+            "type": "number"
+          },
+          "segments": {
+            "type": "number",
+            "description": "Text messages paid for"
+          }
+        },
+        "required": [
+          "encoding",
+          "length",
+          "segments"
+        ]
+      },
+      "MessageTemplatePreviewDto": {
+        "type": "object",
+        "properties": {
+          "subject": {
+            "type": "string",
+            "nullable": true
+          },
+          "text": {
+            "type": "string"
+          },
+          "html": {
+            "type": "string",
+            "nullable": true,
+            "description": "Emails only"
+          },
+          "sms": {
+            "nullable": true,
+            "description": "SMS only",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SmsSizeDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "subject",
+          "text",
+          "html",
+          "sms"
+        ]
+      },
+      "PreviewMessageTemplateDto": {
+        "type": "object",
+        "properties": {
+          "subject": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200,
+            "description": "Required for emails"
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 5000
+          }
+        },
+        "required": [
+          "body"
         ]
       },
       "StaffUserDto": {

@@ -24,13 +24,13 @@ const KEY = {
 /** Concurrent refreshes from two tabs within this window are refused, not treated as theft. */
 export const REFRESH_RACE_GRACE_MS = 10_000;
 
-// KEYS[1] = rt:{hash}. ARGV: hash, newHash, nowMs, graceMs.
+// KEYS[1] = rt:{hash}. ARGV: hash, newHash, nowMs, graceMs, aud.
 const ROTATE = `
 local sid = redis.call('GET', KEYS[1])
 if not sid then return {'invalid'} end
 local skey = 'sess:' .. sid
 local s = redis.call('HMGET', skey, 'current', 'prev', 'rotatedAt', 'userId', 'aud', 'expiresAt')
-if not s[1] then return {'invalid'} end
+if not s[1] or s[5] ~= ARGV[5] then return {'invalid'} end
 if tonumber(s[6]) <= tonumber(ARGV[3]) then return {'invalid'} end
 if s[1] == ARGV[1] then
   redis.call('HSET', skey, 'current', ARGV[2], 'prev', ARGV[1], 'rotatedAt', ARGV[3])
@@ -97,8 +97,8 @@ export class SessionStore {
     return { sessionId, refreshToken, expiresAt: new Date(expiresAt) };
   }
 
-  /** Swaps a refresh token for a new one in the same session. */
-  async rotate(refreshToken: string, now = Date.now()): Promise<RotateResult> {
+  /** Swaps a refresh token of this audience for a new one in the same session. */
+  async rotate(aud: Audience, refreshToken: string, now = Date.now()): Promise<RotateResult> {
     const hash = sha256(refreshToken);
     const next = randomToken();
     const result = (await this.redis.eval(
@@ -109,6 +109,7 @@ export class SessionStore {
       sha256(next),
       now,
       REFRESH_RACE_GRACE_MS,
+      aud,
     )) as string[];
     const [status, sessionId, userId, , expiresAt] = result;
     if (status === 'ok') {
@@ -127,11 +128,14 @@ export class SessionStore {
   }
 
   /** The session a refresh token belongs to, without rotating it. */
-  async find(refreshToken: string): Promise<{ sessionId: string; userId: string } | null> {
+  async find(
+    aud: Audience,
+    refreshToken: string,
+  ): Promise<{ sessionId: string; userId: string } | null> {
     const sessionId = await this.redis.get(KEY.token(sha256(refreshToken)));
     if (!sessionId) return null;
-    const userId = await this.redis.hget(KEY.session(sessionId), 'userId');
-    return userId ? { sessionId, userId } : null;
+    const session = await this.redis.hgetall(KEY.session(sessionId));
+    return session.userId && session.aud === aud ? { sessionId, userId: session.userId } : null;
   }
 
   async exists(sessionId: string): Promise<boolean> {

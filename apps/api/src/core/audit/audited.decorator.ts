@@ -3,6 +3,11 @@ export interface AuditedOptions {
   entityType: string;
   /** Properties left out of snapshots and diffs (version and timestamps are always left out). */
   exclude?: string[];
+  /**
+   * Personal data: these properties are stored masked, since audit_logs can never be
+   * changed or erased (docs/11-workflows.md §10). Which ones changed is still recorded.
+   */
+  mask?: Record<string, (value: string) => string>;
 }
 
 const registry = new Map<unknown, AuditedOptions>();

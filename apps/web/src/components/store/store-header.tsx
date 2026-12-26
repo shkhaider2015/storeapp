@@ -7,10 +7,11 @@ import { localName } from '@/features/catalog/localized';
 import { categoryPath } from '@/features/storefront/store-paths';
 import { type StoreCategory } from '@/features/storefront/types';
 import { Link } from '@/i18n/navigation';
+import { AccountLink } from './account-link';
 import { SearchBox } from './search-box';
 import styles from './store-header.module.scss';
 
-/** Storefront header: brand, search, top categories, language and theme. */
+/** Storefront header: brand, search, top categories, language, theme and account. */
 export function StoreHeader({
   brand,
   categories,
@@ -36,6 +37,7 @@ export function StoreHeader({
         <div className={styles.actions}>
           <LocaleSwitch />
           <ThemeSwitch />
+          <AccountLink />
         </div>
         {top.length ? (
           <nav aria-label={t('categories')} className={styles.nav}>

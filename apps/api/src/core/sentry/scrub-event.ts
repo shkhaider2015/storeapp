@@ -3,7 +3,7 @@ import { isSensitiveKey, REDACTED, redact, scrubText } from '@storeapp/shared';
 import { scrubUrl } from '../logging/scrub-url';
 
 /** Routes whose request bodies are never sent to Sentry (docs/07-integrations.md §7). */
-const BODY_FREE_ROUTES = /\/(auth|checkout|payments|webhooks)(\/|$)/;
+const BODY_FREE_ROUTES = /\/(auth|account|checkout|payments|webhooks)(\/|$)/;
 
 function scrubHeaders(headers: Record<string, string> | undefined) {
   if (!headers) return headers;

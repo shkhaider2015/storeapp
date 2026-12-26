@@ -151,14 +151,35 @@ endpoints and vice versa.
   Query base query sends the CSRF header, and on a 401 makes **one** shared refresh call
   for all requests that failed together (rotation is single-use), retries them, and
   signs the browser out if the refresh fails.
-- Email links (staff invite, password reset) carry the token in the URL **fragment**
+- Email links (staff invite, password resets, email confirmation) carry the token in the URL **fragment**
   (`/{locale}/admin/accept-invite#token=…`), so it never reaches server logs or Referer
   headers.
 - In production `/api/docs` and `/api/docs-json` are served only to a signed-in
   SUPER_ADMIN.
 
-Built in Phase 3 for staff (`core/auth`, `modules/auth`); customer sessions reuse the
-same session store and cookies with their own names in Phase 9.
+Built in Phase 3 for staff (`core/auth`, `modules/auth`) and in Phase 9 for customers.
+
+**Customers** (Phase 9):
+
+- One browser can hold a staff and a customer session at once. Customer cookies:
+  `sa_customer_access` (Path `/api`), `sa_customer_refresh` (Path `/api/v1/auth/customer`)
+  and `sa_customer_csrf` (readable). `X-CSRF-Token` may match either CSRF cookie; the web
+  sends the one of the endpoint's audience. The session ends 30 days after sign-in.
+- Every customer request checks that the session still exists and the account is `ACTIVE`.
+- **Codes** (`OtpService`, Redis): 6 digits, 5 minutes, 5 wrong tries, stored as an HMAC and
+  bound to one purpose (`login`, `password-reset`, `phone-change`), account and number. A
+  new code replaces the old one.
+- **Limits** (`ContactLimiter`, Redis): one message a minute and 5 an hour per phone number
+  or address, 20 an hour per IP, counted before the account is looked up. Refusals are 429
+  `OTP_RATE_LIMITED` with the seconds to wait in `details` (`retryAfterSeconds`).
+- **No account discovery**: registering, asking for a code and asking for a reset answer 202
+  whatever is known. Registering an address that has an account sends `ACCOUNT_EXISTS`
+  instead of a link. `IDENTIFIER_IN_USE` appears only after proving the phone or address.
+- **Unverified addresses prove nothing**: a registration is a stub until its link is opened.
+  Registering again replaces it, and whoever proves the address first gets it. Opening the
+  link also takes the account's session or password, so nobody ends up confirming an account
+  that somebody else prepared with their address.
+- Password sign-in locks for 15 minutes after 5 failures in a row; codes still work.
 
 ## 6. Configuration and settings
 

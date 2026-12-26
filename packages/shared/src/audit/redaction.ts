@@ -36,7 +36,7 @@ const SENSITIVE_FRAGMENTS = ['password', 'passwd', 'token', 'secret'].map(normal
 
 /** Keys that contain a fragment but hold no secret (flags and timestamps). */
 const NOT_SENSITIVE = new Set(
-  ['password_change_required', 'password_changed_at'].map(normalizeKey),
+  ['password_change_required', 'password_changed_at', 'has_password'].map(normalizeKey),
 );
 
 function normalizeKey(key: string): string {
@@ -73,6 +73,16 @@ const CARD = /\b(?:\d[ -]?){12,18}\d\b/g;
 /** Masks emails, Pakistani phone numbers and card-like numbers in free text. */
 export function scrubText(text: string): string {
   return text.replace(CARD, '[card]').replace(EMAIL, '[email]').replace(PK_PHONE, '[phone]');
+}
+
+/** Masks a phone number, keeping the operator and the last digits: `+92300***4567`. */
+export function maskPhone(phone: string): string {
+  return phone.length < 10 ? '***' : `${phone.slice(0, 6)}***${phone.slice(-4)}`;
+}
+
+/** Masks a name or address line for audit snapshots: `Ayesha Khan` → `A***`. */
+export function maskText(text: string): string {
+  return text ? `${[...text][0]}***` : text;
 }
 
 /** Masks an email for logs and audit metadata: `ali.khan@example.pk` → `a***@example.pk`. */

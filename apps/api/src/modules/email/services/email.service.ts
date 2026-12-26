@@ -1,11 +1,14 @@
 import { InjectQueue } from '@nestjs/bullmq';
 import { Injectable } from '@nestjs/common';
 import type { Queue } from 'bullmq';
+import { uuidv7 } from '../../../core/database/uuid';
 import { QueueName } from '../../../core/queues/queue-names';
 import { type StaffEmailTemplate } from '../../../i18n/staff-emails';
 
 /** An email to a staff user. The worker loads their address, name and language by id. */
 export interface StaffEmailJob {
+  /** Id of its `message_logs` row, which the worker adds. */
+  messageId: string;
   template: StaffEmailTemplate;
   staffUserId: string;
   /**
@@ -23,7 +26,8 @@ export interface StaffEmailJob {
 export class EmailService {
   constructor(@InjectQueue(QueueName.EMAIL) private readonly queue: Queue) {}
 
-  async sendStaffEmail(job: StaffEmailJob): Promise<void> {
+  async sendStaffEmail(email: Omit<StaffEmailJob, 'messageId'>): Promise<void> {
+    const job: StaffEmailJob = { ...email, messageId: uuidv7() };
     await this.queue.add(job.template, job, {
       attempts: 5,
       removeOnComplete: true,

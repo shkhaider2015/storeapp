@@ -1,28 +1,18 @@
 'use client';
 
-import { ErrorCode, Limits, Patterns, StaffAuthRules } from '@storeapp/shared';
+import { ErrorCode, Limits, StaffAuthRules } from '@storeapp/shared';
 import { Button, Input, Result, Spin, Typography } from 'antd';
 import { useFormik } from 'formik';
 import { useTranslations } from 'next-intl';
-import { useMemo, useSyncExternalStore } from 'react';
+import { useMemo } from 'react';
 import { useAcceptInviteMutation, useResetPasswordMutation } from '@/features/auth/auth-api';
 import { setPasswordSchema, type SetPasswordValues } from '@/forms/auth';
 import { Link, useRouter } from '@/i18n/navigation';
 import { isApiError } from '@/lib/api/api-error';
+import { useLinkToken } from '@/lib/use-link-token';
 import { ApiErrorAlert } from './api-error-alert';
 import styles from './auth-forms.module.scss';
 import { FormField, FormikForm } from './formik-form';
-
-/** The link token from `#token=…` (a fragment never reaches servers or Referer headers). */
-function linkToken(hash: string): string | null {
-  const token = new URLSearchParams(hash.slice(1)).get('token');
-  return token && Patterns.LINK_TOKEN.test(token) ? token : null;
-}
-
-function subscribeToHash(onChange: () => void) {
-  window.addEventListener('hashchange', onChange);
-  return () => window.removeEventListener('hashchange', onChange);
-}
 
 /** Choose a password from an emailed link: password reset or staff invite. */
 export function SetPasswordForm({ purpose }: { purpose: 'reset' | 'invite' }) {
@@ -35,13 +25,7 @@ export function SetPasswordForm({ purpose }: { purpose: 'reset' | 'invite' }) {
   const [resetPassword, resetState] = useResetPasswordMutation();
   const [acceptInvite, inviteState] = useAcceptInviteMutation();
   const { error, isSuccess } = purpose === 'reset' ? resetState : inviteState;
-  // undefined on the server: the fragment only exists in the browser.
-  const hash = useSyncExternalStore(
-    subscribeToHash,
-    () => window.location.hash,
-    () => undefined,
-  );
-  const token = hash === undefined ? undefined : linkToken(hash);
+  const token = useLinkToken();
   const schema = useMemo(() => setPasswordSchema(tv), [tv]);
 
   const formik = useFormik<SetPasswordValues>({

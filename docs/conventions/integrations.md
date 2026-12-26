@@ -26,7 +26,7 @@ Design background: [07-integrations.md](../07-integrations.md),
 ## Mocks
 
 - Every interface has a mock used in development, unit tests, API e2e and Playwright.
-- Test-only endpoints (read last OTP, simulate gateway result, push courier event) exist
+- Test-only endpoints (read the last message, simulate gateway result, push courier event) exist
   only when `NODE_ENV=test` and are never registered otherwise.
 
 ## Payments
@@ -60,7 +60,15 @@ Design background: [07-integrations.md](../07-integrations.md),
 - Send only through BullMQ queues with retries; never from the request path.
 - Log every message in `message_logs` (recipient, channel, template, status, provider ID,
   error, fallback used). OTP bodies are stored redacted.
-- Phone numbers are normalized to E.164 (`+92…`) with `libphonenumber-js`.
+- Send customer messages with `MessagingService.send()`. A new message needs its event in
+  `MESSAGE_EVENTS` (`packages/shared`), a migration for the two CHECK constraints, and seeded
+  templates in both languages. Pass codes and links as values, never in a text of your own:
+  that is how they stay out of the logs.
+- Phone numbers are normalized to E.164 (`+92…`) with `toPkMobile()` (`@storeapp/shared/phone`)
+  or the `PkMobileField` DTO decorator.
+- In development, texts and WhatsApp messages appear in Mailpit (`MESSAGING_PROVIDER=mailbox`).
+- A delivery-report webhook verifies the signature and records the event with
+  `WebhookEventsService.record()` in the transaction of its change.
 - SMS failure falls back to WhatsApp. Messages are one-way and transactional; never build
   features that need a customer reply.
 - Templates are bilingual and selected by the customer's language.

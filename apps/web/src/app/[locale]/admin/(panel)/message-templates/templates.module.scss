@@ -1,0 +1,50 @@
+@use 'tokens' as *;
+
+.alert {
+  margin-block-end: $space-4;
+}
+
+.variables {
+  margin-block-end: $space-5;
+
+  ul {
+    display: grid;
+    gap: $space-2;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    gap: $space-2;
+    align-items: center;
+  }
+}
+
+.preview {
+  padding: $space-4;
+  margin-block-start: $space-5;
+  border: 1px solid $color-border;
+  border-radius: $radius-sm;
+}
+
+.hint {
+  color: $color-text-muted;
+}
+
+.subject {
+  font-weight: 600;
+}
+
+.text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.email {
+  inline-size: 100%;
+  block-size: 24rem;
+  border: 1px solid $color-border;
+  border-radius: $radius-sm;
+}

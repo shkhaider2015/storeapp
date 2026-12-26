@@ -11,6 +11,8 @@ import { AppConfig } from '../src/core/config/app-config.service';
 import { REDIS } from '../src/core/redis/redis.module';
 import { MockEmailProvider } from '../src/modules/email/providers/mock/mock-email.provider';
 import { EmailProcessor } from '../src/modules/email/processors/email.processor';
+import { MessageLogService } from '../src/modules/messaging/services/message-log.service';
+import { MessageSender } from '../src/modules/messaging/services/message-sender.service';
 import { SettingsService } from '../src/modules/settings/settings.service';
 import { StaffService } from '../src/modules/staff/services/staff.service';
 import { createTestApp } from './support/create-test-app';
@@ -267,7 +269,7 @@ describe('Staff auth and sessions (e2e)', () => {
 
       const store = app.get(SessionStore);
       // Past the grace window for concurrent refreshes.
-      const replay = await store.rotate(stolen, Date.now() + 60_000);
+      const replay = await store.rotate(Audience.STAFF, stolen, Date.now() + 60_000);
       expect(replay.status).toBe('reuse');
       const me = await session.get('/auth/staff/me').expect(401);
       expect(me.body.error.code).toBe(ErrorCode.SESSION_EXPIRED);
@@ -424,6 +426,8 @@ describe('Staff auth and sessions (e2e)', () => {
         app.get(StaffService),
         app.get(SettingsService),
         app.get(AppConfig),
+        app.get(MessageSender),
+        app.get(MessageLogService),
         app.get(ClsService),
       );
       await expect(processor.sendStaffEmail(job)).resolves.toMatchObject({ sent: true });

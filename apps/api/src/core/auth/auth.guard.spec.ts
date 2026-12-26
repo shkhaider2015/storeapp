@@ -5,17 +5,26 @@ import type { Request } from 'express';
 import { type ClsService } from 'nestjs-cls';
 import { type RequestContextStore } from '../context/request-context';
 import { type AccessClaims, type AccessTokenService } from './access-token.service';
-import { CSRF_COOKIE, CSRF_HEADER, StaffCookie } from './auth.constants';
+import {
+  CSRF_COOKIE,
+  CSRF_HEADER,
+  CUSTOMER_CSRF_COOKIE,
+  CustomerCookie,
+  StaffCookie,
+} from './auth.constants';
 import {
   AllowPasswordChangeRequired,
+  CustomerOnly,
+  CustomerOrGuest,
   Public,
   RequireAnyPermission,
   RequirePermissions,
   StaffOnly,
 } from './auth.decorators';
+import { type CustomerAccessService } from './customer-access.service';
 import { type SessionStore } from './session.store';
 import { type StaffAccess, type StaffAccessService } from './staff-access.service';
-import { StaffAuthGuard } from './staff-auth.guard';
+import { AuthGuard } from './auth.guard';
 
 @Controller('admin/things')
 class AdminThings {
@@ -30,6 +39,8 @@ class AdminThings {
 @Controller('store/things')
 class StoreThings {
   open() {}
+  @CustomerOnly() mine() {}
+  @CustomerOrGuest() either() {}
 }
 
 const CLAIMS: AccessClaims = { sub: 'user-1', aud: 'staff', sid: 'sess-1', pv: 4, exp: 0 };
@@ -66,23 +77,26 @@ const signedIn = (extra: Partial<Request> & { cookies?: Record<string, string> }
   cookies: { [StaffCookie.ACCESS]: 'token', ...extra.cookies },
 });
 
-describe('StaffAuthGuard', () => {
+describe('AuthGuard', () => {
+  let isActive: jest.Mock;
   let verify: jest.Mock;
   let exists: jest.Mock;
   let get: jest.Mock;
   let clsSet: jest.Mock;
-  let guard: StaffAuthGuard;
+  let guard: AuthGuard;
 
   beforeEach(() => {
     verify = jest.fn().mockReturnValue(CLAIMS);
     exists = jest.fn().mockResolvedValue(true);
     get = jest.fn().mockResolvedValue(ACCESS);
+    isActive = jest.fn().mockResolvedValue(true);
     clsSet = jest.fn();
-    guard = new StaffAuthGuard(
+    guard = new AuthGuard(
       new Reflector(),
       { verify } as unknown as AccessTokenService,
       { exists } as unknown as SessionStore,
       { get } as unknown as StaffAccessService,
+      { isActive } as unknown as CustomerAccessService,
       { set: clsSet } as unknown as ClsService<RequestContextStore>,
     );
   });
@@ -161,7 +175,61 @@ describe('StaffAuthGuard', () => {
     );
   });
 
+  describe('customers', () => {
+    const customer = { ...CLAIMS, sub: 'customer-1', aud: 'customer' as const, pv: 0 };
+    const asCustomer = { cookies: { [CustomerCookie.ACCESS]: 'token' } };
+    const customerOf = (ctx: ExecutionContext) => ctx.switchToHttp().getRequest<Request>().customer;
+
+    beforeEach(() => verify.mockReturnValue(customer));
+
+    it('need their own token, a live session and an active account', async () => {
+      await rejects(context(StoreThings, 'mine', {}), ErrorCode.UNAUTHENTICATED);
+      // A staff cookie is no customer session.
+      await rejects(context(StoreThings, 'mine', signedIn()), ErrorCode.UNAUTHENTICATED);
+
+      const ctx = context(StoreThings, 'mine', asCustomer);
+      await guard.canActivate(ctx);
+      expect(verify).toHaveBeenLastCalledWith('token', 'customer');
+      expect(customerOf(ctx)).toEqual({ id: 'customer-1', sessionId: 'sess-1' });
+      expect(clsSet).toHaveBeenCalledWith('actor', { type: 'CUSTOMER', id: 'customer-1' });
+
+      isActive.mockResolvedValueOnce(false);
+      await rejects(context(StoreThings, 'mine', asCustomer), ErrorCode.SESSION_EXPIRED);
+      exists.mockResolvedValueOnce(false);
+      await rejects(context(StoreThings, 'mine', asCustomer), ErrorCode.SESSION_EXPIRED);
+    });
+
+    it('are recognised on routes that guests may use too', async () => {
+      const guest = context(StoreThings, 'either', {});
+      await expect(guard.canActivate(guest)).resolves.toBe(true);
+      expect(customerOf(guest)).toBeUndefined();
+
+      const known = context(StoreThings, 'either', asCustomer);
+      await guard.canActivate(known);
+      expect(customerOf(known)).toMatchObject({ id: 'customer-1' });
+
+      exists.mockResolvedValueOnce(false);
+      const expired = context(StoreThings, 'either', asCustomer);
+      await expect(guard.canActivate(expired)).resolves.toBe(true);
+      expect(customerOf(expired)).toBeUndefined();
+    });
+  });
+
   describe('CSRF', () => {
+    it('accepts the CSRF cookie of either session', async () => {
+      const ctx = (header: string) =>
+        context(AdminThings, 'staffRoute', {
+          ...signedIn({
+            method: 'POST',
+            headers: { [CSRF_HEADER]: header },
+            cookies: { [CSRF_COOKIE]: 'staff-csrf', [CUSTOMER_CSRF_COOKIE]: 'customer-csrf' },
+          }),
+        });
+      await expect(guard.canActivate(ctx('staff-csrf'))).resolves.toBe(true);
+      await expect(guard.canActivate(ctx('customer-csrf'))).resolves.toBe(true);
+      await rejects(ctx('other'), ErrorCode.CSRF_TOKEN_INVALID);
+    });
+
     const post = (headers: Record<string, string>, cookies: Record<string, string>) =>
       context(AdminThings, 'staffRoute', signedIn({ method: 'POST', headers, cookies }));
 

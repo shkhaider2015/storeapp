@@ -1,4 +1,12 @@
-import { isSensitiveKey, maskEmail, REDACTED, redact, scrubText } from './redaction';
+import {
+  isSensitiveKey,
+  maskEmail,
+  maskPhone,
+  maskText,
+  REDACTED,
+  redact,
+  scrubText,
+} from './redaction';
 
 describe('redaction', () => {
   it.each([
@@ -75,5 +83,13 @@ describe('keys that look sensitive but are not', () => {
 
   it('still redacts the password hash next to them', () => {
     expect(isSensitiveKey('passwordHash')).toBe(true);
+  });
+
+  it('masks phone numbers, names and addresses', () => {
+    expect(maskPhone('+923001234567')).toBe('+92300***4567');
+    expect(maskPhone('12345')).toBe('***');
+    expect(maskText('Ayesha Khan')).toBe('A***');
+    expect(maskText('عائشہ')).toBe('ع***');
+    expect(maskText('')).toBe('');
   });
 });

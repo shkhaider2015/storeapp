@@ -1,0 +1,26 @@
+@use 'tokens' as *;
+@use 'clay' as *;
+
+.row {
+  display: inline-flex;
+  gap: $space-2;
+  align-items: center;
+  min-block-size: 44px;
+  cursor: pointer;
+
+  &:has(:disabled) {
+    color: $color-text-muted;
+    cursor: not-allowed;
+  }
+}
+
+.box {
+  flex: none;
+  inline-size: 22px;
+  block-size: 22px;
+  margin: 0;
+  accent-color: $color-primary-strong;
+  border-radius: $radius-sm;
+
+  @include clay-focus;
+}

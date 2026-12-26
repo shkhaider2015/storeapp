@@ -1,9 +1,12 @@
 import { applyDecorators } from '@nestjs/common';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Limits } from '@storeapp/shared';
+import { toPkMobile } from '@storeapp/shared/phone';
 import { Transform, Type } from 'class-transformer';
 import {
   ArrayUnique,
   IsArray,
+  IsEmail,
   IsInt,
   IsOptional,
   IsString,
@@ -11,6 +14,7 @@ import {
   MaxLength,
   Min,
   MinLength,
+  ValidateBy,
   ValidateIf,
 } from 'class-validator';
 
@@ -75,4 +79,64 @@ export class OrderedIdsDto {
   @ArrayUnique()
   @IsUUID(undefined, { each: true })
   ids!: string[];
+}
+
+const lowerTrim = ({ value }: { value: unknown }) =>
+  typeof value === 'string' ? value.trim().toLowerCase() : value;
+
+/** An email address, trimmed and in lower case. */
+export function EmailField() {
+  return applyDecorators(
+    ApiProperty({ format: 'email', maxLength: Limits.EMAIL_MAX }),
+    Transform(lowerTrim),
+    IsEmail(),
+    MaxLength(Limits.EMAIL_MAX),
+  );
+}
+
+/** A Pakistani mobile number as people type it; the handler gets it in E.164. */
+export function PkMobileField(options: { optional?: boolean } = {}) {
+  return applyDecorators(
+    ApiProperty({ example: '0300 1234567', required: !options.optional }),
+    ...(options.optional ? [MayBeOmitted()] : []),
+    Transform(({ value }: { value: unknown }) =>
+      typeof value === 'string' ? (toPkMobile(value) ?? value) : value,
+    ),
+    ValidateBy({
+      name: 'isPkMobile',
+      validator: {
+        validate: (value: unknown) => typeof value === 'string' && toPkMobile(value) === value,
+        defaultMessage: () => 'must be a Pakistani mobile number',
+      },
+    }),
+  );
+}
+
+/** New passwords: length rules only (NIST 800-63B); never trimmed. */
+export function NewPasswordField() {
+  return applyDecorators(
+    ApiProperty({
+      minLength: Limits.PASSWORD_MIN,
+      maxLength: Limits.PASSWORD_MAX,
+      format: 'password',
+    }),
+    IsString(),
+    MinLength(Limits.PASSWORD_MIN),
+    MaxLength(Limits.PASSWORD_MAX),
+  );
+}
+
+/** A password to check: older ones may predate the length rules. */
+export function CurrentPasswordField(options: { optional?: boolean } = {}) {
+  return applyDecorators(
+    ApiProperty({
+      format: 'password',
+      maxLength: Limits.PASSWORD_MAX,
+      required: !options.optional,
+    }),
+    ...(options.optional ? [MayBeOmitted()] : []),
+    IsString(),
+    MinLength(1),
+    MaxLength(Limits.PASSWORD_MAX),
+  );
 }

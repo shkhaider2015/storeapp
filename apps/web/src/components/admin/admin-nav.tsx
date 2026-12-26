@@ -3,6 +3,7 @@ import {
   AuditOutlined,
   HomeOutlined,
   InboxOutlined,
+  MessageOutlined,
   SafetyCertificateOutlined,
   SettingOutlined,
   ShoppingOutlined,
@@ -20,6 +21,7 @@ export type AdminSection =
   | 'attributes'
   | 'staff'
   | 'roles'
+  | 'messageTemplates'
   | 'settings'
   | 'auditLogs';
 
@@ -67,6 +69,12 @@ export const ADMIN_NAV: readonly AdminNavItem[] = [
     href: '/admin/roles',
     icon: <SafetyCertificateOutlined />,
     any: [P.ROLES_MANAGE],
+  },
+  {
+    key: 'messageTemplates',
+    href: '/admin/message-templates',
+    icon: <MessageOutlined />,
+    any: [P.TEMPLATES_MANAGE],
   },
   {
     key: 'settings',

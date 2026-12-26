@@ -137,6 +137,25 @@ export const ImageStatus = {
 } as const;
 export type ImageStatus = (typeof ImageStatus)[keyof typeof ImageStatus];
 
+/** `customers.status`. SUSPENDED by staff; DELETED once the personal data is erased. */
+export const CustomerStatus = {
+  ACTIVE: 'ACTIVE',
+  SUSPENDED: 'SUSPENDED',
+  DELETED: 'DELETED',
+} as const;
+export type CustomerStatus = (typeof CustomerStatus)[keyof typeof CustomerStatus];
+
+/** One SMS, WhatsApp message or email (`message_logs.status`). */
+export const MessageStatus = {
+  QUEUED: 'QUEUED',
+  /** Accepted by the provider. */
+  SENT: 'SENT',
+  DELIVERED: 'DELIVERED',
+  FAILED: 'FAILED',
+  UNDELIVERED: 'UNDELIVERED',
+} as const;
+export type MessageStatus = (typeof MessageStatus)[keyof typeof MessageStatus];
+
 /** Entities whose status changes are recorded in `status_history`. */
 export const StatusEntityType = {
   ORDER: 'ORDER',
@@ -150,5 +169,6 @@ export const StatusEntityType = {
   IMAGE: 'IMAGE',
   PRODUCT: 'PRODUCT',
   PRODUCT_VARIANT: 'PRODUCT_VARIANT',
+  MESSAGE: 'MESSAGE',
 } as const;
 export type StatusEntityType = (typeof StatusEntityType)[keyof typeof StatusEntityType];

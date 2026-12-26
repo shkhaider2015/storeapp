@@ -143,10 +143,24 @@ phases **L1–L3** at the end; everything before them runs on mock providers.
   reset, rate limiting/lockout, account profile + addresses, guest-order linking.
 - **Done when**: OTP + email flows covered by API e2e with mock providers; fallback to
   WhatsApp tested with a simulated SMS failure.
+- **Built**: API modules `customers`, `messaging`, `webhooks` and `geography` (the `cities`
+  table and its seed moved here from Phase 10, because addresses need it), customer sessions
+  and codes in `auth`, Twilio, mailbox and SES providers (doc 01 §5, doc 05, doc 07 §3–4);
+  pages `/login`, `/register`, `/verify-email`, `/forgot-password`, `/reset-password`,
+  `/account`, `/account/addresses` and `/admin/message-templates`. Tests:
+  `apps/api/test/{customer-auth,account,messaging}.e2e-spec.ts` (codes, links, limits,
+  lockout, ownership, delivery reports, fallback), `e2e/tests/customer-account.spec.ts` and
+  `e2e/tests/message-templates.spec.ts` (with axe checks), unit tests for the providers,
+  signature check, renderer and forms.
+- **Later**: guest orders are linked in Phase 11, when there are orders;
+  `CustomerIdentifierVerifiedEvent` is already published for it. Customer admin screens and
+  suspending: Phase 19. A screen for `message_logs` and account deletion are not built yet.
+  Before launch: Twilio account, sender ID, approved WhatsApp templates and their Content
+  SIDs, SES domain; none of the real providers has been tried against a live account.
 
 ### Phase 10 · Cart, shipping fees, coupons
 - Guest cart (Redis) and customer cart (PG), merge on login.
-- Cities, shipping zones, default fee, free-shipping threshold.
+- City admin, shipping zones, default fee, free-shipping threshold (cities exist since Phase 9).
 - Coupon engine (all rules from the brief) + `pricing` totals engine with allocation.
 - **Done when**: pricing engine has table-driven unit tests for every coupon rule and
   rounding; cart merge tests.

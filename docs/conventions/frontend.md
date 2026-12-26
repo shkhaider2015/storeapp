@@ -8,13 +8,15 @@ in [i18n-and-theming.md](i18n-and-theming.md).
 ## Routing
 
 - App Router with a `[locale]` segment (`/en`, `/ur`).
-- `app/[locale]/(store)/` is the customer-facing storefront (Claymorphism).
+- `app/[locale]/(store)/` is the customer-facing storefront (Claymorphism): `(auth)/` for the
+  sign-in pages, `account/` behind `AccountShell`.
 - `app/[locale]/admin/` is the protected staff area (plain Ant Design, no analytics,
   never cached): `(auth)/` for the signed-out pages, `(panel)/` for everything behind
   `AdminShell`.
 - `proxy.ts` (Next 16's name for middleware) forwards `/api/v1/*` to the API, does locale
   routing and redirects admin requests without a session cookie to sign-in. After sign-in,
-  only `safeAdminNext()` may turn `?next=` into a destination (no open redirects).
+  only `safeAdminNext()` may turn `?next=` into a destination (no open redirects). Account
+  pages do the same with `safeStoreNext()` (`lib/customer-paths.ts`).
 - Run `next typegen` before `tsc` (the `typecheck` script does): `PageProps`,
   `LayoutProps` and typed routes come from it.
 
@@ -55,7 +57,8 @@ in rupees. Anything invalid there is ignored, never an error. Filters are drawn 
   and commit the result (CI fails when it's stale).
 - Every endpoint goes through `baseApi` (`lib/api/base-api.ts`), whose base query
   (`lib/api/base-query.ts`) calls `/api/v1` same-origin, adds the CSRF header, refreshes
-  once on 401 and retries, dispatches `sessionEnded` when the session is gone, and turns
+  once on 401 and retries, dispatches `sessionEnded` (staff) or `customerSessionEnded` when
+  the session is gone, and turns
   every failure into an `ApiError` `{ status, code, details, requestId }`. Responses keep
   the envelope; endpoints unwrap `data` in `transformResponse`.
 - Show API error messages by translating the error `code` (`errors.<CODE>`, via
@@ -77,6 +80,10 @@ in rupees. Anything invalid there is ignored, never an error. Filters are drawn 
 - Admin forms use `FormikForm` + `FormField` (`components/admin/formik-form.tsx`): Formik
   owns values and validation, Ant Design only lays out labels and errors. `FormField`
   passes `{ id, status, aria-invalid }` to the control.
+- Store forms use `TextField`, `SelectField` and `CheckboxField`
+  (`components/store/form-fields.tsx`) with `ErrorNotice` above them.
+- After a customer signs in, call `useCustomerSignedIn()`. It empties the RTK Query cache,
+  mutation results included: keep what the page still shows in component state.
 - Server validation errors map back onto fields from `error.details` with
   `serverFieldErrors()` (`forms/server-errors.ts`), which translates the class-validator
   rule name (`isEmail` → `validation.email`), never the server's text.

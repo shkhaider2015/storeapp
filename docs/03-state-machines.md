@@ -360,3 +360,17 @@ and a published category cannot lose them.
 |---|---|---|
 | `ACTIVE → DISABLED` | `DISABLE` | A published product keeps an active variant (`PRODUCT_NOT_READY`) |
 | `DISABLED → ACTIVE` | `ENABLE` | |
+
+## 10. Messages (`message_logs.status`)
+
+| From | To | Event | By |
+|---|---|---|---|
+| QUEUED | SENT | `SEND` | JOB (the provider accepted it), WEBHOOK |
+| QUEUED, SENT | DELIVERED | `DELIVER` | WEBHOOK (JOB from QUEUED) |
+| QUEUED, SENT | FAILED | `FAIL` | JOB (from QUEUED), WEBHOOK |
+| QUEUED, SENT | UNDELIVERED | `UNDELIVER` | WEBHOOK |
+
+`DELIVERED`, `FAILED` and `UNDELIVERED` are final. Delivery reports arrive in any order, and
+sometimes before the worker has recorded the send: a report that does not fit the current
+status is recorded in `webhook_events` as `IGNORED`. When an SMS counts as not arrived:
+[07 §3](07-integrations.md#3-sms-and-whatsapp).

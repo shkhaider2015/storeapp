@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 import { PNG } from 'pngjs';
-import { callApi, signInAsSuperAdmin } from './support';
+import { callApi, choose, signInAsSuperAdmin } from './support';
 
 /**
  * Phase 7: a product from draft to published, with its variants, pictures and stock. The
@@ -80,16 +80,6 @@ async function openProduct(page: Page) {
   await openSection(page, 'Products');
   await page.getByRole('link', { name: 'Linen kurta' }).click();
   await expect(page.getByRole('heading', { level: 2, name: 'Linen kurta' })).toBeVisible();
-}
-
-async function choose(page: Page, select: Locator, ...options: string[]) {
-  await select.click();
-  for (const option of options) {
-    await page
-      .locator('.ant-select-dropdown:not(.ant-select-dropdown-hidden)')
-      .getByText(option, { exact: true })
-      .click();
-  }
 }
 
 test('takes a product from draft to published', async ({ page }) => {

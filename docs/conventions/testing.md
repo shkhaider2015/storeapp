@@ -16,7 +16,7 @@ Swagger documents the new endpoints; new reusable components have Storybook stor
 | Unit | Jest | `*.spec.ts` next to the code; `packages/shared`; `apps/web/src` | Services, pricing/coupon/refund maths, state-machine tables, helpers; on the web: theme maths, base query, Yup schemas, message parity |
 | API e2e | Jest + supertest | `apps/api/test/` | Endpoints against real Postgres and Redis (Docker), mock providers |
 | Component | Storybook | `*.stories.tsx` next to the component | Visual states; light/dark × LTR/RTL × en/ur |
-| Browser e2e | Playwright | `e2e/` | SSR without flicker, admin sign-in and staff management; later checkout (ONLINE with mock gateway, COD with OTP), fulfillment, re-delivery, returns |
+| Browser e2e | Playwright | `e2e/` | SSR without flicker, admin and customer sign-in, catalog, storefront; later checkout (ONLINE with mock gateway, COD with OTP), fulfillment, re-delivery, returns |
 
 ## Rules
 
@@ -51,6 +51,9 @@ Swagger documents the new endpoints; new reusable components have Storybook stor
   fixtures, so they write no audit entries), `signIn` → a `StaffSession` that keeps the
   cookies and sends the CSRF header, `lastStaffEmail` (the queued email job, to follow
   invite and reset links) and `auditEntries`. Use a fresh staff user per test.
+- Customer helpers live in `test/support/customers.ts`: `signInByPhone`, `registerByEmail`,
+  `lastMessage` (the queued message with its code or link) and `uniquePhone`. One phone or
+  address gets one message a minute, so use a fresh one per test.
 - Catalog helpers live in `test/support/catalog.ts` (`assignAttributes`,
   `createSimpleProduct`, `createImage`, …). They go through the API where that is cheap, so
   the records are valid.
@@ -77,9 +80,9 @@ Swagger documents the new endpoints; new reusable components have Storybook stor
 - Use the seed scripts plus small factories for test data; no shared mutable fixtures.
 - Playwright signs in as the seeded SUPER_ADMIN (`signInAsSuperAdmin()` in
   `e2e/tests/support.ts`) and creates records a test needs but does not test with
-  `callApi()`; per-role staff
-  logins and the test-only mock endpoints (last OTP, gateway result, courier events) come
-  with the phases that need them.
+  `callApi()`. `lastMessage()` reads the newest queued code or link. Per-role staff logins and
+  the other test-only mock endpoints (gateway result, courier events) come with the phases
+  that need them.
 
 ## UI checks
 

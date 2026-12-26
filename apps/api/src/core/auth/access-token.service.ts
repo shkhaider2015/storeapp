@@ -11,7 +11,7 @@ export interface AccessClaims {
   aud: Audience;
   /** Session id: the token stops working when the session is revoked. */
   sid: string;
-  /** perms_version when issued: the token stops working when it changes. */
+  /** Staff perms_version when issued: the token stops working when it changes. 0 for customers. */
   pv: number;
   exp: number;
 }

@@ -64,9 +64,11 @@ apps/api/
 │  │                               filters, interceptors, guards, decorators, idempotency,
 │  │                               rate-limit, pagination, state-machine service
 │  ├─ modules/
-│  │  ├─ auth/
+│  │  ├─ auth/                     staff and customer sign-in, codes, links, contact limits
 │  │  ├─ staff/
-│  │  ├─ customers/
+│  │  ├─ customers/                accounts, addresses, /account
+│  │  ├─ geography/                cities (Phase 9), zones (Phase 10)
+│  │  ├─ webhooks/                 webhook_events: every report applied once
 │  │  ├─ settings/
 │  │  ├─ audit/
 │  │  ├─ catalog/
@@ -100,9 +102,10 @@ apps/api/
 │  │  ├─ returns/
 │  │  ├─ refunds/
 │  │  ├─ messaging/
-│  │  │  └─ providers/  messaging-provider.interface.ts, twilio-sms/, twilio-whatsapp/, mock/
+│  │  │  └─ providers/  messaging-provider.interface.ts, twilio/ (SMS + WhatsApp),
+│  │  │                 mailbox/ (dev: shows texts in Mailpit), mock/
 │  │  ├─ email/
-│  │  │  └─ providers/  email-provider.interface.ts, ses|resend/, smtp/ (mailpit), mock/
+│  │  │  └─ providers/  email-provider.interface.ts, ses/, smtp/ (mailpit), mock/
 │  │  ├─ documents/                    PDF templates (en/ur)
 │  │  ├─ content/
 │  │  ├─ analytics/
@@ -116,7 +119,8 @@ apps/api/
 │  ├─ database/
 │  │  ├─ data-source.ts             TypeORM CLI data source
 │  │  ├─ migrations/                timestamped, never edited after merge
-│  │  └─ seeds/                     superadmin, roles, cities, couriers; demo/ (clothing,
+│  │  └─ seeds/                     superadmin, roles, cities, message templates,
+│  │                                couriers (later); demo/ (clothing,
 │  │                                perfume; its own command)
 │  └─ i18n/                         server-side message strings for SMS/email/PDF defaults
 ├─ test/                            API e2e (supertest) with a real Postgres/Redis
@@ -140,8 +144,9 @@ apps/web/
 │  │  │  │  ├─ search/
 │  │  │  │  ├─ cart/  checkout/  order/[orderNumber]/
 │  │  │  │  ├─ track/[token]/  track/  (lookup)
-│  │  │  │  ├─ account/              profile, addresses, orders, returns
-│  │  │  │  ├─ auth/                 login, register, verify, reset
+│  │  │  │  ├─ account/              profile, addresses (Phase 9); orders, returns
+│  │  │  │  ├─ (auth)/               login, register, verify-email, forgot-password,
+│  │  │  │  │                        reset-password
 │  │  │  │  └─ pages/[slug]/         content pages
 │  │  │  └─ admin/                   standard Ant Design admin (protected)
 │  │  │     ├─ layout.tsx            AntD provider (admin), noindex, no analytics
@@ -153,7 +158,7 @@ apps/web/
 │  │  │        shipments/  returns/  refunds/  cod/  risk/
 │  │  │        catalog/{products,categories,attributes}/  inventory/  imports/
 │  │  │        coupons/  shipping/  content/  customers/
-│  │  │        settings/  staff/  roles/  audit-logs/  system/
+│  │  │        settings/  message-templates/  staff/  roles/  audit-logs/  system/
 │  │  ├─ api/revalidate/route.ts     expires cached API data by tag (secret, called by
 │  │  │                              the API's worker)
 │  │  ├─ api/revalidate/settings/    staff-only: drop cached store settings after a save
@@ -163,7 +168,8 @@ apps/web/
 │  ├─ components/
 │  │  ├─ clay/                       ClayCard, ClayButton, ClayInput, ClayChip … (+ stories)
 │  │  ├─ store/                      ProductCard, ListingView, FilterPanel, VariantPicker,
-│  │  │                              SearchBox …; story-data.ts = sample records
+│  │  │                              SearchBox, form-fields (Formik), CodeForm,
+│  │  │                              AccountShell …; story-data.ts = sample records
 │  │  ├─ admin/                      BilingualField, StatusTag, Timeline, PermissionGate …
 │  │  └─ common/                     Price, Money, PhoneInput, LocaleSwitch, ThemeSwitch
 │  ├─ features/                      Redux slices + RTK Query endpoints by domain
@@ -185,10 +191,11 @@ apps/web/
 │  │  └─ globals.scss
 │  ├─ lib/                          api/ (base query, server-fetch, ApiError), settings/,
 │  │                                 seo/ (hreflang, Open Graph, JSON-LD), sentry/,
-│  │                                 admin-paths.ts, image-widths.ts; later analytics
+│  │                                 admin-paths.ts, customer-paths.ts, image-widths.ts; later analytics
 │  ├─ instrumentation.ts  instrumentation-client.ts   Sentry (server, edge, browser)
 │  └─ proxy.ts                      Next 16 "middleware": /api/v1 → API (runtime URL),
-│                                   locale routing, admin sign-in redirect
+│                                   locale routing, admin and account sign-in
+│                                   redirects
 ├─ .storybook/                      main.ts, preview.tsx: toolbar globals theme (light/dark)
 │                                   × locale (en/ur) × direction (from language, LTR, RTL)
 ├─ next.config.ts                   standalone output, Sass load path, admin headers
@@ -217,6 +224,8 @@ e2e/                                workspace package @storeapp/e2e
    ├─ products.spec.ts              Phase 7: draft to published, variants, pictures, stock
    ├─ storefront.spec.ts            Phase 8: filters, variants, search, SEO tags, cache
    │                                refresh, axe checks (light/dark × en/ur)
+   ├─ customer-account.spec.ts      Phase 9: sign up and in, resets, addresses, Urdu, axe
+   ├─ message-templates.spec.ts     Phase 9: edit and preview
    ├─ checkout-online.spec.ts       later: OTP + mock gateway: success, failure → retry, COD
    ├─ checkout-cod.spec.ts          later: OTP flow (mock SMS reads code from test endpoint)
    ├─ fulfillment.spec.ts           later: confirm → pick → verify → pack → handover
@@ -224,4 +233,4 @@ e2e/                                workspace package @storeapp/e2e
    └─ returns.spec.ts               later: request → approve → receive → inspect → refund
 ```
 Mock providers expose test-only endpoints (enabled only when `NODE_ENV=test`) to read the
-last OTP, simulate gateway results and push courier tracking events.
+last message (`GET /test/messages/last?to=`, Phase 9), simulate gateway results and push courier tracking events.
